@@ -1,0 +1,134 @@
+import { useAuth } from "@/hooks/useAuth";
+import { useQuery } from "@tanstack/react-query";
+import Header from "@/components/header";
+import HeroCarousel from "@/components/hero-carousel";
+import FeaturedTrips from "@/components/featured-trips";
+import Footer from "@/components/footer";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { CalendarDays, Ship, MapPin } from "lucide-react";
+
+export default function Home() {
+  const { user } = useAuth();
+  
+  const { data: userBookings, isLoading: bookingsLoading } = useQuery({
+    queryKey: ["/api/bookings"],
+  });
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      
+      {/* Welcome Section */}
+      <section className="py-8 bg-gradient-to-r from-primary/10 to-secondary/10">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center">
+            <h1 className="text-3xl font-bold mb-2">
+              다시 돌아오신 것을 환영합니다, {user?.firstName || '여행자'}님!
+            </h1>
+            <p className="text-muted-foreground">
+              다음 크루즈 모험을 준비하셨나요?
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* My Bookings Section */}
+      {user && (
+        <section className="py-12">
+          <div className="max-w-7xl mx-auto px-4">
+            <div className="flex items-center justify-between mb-8">
+              <h2 className="text-2xl font-bold">내 예약</h2>
+              <Button variant="outline" asChild>
+                <a href="/search">새 크루즈 예약</a>
+              </Button>
+            </div>
+
+            {bookingsLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(3)].map((_, i) => (
+                  <Card key={i} className="animate-pulse">
+                    <CardHeader>
+                      <div className="h-4 bg-muted rounded w-3/4"></div>
+                      <div className="h-3 bg-muted rounded w-1/2"></div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        <div className="h-3 bg-muted rounded"></div>
+                        <div className="h-3 bg-muted rounded w-2/3"></div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : userBookings && userBookings.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {userBookings.slice(0, 3).map((booking: any) => (
+                  <Card key={booking.id} className="hover:shadow-lg transition-shadow">
+                    <CardHeader>
+                      <CardTitle className="text-lg">{booking.cruise.name}</CardTitle>
+                      <div className="text-sm text-muted-foreground">
+                        예약번호 #{booking.bookingReference}
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3">
+                        <div className="flex items-center space-x-2 text-sm">
+                          <Ship className="w-4 h-4 text-primary" />
+                          <span>{booking.cruise.cruiseLine} - {booking.cruise.shipName}</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-sm">
+                          <CalendarDays className="w-4 h-4 text-primary" />
+                          <span>{new Date(booking.cruise.departureDate).toLocaleDateString()} - {new Date(booking.cruise.returnDate).toLocaleDateString()}</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-sm">
+                          <MapPin className="w-4 h-4 text-primary" />
+                          <span>{booking.cruise.departurePort}</span>
+                        </div>
+                        <div className="pt-2 border-t">
+                          <div className="flex justify-between items-center">
+                            <span className={`text-xs px-2 py-1 rounded-full ${
+                              booking.status === 'confirmed' ? 'bg-green-100 text-green-800' :
+                              booking.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                              'bg-red-100 text-red-800'
+                            }`}>
+                              {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                            </span>
+                            <span className="font-semibold">{booking.currency} {booking.totalPrice}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <Ship className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">아직 예약이 없습니다</h3>
+                  <p className="text-muted-foreground mb-4">
+                    꿈의 크루즈 휴가 계획을 시작해보세요
+                  </p>
+                  <Button asChild>
+                    <a href="/search">크루즈 둘러보기</a>
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+
+            {userBookings && userBookings.length > 3 && (
+              <div className="text-center mt-8">
+                <Button variant="outline">모든 예약 보기</Button>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      <HeroCarousel />
+      <FeaturedTrips />
+      <Footer />
+    </div>
+  );
+}

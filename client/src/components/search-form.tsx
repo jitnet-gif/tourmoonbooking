@@ -1,0 +1,219 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Calendar, MapPin, Users, Ship, Droplets, Star, Search } from "lucide-react";
+
+const searchTabs = [
+  { id: 'ocean', label: '오션 크루즈', icon: Ship },
+  { id: 'river', label: '리버 크루즈', icon: Droplets },
+  { id: 'special', label: '특가 상품', icon: Star },
+];
+
+export default function SearchForm() {
+  const [, setLocation] = useLocation();
+  const [activeTab, setActiveTab] = useState('ocean');
+  const [formData, setFormData] = useState({
+    destination: '',
+    region: '',
+    cruiseType: 'Ocean',
+    cruiseLineId: '',
+    departureDate: '',
+    guests: '2 Adults',
+  });
+
+  const { data: regions } = useQuery({
+    queryKey: ["/api/regions"],
+  });
+
+  const { data: cruiseLines } = useQuery({
+    queryKey: ["/api/cruise-lines"],
+  });
+
+  const handleTabChange = (tabId: string) => {
+    setActiveTab(tabId);
+    setFormData(prev => ({
+      ...prev,
+      cruiseType: tabId === 'river' ? 'River' : 'Ocean'
+    }));
+  };
+
+  const handleSearch = () => {
+    const searchParams = new URLSearchParams();
+    
+    if (formData.destination) searchParams.set('destination', formData.destination);
+    if (formData.region) searchParams.set('region', formData.region);
+    if (formData.cruiseType) searchParams.set('cruiseType', formData.cruiseType);
+    if (formData.cruiseLineId) searchParams.set('cruiseLineId', formData.cruiseLineId);
+    if (formData.departureDate) searchParams.set('departureDate', formData.departureDate);
+    if (activeTab === 'special') searchParams.set('isSpecialOffer', 'true');
+    
+    setLocation(`/search?${searchParams.toString()}`);
+  };
+
+  return (
+    <div className="w-full max-w-4xl mx-auto">
+      {/* Search Tabs */}
+      <div className="bg-white rounded-t-lg p-1 mb-0 inline-flex" data-testid="search-tabs">
+        {searchTabs.map((tab) => {
+          const IconComponent = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              className={`flex items-center space-x-2 px-6 py-3 rounded-md font-medium text-sm transition-all duration-200 ${
+                activeTab === tab.id
+                  ? 'bg-gradient-to-r from-secondary to-primary text-white shadow-md'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+              onClick={() => handleTabChange(tab.id)}
+              data-testid={`tab-${tab.id}`}
+            >
+              <IconComponent className="w-4 h-4" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+      
+      {/* Search Form */}
+      <Card className="bg-white rounded-b-lg rounded-tr-lg shadow-2xl">
+        <CardContent className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            {/* Destination */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-muted-foreground">
+                목적지
+              </Label>
+              <div className="relative">
+                <MapPin className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                <Select 
+                  value={formData.region} 
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, region: value }))}
+                >
+                  <SelectTrigger className="pl-10" data-testid="select-destination">
+                    <SelectValue placeholder="목적지 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="any" data-testid="option-any-destination">모든 목적지</SelectItem>
+                    {regions?.map((region: string) => (
+                      <SelectItem key={region} value={region} data-testid={`option-region-${region}`}>
+                        {region}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            
+            {/* Sailing Dates */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-muted-foreground">
+                출항일
+              </Label>
+              <div className="relative">
+                <Calendar className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                <Input
+                  type="date"
+                  className="pl-10"
+                  value={formData.departureDate}
+                  onChange={(e) => setFormData(prev => ({ ...prev, departureDate: e.target.value }))}
+                  data-testid="input-sailing-date"
+                />
+              </div>
+            </div>
+            
+            {/* Cruise Line (for Ocean/River) or Price Range (for Special) */}
+            {activeTab !== 'special' ? (
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-muted-foreground">
+                  크루즈 라인
+                </Label>
+                <div className="relative">
+                  <Ship className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                  <Select 
+                    value={formData.cruiseLineId} 
+                    onValueChange={(value) => setFormData(prev => ({ ...prev, cruiseLineId: value }))}
+                  >
+                    <SelectTrigger className="pl-10" data-testid="select-cruise-line">
+                      <SelectValue placeholder="크루즈 라인 선택" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="any" data-testid="option-any-cruise-line">모든 크루즈 라인</SelectItem>
+                      {cruiseLines?.map((line: any) => (
+                        <SelectItem key={line.id} value={line.id} data-testid={`option-cruise-line-${line.code}`}>
+                          {line.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-muted-foreground">
+                  가격 범위
+                </Label>
+                <div className="relative">
+                  <Star className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                  <Select defaultValue="any">
+                    <SelectTrigger className="pl-10" data-testid="select-price-range">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="any" data-testid="option-any-price">모든 가격</SelectItem>
+                      <SelectItem value="under-1000" data-testid="option-under-1000">100만원 미만</SelectItem>
+                      <SelectItem value="1000-3000" data-testid="option-1000-3000">100만원 - 300만원</SelectItem>
+                      <SelectItem value="over-3000" data-testid="option-over-3000">300만원 이상</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            )}
+            
+            {/* Guests */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-muted-foreground">
+                승객
+              </Label>
+              <div className="relative">
+                <Users className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                <Select 
+                  value={formData.guests} 
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, guests: value }))}
+                >
+                  <SelectTrigger className="pl-10" data-testid="select-guests">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1 Adult" data-testid="option-1-adult">성인 1명</SelectItem>
+                    <SelectItem value="2 Adults" data-testid="option-2-adults">성인 2명</SelectItem>
+                    <SelectItem value="2 Adults, 1 Child" data-testid="option-2-adults-1-child">성인 2명, 아동 1명</SelectItem>
+                    <SelectItem value="2 Adults, 2 Children" data-testid="option-2-adults-2-children">성인 2명, 아동 2명</SelectItem>
+                    <SelectItem value="3 Adults" data-testid="option-3-adults">성인 3명</SelectItem>
+                    <SelectItem value="4 Adults" data-testid="option-4-adults">성인 4명</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+          
+          {/* Search Button */}
+          <div className="mt-6 flex justify-center">
+            <Button 
+              onClick={handleSearch}
+              className="bg-secondary hover:bg-secondary/90 text-white px-8 py-3 rounded-md font-semibold transition-colors flex items-center space-x-2 min-w-max"
+              data-testid="button-search-cruises"
+            >
+              <Search className="w-4 h-4" />
+              <span>크루즈 검색</span>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

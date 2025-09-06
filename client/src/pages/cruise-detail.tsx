@@ -1,0 +1,564 @@
+import { useParams } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import Header from "@/components/header";
+import Footer from "@/components/footer";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calendar, MapPin, Ship, Users, Clock, Star, Anchor, Utensils, Wifi, Car } from "lucide-react";
+
+export default function CruiseDetail() {
+  const { id } = useParams();
+  const { isAuthenticated } = useAuth();
+  const { toast } = useToast();
+  
+  const [selectedCabin, setSelectedCabin] = useState('');
+  const [bookingData, setBookingData] = useState({
+    adults: 2,
+    children: 0,
+    infants: 0,
+  });
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+
+  const { data: cruise, isLoading: cruiseLoading, error } = useQuery({
+    queryKey: ["/api/cruises", id],
+    enabled: !!id,
+  });
+
+  const bookingMutation = useMutation({
+    mutationFn: async (bookingData: any) => {
+      return await apiRequest("POST", "/api/bookings", bookingData);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Booking Successful!",
+        description: "Your cruise has been booked successfully. Check your email for confirmation.",
+      });
+      setIsBookingOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/bookings"] });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Booking Failed",
+        description: "Failed to book cruise. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleBooking = () => {
+    if (!selectedCabin) {
+      toast({
+        title: "Select Cabin",
+        description: "Please select a cabin category to proceed with booking.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const cabin = cruise.cabinCategories.find((c: any) => c.id === selectedCabin);
+    const totalPrice = parseFloat(cabin.price) * bookingData.adults + (parseFloat(cabin.price) * 0.7 * bookingData.children);
+
+    bookingMutation.mutate({
+      sailingId: cruise.id,
+      cabinCategoryId: selectedCabin,
+      totalPrice,
+      currency: cruise.currency,
+      adults: bookingData.adults,
+      children: bookingData.children,
+      infants: bookingData.infants,
+    });
+  };
+
+  if (cruiseLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <div className="animate-pulse space-y-8">
+            <div className="h-64 bg-muted rounded-xl"></div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-4">
+                <div className="h-8 bg-muted rounded w-3/4"></div>
+                <div className="h-4 bg-muted rounded w-1/2"></div>
+                <div className="h-32 bg-muted rounded"></div>
+              </div>
+              <div className="space-y-4">
+                <div className="h-48 bg-muted rounded"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (error || !cruise) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <Card>
+            <CardContent className="py-12 text-center">
+              <Ship className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-semibold mb-2">Cruise not found</h3>
+              <p className="text-muted-foreground mb-4">
+                The cruise you're looking for doesn't exist or has been removed.
+              </p>
+              <Button asChild>
+                <a href="/search">Browse Other Cruises</a>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  const mainImage = cruise.images?.[0] || cruise.shipDetails?.images?.[0] || 'https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&h=400';
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      
+      {/* Hero Image */}
+      <section className="relative h-64 md:h-96">
+        <img
+          src={mainImage}
+          alt={cruise.name}
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/40 flex items-end">
+          <div className="max-w-7xl mx-auto px-4 pb-8">
+            <div className="text-white">
+              <div className="flex items-center space-x-2 mb-2">
+                {cruise.isSpecialOffer && (
+                  <Badge className="bg-red-600 hover:bg-red-700" data-testid="badge-special-offer">
+                    Special Offer
+                  </Badge>
+                )}
+                <Badge variant="secondary" data-testid="badge-cruise-type">
+                  {cruise.cruiseType} Cruise
+                </Badge>
+              </div>
+              <h1 className="text-3xl md:text-4xl font-bold mb-2" data-testid="text-cruise-name">
+                {cruise.name}
+              </h1>
+              <div className="flex items-center space-x-4 text-lg">
+                <div className="flex items-center space-x-1">
+                  <Ship className="w-5 h-5" />
+                  <span data-testid="text-cruise-line">{cruise.cruiseLine} - {cruise.shipName}</span>
+                </div>
+                <div className="flex items-center space-x-1">
+                  <Clock className="w-5 h-5" />
+                  <span data-testid="text-duration">{cruise.duration} Nights</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Main Content */}
+          <div className="lg:col-span-2">
+            <Tabs defaultValue="overview" className="w-full">
+              <TabsList className="grid w-full grid-cols-4">
+                <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
+                <TabsTrigger value="itinerary" data-testid="tab-itinerary">Itinerary</TabsTrigger>
+                <TabsTrigger value="ship" data-testid="tab-ship">Ship</TabsTrigger>
+                <TabsTrigger value="cabins" data-testid="tab-cabins">Cabins</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="overview" className="mt-6">
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold mb-4">Cruise Overview</h3>
+                    <p className="text-muted-foreground mb-6" data-testid="text-description">
+                      {cruise.description}
+                    </p>
+                    
+                    {cruise.highlights && cruise.highlights.length > 0 && (
+                      <div className="mb-6">
+                        <h4 className="font-semibold mb-3">Highlights</h4>
+                        <ul className="space-y-2">
+                          {cruise.highlights.map((highlight: string, index: number) => (
+                            <li key={index} className="flex items-start space-x-2" data-testid={`highlight-${index}`}>
+                              <Star className="w-4 h-4 text-yellow-500 mt-0.5 flex-shrink-0" />
+                              <span className="text-sm">{highlight}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {cruise.inclusions && cruise.inclusions.length > 0 && (
+                      <div>
+                        <h4 className="font-semibold mb-3">What's Included</h4>
+                        <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                          {cruise.inclusions.map((inclusion: string, index: number) => (
+                            <li key={index} className="flex items-center space-x-2" data-testid={`inclusion-${index}`}>
+                              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                              <span className="text-sm">{inclusion}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="itinerary" className="mt-6">
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold mb-4">Day by Day Itinerary</h3>
+                    <div className="space-y-4">
+                      {cruise.itinerary.map((day: any, index: number) => (
+                        <div key={index} className="border-l-2 border-primary pl-4 pb-4" data-testid={`itinerary-day-${day.day}`}>
+                          <div className="flex items-center space-x-2 mb-2">
+                            <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-semibold">
+                              {day.day}
+                            </div>
+                            <div>
+                              <h4 className="font-semibold">{day.isSeaDay ? 'Sea Day' : day.destination}</h4>
+                              {day.arrivalTime && day.departureTime && (
+                                <p className="text-sm text-muted-foreground">
+                                  {day.arrivalTime} - {day.departureTime}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          {day.activities && day.activities.length > 0 && (
+                            <ul className="text-sm text-muted-foreground space-y-1 ml-10">
+                              {day.activities.map((activity: string, actIndex: number) => (
+                                <li key={actIndex} data-testid={`activity-${day.day}-${actIndex}`}>
+                                  • {activity}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="ship" className="mt-6">
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold mb-4">About {cruise.shipName}</h3>
+                    
+                    {cruise.shipDetails.images && cruise.shipDetails.images.length > 0 && (
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+                        {cruise.shipDetails.images.slice(0, 6).map((image: string, index: number) => (
+                          <img
+                            key={index}
+                            src={image}
+                            alt={`${cruise.shipName} ${index + 1}`}
+                            className="w-full h-32 object-cover rounded-lg"
+                            data-testid={`ship-image-${index}`}
+                          />
+                        ))}
+                      </div>
+                    )}
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                      <div>
+                        <h4 className="font-semibold mb-3">Ship Details</h4>
+                        <div className="space-y-2 text-sm">
+                          <div className="flex justify-between">
+                            <span>Capacity:</span>
+                            <span data-testid="text-ship-capacity">{cruise.shipDetails.capacity} guests</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Year Built:</span>
+                            <span data-testid="text-ship-year">{cruise.shipDetails.yearBuilt}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <p className="text-muted-foreground mb-6" data-testid="text-ship-description">
+                      {cruise.shipDetails.description}
+                    </p>
+                    
+                    {cruise.shipDetails.amenities && cruise.shipDetails.amenities.length > 0 && (
+                      <div>
+                        <h4 className="font-semibold mb-3">Ship Amenities</h4>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                          {cruise.shipDetails.amenities.map((amenity: string, index: number) => (
+                            <div key={index} className="flex items-center space-x-2" data-testid={`ship-amenity-${index}`}>
+                              <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center">
+                                {amenity.toLowerCase().includes('restaurant') || amenity.toLowerCase().includes('dining') ? (
+                                  <Utensils className="w-3 h-3 text-primary" />
+                                ) : amenity.toLowerCase().includes('wifi') || amenity.toLowerCase().includes('internet') ? (
+                                  <Wifi className="w-3 h-3 text-primary" />
+                                ) : amenity.toLowerCase().includes('parking') || amenity.toLowerCase().includes('car') ? (
+                                  <Car className="w-3 h-3 text-primary" />
+                                ) : (
+                                  <Star className="w-3 h-3 text-primary" />
+                                )}
+                              </div>
+                              <span className="text-sm">{amenity}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="cabins" className="mt-6">
+                <div className="space-y-4">
+                  {cruise.cabinCategories.map((cabin: any) => (
+                    <Card key={cabin.id} className={`cursor-pointer transition-colors ${
+                      selectedCabin === cabin.id ? 'ring-2 ring-primary' : ''
+                    }`} onClick={() => setSelectedCabin(cabin.id)} data-testid={`cabin-${cabin.id}`}>
+                      <CardContent className="p-6">
+                        <div className="flex items-start justify-between mb-4">
+                          <div>
+                            <h4 className="font-semibold text-lg" data-testid={`text-cabin-name-${cabin.id}`}>
+                              {cabin.name}
+                            </h4>
+                            <p className="text-muted-foreground text-sm" data-testid={`text-cabin-description-${cabin.id}`}>
+                              {cabin.description}
+                            </p>
+                            <div className="flex items-center space-x-4 mt-2 text-sm">
+                              <div className="flex items-center space-x-1">
+                                <Users className="w-4 h-4" />
+                                <span>Up to {cabin.maxOccupancy} guests</span>
+                              </div>
+                              <div className="text-green-600">
+                                {cabin.availableCabins} cabins available
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-2xl font-bold" data-testid={`text-cabin-price-${cabin.id}`}>
+                              ${cabin.price}
+                            </div>
+                            <div className="text-sm text-muted-foreground">per person</div>
+                          </div>
+                        </div>
+                        
+                        {cabin.amenities && cabin.amenities.length > 0 && (
+                          <div>
+                            <h5 className="font-medium mb-2">Cabin Amenities</h5>
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                              {cabin.amenities.map((amenity: string, index: number) => (
+                                <div key={index} className="text-sm text-muted-foreground" data-testid={`cabin-amenity-${cabin.id}-${index}`}>
+                                  • {amenity}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </TabsContent>
+            </Tabs>
+          </div>
+
+          {/* Booking Sidebar */}
+          <div className="lg:col-span-1">
+            <Card className="sticky top-4">
+              <CardHeader>
+                <CardTitle>Book This Cruise</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div className="flex items-center space-x-2">
+                    <Calendar className="w-4 h-4 text-primary" />
+                    <div>
+                      <div className="font-medium">Departure</div>
+                      <div className="text-muted-foreground" data-testid="text-departure-date">
+                        {new Date(cruise.departureDate).toLocaleDateString()}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Anchor className="w-4 h-4 text-primary" />
+                    <div>
+                      <div className="font-medium">Return</div>
+                      <div className="text-muted-foreground" data-testid="text-return-date">
+                        {new Date(cruise.returnDate).toLocaleDateString()}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-2 text-sm">
+                  <MapPin className="w-4 h-4 text-primary" />
+                  <div>
+                    <div className="font-medium">Departure Port</div>
+                    <div className="text-muted-foreground" data-testid="text-departure-port">
+                      {cruise.departurePort}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t pt-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-lg font-semibold">From</span>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-primary" data-testid="text-base-price">
+                        ${cruise.basePrice}
+                      </div>
+                      <div className="text-sm text-muted-foreground">per person</div>
+                      {cruise.isSpecialOffer && cruise.discountPercentage > 0 && (
+                        <Badge className="bg-red-600 hover:bg-red-700 text-xs mt-1" data-testid="badge-discount">
+                          {cruise.discountPercentage}% OFF
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {isAuthenticated ? (
+                  <Dialog open={isBookingOpen} onOpenChange={setIsBookingOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="w-full" data-testid="button-book-now">
+                        Book Now
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Book Your Cruise</DialogTitle>
+                      </DialogHeader>
+                      
+                      <div className="space-y-4">
+                        <div>
+                          <Label htmlFor="cabin-select" className="text-sm font-medium">
+                            Select Cabin Category
+                          </Label>
+                          <Select value={selectedCabin} onValueChange={setSelectedCabin}>
+                            <SelectTrigger data-testid="select-booking-cabin">
+                              <SelectValue placeholder="Choose a cabin category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {cruise.cabinCategories.map((cabin: any) => (
+                                <SelectItem key={cabin.id} value={cabin.id} data-testid={`option-booking-cabin-${cabin.id}`}>
+                                  {cabin.name} - ${cabin.price} per person
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-4">
+                          <div>
+                            <Label htmlFor="adults" className="text-sm font-medium">Adults</Label>
+                            <Input
+                              id="adults"
+                              type="number"
+                              min="1"
+                              value={bookingData.adults}
+                              onChange={(e) => setBookingData(prev => ({ 
+                                ...prev, 
+                                adults: parseInt(e.target.value) 
+                              }))}
+                              data-testid="input-booking-adults"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="children" className="text-sm font-medium">Children</Label>
+                            <Input
+                              id="children"
+                              type="number"
+                              min="0"
+                              value={bookingData.children}
+                              onChange={(e) => setBookingData(prev => ({ 
+                                ...prev, 
+                                children: parseInt(e.target.value) 
+                              }))}
+                              data-testid="input-booking-children"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="infants" className="text-sm font-medium">Infants</Label>
+                            <Input
+                              id="infants"
+                              type="number"
+                              min="0"
+                              value={bookingData.infants}
+                              onChange={(e) => setBookingData(prev => ({ 
+                                ...prev, 
+                                infants: parseInt(e.target.value) 
+                              }))}
+                              data-testid="input-booking-infants"
+                            />
+                          </div>
+                        </div>
+
+                        {selectedCabin && (
+                          <div className="border-t pt-4">
+                            <div className="flex justify-between items-center">
+                              <span className="font-medium">Total Price:</span>
+                              <span className="text-xl font-bold" data-testid="text-booking-total">
+                                ${((parseFloat(cruise.cabinCategories.find((c: any) => c.id === selectedCabin)?.price || '0') * bookingData.adults) + 
+                                   (parseFloat(cruise.cabinCategories.find((c: any) => c.id === selectedCabin)?.price || '0') * 0.7 * bookingData.children)).toFixed(2)}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+
+                        <Button 
+                          onClick={handleBooking} 
+                          disabled={!selectedCabin || bookingMutation.isPending}
+                          className="w-full"
+                          data-testid="button-confirm-booking"
+                        >
+                          {bookingMutation.isPending ? 'Booking...' : 'Confirm Booking'}
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                ) : (
+                  <Button asChild className="w-full" data-testid="button-login-to-book">
+                    <a href="/api/login">Login to Book</a>
+                  </Button>
+                )}
+
+                <div className="text-xs text-muted-foreground text-center">
+                  <p>Prices are per person and subject to availability</p>
+                  <p>Taxes and fees may apply</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+
+      <Footer />
+    </div>
+  );
+}

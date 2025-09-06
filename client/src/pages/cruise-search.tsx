@@ -1,0 +1,325 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import Header from "@/components/header";
+import Footer from "@/components/footer";
+import CruiseCard from "@/components/cruise-card";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Calendar, Filter, SlidersHorizontal } from "lucide-react";
+
+export default function CruiseSearch() {
+  const [location] = useLocation();
+  const urlParams = new URLSearchParams(location.split('?')[1] || '');
+  
+  const [searchParams, setSearchParams] = useState({
+    destination: urlParams.get('destination') || '',
+    region: urlParams.get('region') || '',
+    cruiseType: urlParams.get('cruiseType') || 'Ocean',
+    cruiseLineId: urlParams.get('cruiseLineId') || '',
+    departureDate: urlParams.get('departureDate') || '',
+    duration: urlParams.get('duration') || '',
+    maxPrice: urlParams.get('maxPrice') || '',
+    isSpecialOffer: urlParams.get('isSpecialOffer') === 'true',
+    sortBy: 'departureDate',
+    sortOrder: 'asc',
+  });
+
+  const [showFilters, setShowFilters] = useState(false);
+
+  const { data: cruises, isLoading: cruisesLoading } = useQuery({
+    queryKey: ["/api/cruises/search", searchParams],
+  });
+
+  const { data: cruiseLines } = useQuery({
+    queryKey: ["/api/cruise-lines"],
+  });
+
+  const { data: regions } = useQuery({
+    queryKey: ["/api/regions"],
+  });
+
+  const handleSearchParamChange = (key: string, value: any) => {
+    setSearchParams(prev => ({ ...prev, [key]: value }));
+  };
+
+  const handleSearch = () => {
+    // Trigger search by updating query key
+    setSearchParams(prev => ({ ...prev }));
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      
+      {/* Search Header */}
+      <section className="bg-primary text-primary-foreground py-8">
+        <div className="max-w-7xl mx-auto px-4">
+          <h1 className="text-3xl font-bold mb-6">완벽한 크루즈를 찾아보세요</h1>
+          
+          {/* Quick Search Bar */}
+          <Card className="bg-white">
+            <CardContent className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <div>
+                  <Label htmlFor="destination" className="text-sm font-medium">목적지</Label>
+                  <Input
+                    id="destination"
+                    placeholder="모든 목적지"
+                    value={searchParams.destination}
+                    onChange={(e) => handleSearchParamChange('destination', e.target.value)}
+                    data-testid="input-destination"
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="cruise-type" className="text-sm font-medium">크루즈 타입</Label>
+                  <Select 
+                    value={searchParams.cruiseType} 
+                    onValueChange={(value) => handleSearchParamChange('cruiseType', value)}
+                  >
+                    <SelectTrigger data-testid="select-cruise-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Ocean" data-testid="option-ocean">오션 크루즈</SelectItem>
+                      <SelectItem value="River" data-testid="option-river">리버 크루즈</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div>
+                  <Label htmlFor="departure-date" className="text-sm font-medium">출항일</Label>
+                  <Input
+                    id="departure-date"
+                    type="date"
+                    value={searchParams.departureDate}
+                    onChange={(e) => handleSearchParamChange('departureDate', e.target.value)}
+                    data-testid="input-departure-date"
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="duration" className="text-sm font-medium">기간 (박)</Label>
+                  <Input
+                    id="duration"
+                    type="number"
+                    placeholder="모든 기간"
+                    value={searchParams.duration}
+                    onChange={(e) => handleSearchParamChange('duration', e.target.value)}
+                    data-testid="input-duration"
+                  />
+                </div>
+                
+                <div className="flex items-end">
+                  <Button onClick={handleSearch} className="w-full" data-testid="button-search">
+                    <Filter className="w-4 h-4 mr-2" />
+                    검색
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Filters Sidebar */}
+          <div className="lg:w-80">
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold">필터</h3>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowFilters(!showFilters)}
+                    className="lg:hidden"
+                    data-testid="button-toggle-filters"
+                  >
+                    <SlidersHorizontal className="w-4 h-4" />
+                  </Button>
+                </div>
+                
+                <div className={`space-y-6 ${showFilters ? 'block' : 'hidden lg:block'}`}>
+                  {/* Region Filter */}
+                  <div>
+                    <Label className="text-sm font-medium mb-2 block">지역</Label>
+                    <Select 
+                      value={searchParams.region} 
+                      onValueChange={(value) => handleSearchParamChange('region', value)}
+                    >
+                      <SelectTrigger data-testid="select-region">
+                        <SelectValue placeholder="모든 지역" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="any" data-testid="option-any-region">모든 지역</SelectItem>
+                        {regions?.map((region: string) => (
+                          <SelectItem key={region} value={region} data-testid={`option-region-${region}`}>
+                            {region}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Cruise Line Filter */}
+                  <div>
+                    <Label className="text-sm font-medium mb-2 block">크루즈 라인</Label>
+                    <Select 
+                      value={searchParams.cruiseLineId} 
+                      onValueChange={(value) => handleSearchParamChange('cruiseLineId', value)}
+                    >
+                      <SelectTrigger data-testid="select-cruise-line">
+                        <SelectValue placeholder="모든 크루즈 라인" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="any" data-testid="option-any-cruise-line">모든 크루즈 라인</SelectItem>
+                        {cruiseLines?.map((line: any) => (
+                          <SelectItem key={line.id} value={line.id} data-testid={`option-cruise-line-${line.code}`}>
+                            {line.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Max Price Filter */}
+                  <div>
+                    <Label htmlFor="max-price" className="text-sm font-medium mb-2 block">최대 가격 (KRW)</Label>
+                    <Input
+                      id="max-price"
+                      type="number"
+                      placeholder="모든 가격"
+                      value={searchParams.maxPrice}
+                      onChange={(e) => handleSearchParamChange('maxPrice', e.target.value)}
+                      data-testid="input-max-price"
+                    />
+                  </div>
+
+                  {/* Special Offers */}
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="special-offers"
+                      checked={searchParams.isSpecialOffer}
+                      onCheckedChange={(checked) => handleSearchParamChange('isSpecialOffer', checked)}
+                      data-testid="checkbox-special-offers"
+                    />
+                    <Label htmlFor="special-offers" className="text-sm font-medium">
+                      특가 상품만
+                    </Label>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Results */}
+          <div className="flex-1">
+            {/* Results Header */}
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-bold">검색 결과</h2>
+                {cruises && (
+                  <p className="text-muted-foreground">
+                    총 {cruises.length}개의 크루즈를 찾았습니다
+                  </p>
+                )}
+              </div>
+              
+              {/* Sort Options */}
+              <div className="flex items-center space-x-2">
+                <Label className="text-sm">정렬:</Label>
+                <Select 
+                  value={`${searchParams.sortBy}-${searchParams.sortOrder}`}
+                  onValueChange={(value) => {
+                    const [sortBy, sortOrder] = value.split('-');
+                    handleSearchParamChange('sortBy', sortBy);
+                    handleSearchParamChange('sortOrder', sortOrder);
+                  }}
+                >
+                  <SelectTrigger className="w-48" data-testid="select-sort">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="departureDate-asc" data-testid="option-sort-date-asc">출항일 (빠른 순)</SelectItem>
+                    <SelectItem value="departureDate-desc" data-testid="option-sort-date-desc">출항일 (늦은 순)</SelectItem>
+                    <SelectItem value="price-asc" data-testid="option-sort-price-asc">가격 (저렴한 순)</SelectItem>
+                    <SelectItem value="price-desc" data-testid="option-sort-price-desc">가격 (비싼 순)</SelectItem>
+                    <SelectItem value="duration-asc" data-testid="option-sort-duration-asc">기간 (짧은 순)</SelectItem>
+                    <SelectItem value="duration-desc" data-testid="option-sort-duration-desc">기간 (긴 순)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Loading State */}
+            {cruisesLoading && (
+              <div className="grid grid-cols-1 gap-6">
+                {[...Array(6)].map((_, i) => (
+                  <Card key={i} className="animate-pulse">
+                    <CardContent className="p-6">
+                      <div className="flex space-x-4">
+                        <div className="w-48 h-32 bg-muted rounded"></div>
+                        <div className="flex-1 space-y-2">
+                          <div className="h-4 bg-muted rounded w-3/4"></div>
+                          <div className="h-3 bg-muted rounded w-1/2"></div>
+                          <div className="h-3 bg-muted rounded w-2/3"></div>
+                          <div className="h-3 bg-muted rounded w-1/3"></div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {/* Cruise Results */}
+            {cruises && cruises.length > 0 ? (
+              <div className="grid grid-cols-1 gap-6">
+                {cruises.map((cruise: any) => (
+                  <CruiseCard key={cruise.id} cruise={cruise} />
+                ))}
+              </div>
+            ) : !cruisesLoading && (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">크루즈를 찾을 수 없습니다</h3>
+                  <p className="text-muted-foreground mb-4">
+                    검색 조건을 조정해서 다시 시도해보세요
+                  </p>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setSearchParams({
+                      destination: '',
+                      region: '',
+                      cruiseType: 'Ocean',
+                      cruiseLineId: '',
+                      departureDate: '',
+                      duration: '',
+                      maxPrice: '',
+                      isSpecialOffer: false,
+                      sortBy: 'departureDate',
+                      sortOrder: 'asc',
+                    })}
+                    data-testid="button-clear-filters"
+                  >
+                    모든 필터 지우기
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <Footer />
+    </div>
+  );
+}

@@ -1,0 +1,304 @@
+import { sql } from 'drizzle-orm';
+import {
+  index,
+  jsonb,
+  pgTable,
+  timestamp,
+  varchar,
+  text,
+  integer,
+  decimal,
+  boolean,
+  date,
+} from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Session storage table (mandatory for Replit Auth)
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// User storage table (mandatory for Replit Auth)
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Cruise Lines
+export const cruiseLines = pgTable("cruise_lines", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  code: varchar("code").notNull().unique(),
+  logo: varchar("logo"),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Ships
+export const ships = pgTable("ships", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  cruiseLineId: varchar("cruise_line_id").notNull().references(() => cruiseLines.id),
+  capacity: integer("capacity"),
+  yearBuilt: integer("year_built"),
+  description: text("description"),
+  images: text("images").array(),
+  amenities: text("amenities").array(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Destinations
+export const destinations = pgTable("destinations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  code: varchar("code").notNull().unique(),
+  region: varchar("region").notNull(),
+  country: varchar("country").notNull(),
+  description: text("description"),
+  images: text("images").array(),
+  latitude: decimal("latitude", { precision: 10, scale: 8 }),
+  longitude: decimal("longitude", { precision: 11, scale: 8 }),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Cruise Itineraries
+export const cruiseItineraries = pgTable("cruise_itineraries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  shipId: varchar("ship_id").notNull().references(() => ships.id),
+  cruiseLineId: varchar("cruise_line_id").notNull().references(() => cruiseLines.id),
+  duration: integer("duration").notNull(), // in nights
+  region: varchar("region").notNull(),
+  cruiseType: varchar("cruise_type").notNull(), // Ocean, River
+  description: text("description"),
+  highlights: text("highlights").array(),
+  inclusions: text("inclusions").array(),
+  tags: text("tags").array(),
+  images: text("images").array(),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Itinerary Ports
+export const itineraryPorts = pgTable("itinerary_ports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  itineraryId: varchar("itinerary_id").notNull().references(() => cruiseItineraries.id),
+  destinationId: varchar("destination_id").notNull().references(() => destinations.id),
+  dayNumber: integer("day_number").notNull(),
+  arrivalTime: varchar("arrival_time"),
+  departureTime: varchar("departure_time"),
+  isSeaDay: boolean("is_sea_day").default(false),
+  activities: text("activities").array(),
+});
+
+// Cruise Sailings
+export const cruiseSailings = pgTable("cruise_sailings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  itineraryId: varchar("itinerary_id").notNull().references(() => cruiseItineraries.id),
+  departureDate: date("departure_date").notNull(),
+  returnDate: date("return_date").notNull(),
+  departurePortId: varchar("departure_port_id").notNull().references(() => destinations.id),
+  basePrice: decimal("base_price", { precision: 10, scale: 2 }).notNull(),
+  currency: varchar("currency").notNull().default('USD'),
+  availableSlots: integer("available_slots").notNull(),
+  isSpecialOffer: boolean("is_special_offer").default(false),
+  discountPercentage: integer("discount_percentage").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Cabin Categories
+export const cabinCategories = pgTable("cabin_categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  shipId: varchar("ship_id").notNull().references(() => ships.id),
+  name: varchar("name").notNull(),
+  code: varchar("code").notNull(),
+  description: text("description"),
+  maxOccupancy: integer("max_occupancy").notNull(),
+  amenities: text("amenities").array(),
+  images: text("images").array(),
+  deckLocation: varchar("deck_location"),
+  sizeSqm: integer("size_sqm"),
+});
+
+// Sailing Cabin Prices
+export const sailingCabinPrices = pgTable("sailing_cabin_prices", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sailingId: varchar("sailing_id").notNull().references(() => cruiseSailings.id),
+  cabinCategoryId: varchar("cabin_category_id").notNull().references(() => cabinCategories.id),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  availableCabins: integer("available_cabins").notNull(),
+});
+
+// Bookings
+export const bookings = pgTable("bookings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  sailingId: varchar("sailing_id").notNull().references(() => cruiseSailings.id),
+  cabinCategoryId: varchar("cabin_category_id").notNull().references(() => cabinCategories.id),
+  totalPrice: decimal("total_price", { precision: 10, scale: 2 }).notNull(),
+  currency: varchar("currency").notNull().default('USD'),
+  adults: integer("adults").notNull(),
+  children: integer("children").default(0),
+  infants: integer("infants").default(0),
+  status: varchar("status").notNull().default('pending'), // pending, confirmed, cancelled
+  bookingReference: varchar("booking_reference").notNull().unique(),
+  passengerDetails: jsonb("passenger_details"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Relations
+export const cruiseLinesRelations = relations(cruiseLines, ({ many }) => ({
+  ships: many(ships),
+  itineraries: many(cruiseItineraries),
+}));
+
+export const shipsRelations = relations(ships, ({ one, many }) => ({
+  cruiseLine: one(cruiseLines, {
+    fields: [ships.cruiseLineId],
+    references: [cruiseLines.id],
+  }),
+  itineraries: many(cruiseItineraries),
+  cabinCategories: many(cabinCategories),
+}));
+
+export const cruiseItinerariesRelations = relations(cruiseItineraries, ({ one, many }) => ({
+  ship: one(ships, {
+    fields: [cruiseItineraries.shipId],
+    references: [ships.id],
+  }),
+  cruiseLine: one(cruiseLines, {
+    fields: [cruiseItineraries.cruiseLineId],
+    references: [cruiseLines.id],
+  }),
+  ports: many(itineraryPorts),
+  sailings: many(cruiseSailings),
+}));
+
+export const destinationsRelations = relations(destinations, ({ many }) => ({
+  itineraryPorts: many(itineraryPorts),
+  departingSailings: many(cruiseSailings),
+}));
+
+export const itineraryPortsRelations = relations(itineraryPorts, ({ one }) => ({
+  itinerary: one(cruiseItineraries, {
+    fields: [itineraryPorts.itineraryId],
+    references: [cruiseItineraries.id],
+  }),
+  destination: one(destinations, {
+    fields: [itineraryPorts.destinationId],
+    references: [destinations.id],
+  }),
+}));
+
+export const cruiseSailingsRelations = relations(cruiseSailings, ({ one, many }) => ({
+  itinerary: one(cruiseItineraries, {
+    fields: [cruiseSailings.itineraryId],
+    references: [cruiseItineraries.id],
+  }),
+  departurePort: one(destinations, {
+    fields: [cruiseSailings.departurePortId],
+    references: [destinations.id],
+  }),
+  cabinPrices: many(sailingCabinPrices),
+  bookings: many(bookings),
+}));
+
+export const cabinCategoriesRelations = relations(cabinCategories, ({ one, many }) => ({
+  ship: one(ships, {
+    fields: [cabinCategories.shipId],
+    references: [ships.id],
+  }),
+  sailingPrices: many(sailingCabinPrices),
+  bookings: many(bookings),
+}));
+
+export const sailingCabinPricesRelations = relations(sailingCabinPrices, ({ one }) => ({
+  sailing: one(cruiseSailings, {
+    fields: [sailingCabinPrices.sailingId],
+    references: [cruiseSailings.id],
+  }),
+  cabinCategory: one(cabinCategories, {
+    fields: [sailingCabinPrices.cabinCategoryId],
+    references: [cabinCategories.id],
+  }),
+}));
+
+export const bookingsRelations = relations(bookings, ({ one }) => ({
+  user: one(users, {
+    fields: [bookings.userId],
+    references: [users.id],
+  }),
+  sailing: one(cruiseSailings, {
+    fields: [bookings.sailingId],
+    references: [cruiseSailings.id],
+  }),
+  cabinCategory: one(cabinCategories, {
+    fields: [bookings.cabinCategoryId],
+    references: [cabinCategories.id],
+  }),
+}));
+
+// Insert Schemas
+export const insertCruiseLineSchema = createInsertSchema(cruiseLines).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertShipSchema = createInsertSchema(ships).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertDestinationSchema = createInsertSchema(destinations).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCruiseItinerarySchema = createInsertSchema(cruiseItineraries).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCruiseSailingSchema = createInsertSchema(cruiseSailings).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBookingSchema = createInsertSchema(bookings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  bookingReference: true,
+});
+
+// Type exports
+export type UpsertUser = typeof users.$inferInsert;
+export type User = typeof users.$inferSelect;
+export type CruiseLine = typeof cruiseLines.$inferSelect;
+export type Ship = typeof ships.$inferSelect;
+export type Destination = typeof destinations.$inferSelect;
+export type CruiseItinerary = typeof cruiseItineraries.$inferSelect;
+export type CruiseSailing = typeof cruiseSailings.$inferSelect;
+export type CabinCategory = typeof cabinCategories.$inferSelect;
+export type SailingCabinPrice = typeof sailingCabinPrices.$inferSelect;
+export type Booking = typeof bookings.$inferSelect;
+export type InsertCruiseLine = z.infer<typeof insertCruiseLineSchema>;
+export type InsertShip = z.infer<typeof insertShipSchema>;
+export type InsertDestination = z.infer<typeof insertDestinationSchema>;
+export type InsertCruiseItinerary = z.infer<typeof insertCruiseItinerarySchema>;
+export type InsertCruiseSailing = z.infer<typeof insertCruiseSailingSchema>;
+export type InsertBooking = z.infer<typeof insertBookingSchema>;

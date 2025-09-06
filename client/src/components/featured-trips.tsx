@@ -1,0 +1,78 @@
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import CruiseCard from "./cruise-card";
+import { Calendar, Ship } from "lucide-react";
+
+export default function FeaturedTrips() {
+  const { data: featuredCruises, isLoading } = useQuery({
+    queryKey: ["/api/cruises/featured"],
+  });
+
+  return (
+    <section className="py-16 bg-background" data-testid="featured-trips">
+      <div className="max-w-7xl mx-auto px-4">
+        <h2 className="text-3xl font-bold text-center mb-12" data-testid="text-featured-trips-title">
+          추천 크루즈
+        </h2>
+        
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[...Array(6)].map((_, i) => (
+              <Card key={i} className="overflow-hidden">
+                <Skeleton className="w-full h-48" />
+                <CardContent className="p-6">
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-2">
+                      <Skeleton className="h-6 w-20" />
+                      <Skeleton className="h-6 w-16" />
+                    </div>
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-4 w-3/4" />
+                    <div className="flex items-center justify-between">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-8 w-20" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : featuredCruises && featuredCruises.length > 0 ? (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {featuredCruises.map((cruise: any) => (
+                <CruiseCard key={cruise.id} cruise={cruise} featured />
+              ))}
+            </div>
+            
+            <div className="text-center mt-12">
+              <Button 
+                asChild
+                size="lg"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3 rounded-lg font-medium transition-colors"
+                data-testid="button-view-all-featured"
+              >
+                <a href="/search?isSpecialOffer=true">모든 추천 크루즈 보기</a>
+              </Button>
+            </div>
+          </>
+        ) : (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <Ship className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-semibold mb-2">추천 크루즈가 없습니다</h3>
+              <p className="text-muted-foreground mb-4">
+                잠시 후 흥미진진한 크루즈 할인 및 특가 상품을 확인해주세요
+              </p>
+              <Button asChild data-testid="button-browse-all-cruises">
+                <a href="/search">모든 크루즈 둘러보기</a>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </section>
+  );
+}
