@@ -13,6 +13,16 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 
+// Extend session interface to include admin auth
+declare module 'express-session' {
+  interface SessionData {
+    adminAuth?: {
+      isAdmin: boolean;
+      loginTime: string;
+    };
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);

@@ -28,9 +28,7 @@ export default function AdminDashboard() {
   // Logout mutation
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("/api/admin/logout", {
-        method: "POST",
-      });
+      await apiRequest("POST", "/api/admin/logout");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/status"] });

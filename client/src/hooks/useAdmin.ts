@@ -6,7 +6,9 @@ export function useAdmin() {
     retry: false,
   });
   
-  const isAdmin = adminStatus?.isAdmin || false;
+  const isAdmin = (adminStatus && typeof adminStatus === 'object' && 'isAdmin' in adminStatus) 
+    ? adminStatus.isAdmin 
+    : false;
   
   return {
     isLoading,

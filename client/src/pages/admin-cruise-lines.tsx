@@ -46,17 +46,13 @@ export default function AdminCruiseLines() {
   // Fetch cruise lines
   const { data: cruiseLines, isLoading: loadingCruiseLines } = useQuery({
     queryKey: ["/api/admin/cruise-lines"],
-    enabled: isAdmin,
+    enabled: !!isAdmin,
   });
 
   // Create mutation
   const createMutation = useMutation({
     mutationFn: async (data: CruiseLineFormData) => {
-      await apiRequest("/api/admin/cruise-lines", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+      await apiRequest("POST", "/api/admin/cruise-lines", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/cruise-lines"] });
@@ -79,11 +75,7 @@ export default function AdminCruiseLines() {
   // Update mutation
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: CruiseLineFormData }) => {
-      await apiRequest(`/api/admin/cruise-lines/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+      await apiRequest("PUT", `/api/admin/cruise-lines/${id}`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/cruise-lines"] });
@@ -106,9 +98,7 @@ export default function AdminCruiseLines() {
   // Delete mutation
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest(`/api/admin/cruise-lines/${id}`, {
-        method: "DELETE",
-      });
+      await apiRequest("DELETE", `/api/admin/cruise-lines/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/cruise-lines"] });
