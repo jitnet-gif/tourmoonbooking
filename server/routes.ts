@@ -2,7 +2,15 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertBookingSchema } from "@shared/schema";
+import { isAdmin } from "./adminAuth";
+import { 
+  insertBookingSchema, 
+  insertCruiseLineSchema, 
+  insertShipSchema, 
+  insertDestinationSchema, 
+  insertCruiseItinerarySchema, 
+  insertCruiseSailingSchema 
+} from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -116,6 +124,262 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching regions:", error);
       res.status(500).json({ message: "Failed to fetch regions" });
+    }
+  });
+
+  // Admin routes (protected)
+  // Cruise Lines Management
+  app.get('/api/admin/cruise-lines', isAdmin, async (req, res) => {
+    try {
+      const cruiseLines = await storage.getCruiseLines();
+      res.json(cruiseLines);
+    } catch (error) {
+      console.error("Error fetching cruise lines:", error);
+      res.status(500).json({ message: "Failed to fetch cruise lines" });
+    }
+  });
+
+  app.post('/api/admin/cruise-lines', isAdmin, async (req, res) => {
+    try {
+      const data = insertCruiseLineSchema.parse(req.body);
+      const cruiseLine = await storage.createCruiseLine(data);
+      res.status(201).json(cruiseLine);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      console.error("Error creating cruise line:", error);
+      res.status(500).json({ message: "Failed to create cruise line" });
+    }
+  });
+
+  app.put('/api/admin/cruise-lines/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const data = insertCruiseLineSchema.partial().parse(req.body);
+      const cruiseLine = await storage.updateCruiseLine(id, data);
+      res.json(cruiseLine);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      console.error("Error updating cruise line:", error);
+      res.status(500).json({ message: "Failed to update cruise line" });
+    }
+  });
+
+  app.delete('/api/admin/cruise-lines/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteCruiseLine(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting cruise line:", error);
+      res.status(500).json({ message: "Failed to delete cruise line" });
+    }
+  });
+
+  // Ships Management
+  app.get('/api/admin/ships', isAdmin, async (req, res) => {
+    try {
+      const ships = await storage.getShips();
+      res.json(ships);
+    } catch (error) {
+      console.error("Error fetching ships:", error);
+      res.status(500).json({ message: "Failed to fetch ships" });
+    }
+  });
+
+  app.post('/api/admin/ships', isAdmin, async (req, res) => {
+    try {
+      const data = insertShipSchema.parse(req.body);
+      const ship = await storage.createShip(data);
+      res.status(201).json(ship);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      console.error("Error creating ship:", error);
+      res.status(500).json({ message: "Failed to create ship" });
+    }
+  });
+
+  app.put('/api/admin/ships/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const data = insertShipSchema.partial().parse(req.body);
+      const ship = await storage.updateShip(id, data);
+      res.json(ship);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      console.error("Error updating ship:", error);
+      res.status(500).json({ message: "Failed to update ship" });
+    }
+  });
+
+  app.delete('/api/admin/ships/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteShip(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting ship:", error);
+      res.status(500).json({ message: "Failed to delete ship" });
+    }
+  });
+
+  // Destinations Management  
+  app.get('/api/admin/destinations', isAdmin, async (req, res) => {
+    try {
+      const destinations = await storage.getDestinations();
+      res.json(destinations);
+    } catch (error) {
+      console.error("Error fetching destinations:", error);
+      res.status(500).json({ message: "Failed to fetch destinations" });
+    }
+  });
+
+  app.post('/api/admin/destinations', isAdmin, async (req, res) => {
+    try {
+      const data = insertDestinationSchema.parse(req.body);
+      const destination = await storage.createDestination(data);
+      res.status(201).json(destination);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      console.error("Error creating destination:", error);
+      res.status(500).json({ message: "Failed to create destination" });
+    }
+  });
+
+  app.put('/api/admin/destinations/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const data = insertDestinationSchema.partial().parse(req.body);
+      const destination = await storage.updateDestination(id, data);
+      res.json(destination);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      console.error("Error updating destination:", error);
+      res.status(500).json({ message: "Failed to update destination" });
+    }
+  });
+
+  app.delete('/api/admin/destinations/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteDestination(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting destination:", error);
+      res.status(500).json({ message: "Failed to delete destination" });
+    }
+  });
+
+  // Cruise Itineraries Management
+  app.get('/api/admin/itineraries', isAdmin, async (req, res) => {
+    try {
+      const itineraries = await storage.getCruiseItineraries();
+      res.json(itineraries);
+    } catch (error) {
+      console.error("Error fetching itineraries:", error);
+      res.status(500).json({ message: "Failed to fetch itineraries" });
+    }
+  });
+
+  app.post('/api/admin/itineraries', isAdmin, async (req, res) => {
+    try {
+      const data = insertCruiseItinerarySchema.parse(req.body);
+      const itinerary = await storage.createCruiseItinerary(data);
+      res.status(201).json(itinerary);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      console.error("Error creating itinerary:", error);
+      res.status(500).json({ message: "Failed to create itinerary" });
+    }
+  });
+
+  app.put('/api/admin/itineraries/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const data = insertCruiseItinerarySchema.partial().parse(req.body);
+      const itinerary = await storage.updateCruiseItinerary(id, data);
+      res.json(itinerary);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      console.error("Error updating itinerary:", error);
+      res.status(500).json({ message: "Failed to update itinerary" });
+    }
+  });
+
+  app.delete('/api/admin/itineraries/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteCruiseItinerary(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting itinerary:", error);
+      res.status(500).json({ message: "Failed to delete itinerary" });
+    }
+  });
+
+  // Cruise Sailings Management
+  app.get('/api/admin/sailings', isAdmin, async (req, res) => {
+    try {
+      const sailings = await storage.getAllCruiseSailings();
+      res.json(sailings);
+    } catch (error) {
+      console.error("Error fetching sailings:", error);
+      res.status(500).json({ message: "Failed to fetch sailings" });
+    }
+  });
+
+  app.post('/api/admin/sailings', isAdmin, async (req, res) => {
+    try {
+      const data = insertCruiseSailingSchema.parse(req.body);
+      const sailing = await storage.createCruiseSailing(data);
+      res.status(201).json(sailing);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      console.error("Error creating sailing:", error);
+      res.status(500).json({ message: "Failed to create sailing" });
+    }
+  });
+
+  app.put('/api/admin/sailings/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const data = insertCruiseSailingSchema.partial().parse(req.body);
+      const sailing = await storage.updateCruiseSailing(id, data);
+      res.json(sailing);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      console.error("Error updating sailing:", error);
+      res.status(500).json({ message: "Failed to update sailing" });
+    }
+  });
+
+  app.delete('/api/admin/sailings/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteCruiseSailing(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting sailing:", error);
+      res.status(500).json({ message: "Failed to delete sailing" });
     }
   });
 

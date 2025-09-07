@@ -213,7 +213,7 @@ export class DatabaseStorage implements IStorage {
       .select({
         id: cruiseSailings.id,
         name: cruiseItineraries.name,
-        description: cruiseItineraries.description,
+        description: sql<string>`COALESCE(${cruiseItineraries.description}, '')`,
         cruiseLine: cruiseLines.name,
         cruiseLineCode: cruiseLines.code,
         shipName: ships.name,
@@ -225,7 +225,7 @@ export class DatabaseStorage implements IStorage {
         departurePort: destinations.name,
         basePrice: cruiseSailings.basePrice,
         currency: cruiseSailings.currency,
-        isSpecialOffer: cruiseSailings.isSpecialOffer,
+        isSpecialOffer: sql<boolean>`COALESCE(${cruiseSailings.isSpecialOffer}, false)`,
         discountPercentage: cruiseSailings.discountPercentage,
         images: cruiseItineraries.images,
         tags: cruiseItineraries.tags,
@@ -281,7 +281,7 @@ export class DatabaseStorage implements IStorage {
       .select({
         id: cruiseSailings.id,
         name: cruiseItineraries.name,
-        description: cruiseItineraries.description,
+        description: sql<string>`COALESCE(${cruiseItineraries.description}, '')`,
         cruiseLine: cruiseLines.name,
         cruiseLineCode: cruiseLines.code,
         shipName: ships.name,
@@ -293,7 +293,7 @@ export class DatabaseStorage implements IStorage {
         departurePort: destinations.name,
         basePrice: cruiseSailings.basePrice,
         currency: cruiseSailings.currency,
-        isSpecialOffer: cruiseSailings.isSpecialOffer,
+        isSpecialOffer: sql<boolean>`COALESCE(${cruiseSailings.isSpecialOffer}, false)`,
         discountPercentage: cruiseSailings.discountPercentage,
         images: cruiseItineraries.images,
         tags: cruiseItineraries.tags,
@@ -333,7 +333,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(asc(itineraryPorts.dayNumber));
 
     // Get cabin categories and prices
-    const cabinCategories = await db
+    const cabinCategoriesResult = await db
       .select({
         id: cabinCategories.id,
         name: cabinCategories.name,
@@ -350,9 +350,26 @@ export class DatabaseStorage implements IStorage {
 
     return {
       ...sailing,
-      shipDetails: sailing.shipDetails,
-      itinerary,
-      cabinCategories,
+      shipDetails: {
+        capacity: sailing.shipDetails.capacity || 0,
+        yearBuilt: sailing.shipDetails.yearBuilt || 0,
+        description: sailing.shipDetails.description || '',
+        amenities: sailing.shipDetails.amenities || [],
+        images: sailing.shipDetails.images || [],
+      },
+      itinerary: itinerary.map(port => ({
+        ...port,
+        arrivalTime: port.arrivalTime || undefined,
+        departureTime: port.departureTime || undefined,
+        isSeaDay: port.isSeaDay || false,
+        activities: port.activities || [],
+      })),
+      cabinCategories: cabinCategoriesResult.map(cat => ({
+        ...cat,
+        description: cat.description || '',
+        amenities: cat.amenities || [],
+        images: cat.images || [],
+      })),
       inclusions: sailing.inclusions || [],
     };
   }
@@ -390,7 +407,7 @@ export class DatabaseStorage implements IStorage {
         returnDate: cruiseSailings.returnDate,
         departurePort: destinations.name,
         cabinName: cabinCategories.name,
-        cabinDescription: cabinCategories.description,
+        cabinDescription: sql<string>`COALESCE(${cabinCategories.description}, '')`,
         createdAt: bookings.createdAt,
       })
       .from(bookings)
@@ -410,8 +427,8 @@ export class DatabaseStorage implements IStorage {
       totalPrice: booking.totalPrice,
       currency: booking.currency,
       adults: booking.adults,
-      children: booking.children,
-      infants: booking.infants,
+      children: booking.children || 0,
+      infants: booking.infants || 0,
       cruise: {
         name: booking.cruiseName,
         cruiseLine: booking.cruiseLine,
