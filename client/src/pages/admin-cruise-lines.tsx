@@ -31,7 +31,7 @@ interface CruiseLineFormData {
 export default function AdminCruiseLines() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { isAuthenticated, isAdmin, isLoading } = useAdmin();
+  const { isAdmin, isLoading } = useAdmin();
   const queryClient = useQueryClient();
   
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -46,7 +46,7 @@ export default function AdminCruiseLines() {
   // Fetch cruise lines
   const { data: cruiseLines, isLoading: loadingCruiseLines } = useQuery({
     queryKey: ["/api/admin/cruise-lines"],
-    enabled: isAuthenticated && isAdmin,
+    enabled: isAdmin,
   });
 
   // Create mutation
@@ -163,7 +163,7 @@ export default function AdminCruiseLines() {
     </div>;
   }
 
-  if (!isAuthenticated || !isAdmin) {
+  if (!isAdmin) {
     return null;
   }
 

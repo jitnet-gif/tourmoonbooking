@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +22,32 @@ import {
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { isAuthenticated, isAdmin, isLoading } = useAdmin();
+  const { isAdmin, isLoading } = useAdmin();
+  const queryClient = useQueryClient();
+
+  // Logout mutation
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("/api/admin/logout", {
+        method: "POST",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/status"] });
+      toast({
+        title: "로그아웃 성공",
+        description: "성공적으로 로그아웃되었습니다.",
+      });
+      setLocation("/admin/login");
+    },
+    onError: () => {
+      toast({
+        title: "로그아웃 실패",
+        description: "로그아웃 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
+  });
 
   // Redirect to admin login if not authenticated
   useEffect(() => {
@@ -138,6 +165,14 @@ export default function AdminDashboard() {
                 data-testid="button-back-to-site"
               >
                 사이트로 돌아가기
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => logoutMutation.mutate()}
+                disabled={logoutMutation.isPending}
+                data-testid="button-admin-logout"
+              >
+                {logoutMutation.isPending ? "로그아웃 중..." : "로그아웃"}
               </Button>
             </div>
           </div>
