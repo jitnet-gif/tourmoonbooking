@@ -1,7 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Calendar, MapPin, Clock, Coins, Ship, Users } from "lucide-react";
+import { Calendar, MapPin, Clock, Coins, Ship, Users, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
 
 interface CruiseCardProps {
   cruise: {
@@ -28,7 +29,16 @@ interface CruiseCardProps {
 }
 
 export default function CruiseCard({ cruise, featured = false }: CruiseCardProps) {
-  const mainImage = cruise.images?.[0] || 'https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250';
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const images = cruise.images?.length > 0 ? cruise.images : ['https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250'];
+  
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % images.length);
+  };
+  
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
   
   return (
     <Card 
@@ -38,14 +48,58 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
       onClick={() => window.location.href = `/cruise/${cruise.id}`}
       data-testid={`cruise-card-${cruise.id}`}
     >
-      {/* Cruise Image */}
-      <div className="relative">
-        <img
-          src={mainImage}
-          alt={cruise.name}
-          className="w-full h-48 object-cover"
-          data-testid={`img-cruise-${cruise.id}`}
-        />
+      {/* Enhanced Cruise Image Slider */}
+      <div className="relative group">
+        <div className="relative h-48 overflow-hidden">
+          {images.map((image, index) => (
+            <img
+              key={index}
+              src={image}
+              alt={`${cruise.name} - 이미지 ${index + 1}`}
+              className={`absolute inset-0 w-full h-48 object-cover transition-transform duration-500 ${
+                index === currentImageIndex ? 'translate-x-0' : 
+                index < currentImageIndex ? '-translate-x-full' : 'translate-x-full'
+              }`}
+              data-testid={`img-cruise-${cruise.id}-${index}`}
+            />
+          ))}
+          
+          {/* Navigation Arrows - only show if more than 1 image */}
+          {images.length > 1 && (
+            <>
+              <button
+                onClick={(e) => { e.stopPropagation(); prevImage(); }}
+                className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+                data-testid={`button-prev-image-${cruise.id}`}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); nextImage(); }}
+                className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+                data-testid={`button-next-image-${cruise.id}`}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </>
+          )}
+          
+          {/* Image Indicators - only show if more than 1 image */}
+          {images.length > 1 && (
+            <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-1 z-20">
+              {images.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={(e) => { e.stopPropagation(); setCurrentImageIndex(index); }}
+                  className={`w-2 h-2 rounded-full transition-colors duration-300 ${
+                    index === currentImageIndex ? 'bg-white' : 'bg-white/50'
+                  }`}
+                  data-testid={`indicator-${cruise.id}-${index}`}
+                />
+              ))}
+            </div>
+          )}
+        </div>
         
         {/* Enhanced Overlay Badges */}
         <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">
