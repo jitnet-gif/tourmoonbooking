@@ -9,6 +9,8 @@ import Landing from "@/pages/landing";
 import Home from "@/pages/home";
 import CruiseSearch from "@/pages/cruise-search";
 import CruiseDetail from "@/pages/cruise-detail";
+import AdminDashboard from "@/pages/admin";
+import AdminCruiseLines from "@/pages/admin-cruise-lines";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -28,6 +30,8 @@ function Router() {
           <Route path="/cruise/:id" component={CruiseDetail} />
         </>
       )}
+      <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/cruise-lines" component={AdminCruiseLines} />
       <Route component={NotFound} />
     </Switch>
   );

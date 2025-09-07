@@ -1,0 +1,312 @@
+import { useEffect } from "react";
+import { useLocation } from "wouter";
+import { useAdmin } from "@/hooks/useAdmin";
+import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Shield, 
+  Ship, 
+  MapPin, 
+  Calendar,
+  BarChart3,
+  Users,
+  Settings,
+  Plus,
+  ArrowRight
+} from "lucide-react";
+
+export default function AdminDashboard() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const { isAuthenticated, isAdmin, isLoading } = useAdmin();
+
+  // Redirect to home if not authenticated or not admin
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      toast({
+        title: "로그인 필요",
+        description: "어드민 페이지에 접근하려면 로그인이 필요합니다.",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+
+    if (!isLoading && isAuthenticated && !isAdmin) {
+      toast({
+        title: "권한 없음",
+        description: "어드민 권한이 필요합니다.",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        setLocation("/");
+      }, 500);
+      return;
+    }
+  }, [isAuthenticated, isAdmin, isLoading, toast, setLocation]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">로딩 중...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated || !isAdmin) {
+    return null;
+  }
+
+  const adminSections = [
+    {
+      id: "cruise-lines",
+      title: "크루즈 라인 관리",
+      description: "크루즈 라인 추가, 수정, 삭제",
+      icon: Ship,
+      color: "bg-blue-500",
+      route: "/admin/cruise-lines",
+      stats: "5개 라인"
+    },
+    {
+      id: "ships",
+      title: "선박 관리",
+      description: "크루즈 선박 정보 관리",
+      icon: Ship,
+      color: "bg-teal-500",
+      route: "/admin/ships",
+      stats: "12척"
+    },
+    {
+      id: "destinations",
+      title: "목적지 관리",
+      description: "크루즈 목적지 및 항구 관리",
+      icon: MapPin,
+      color: "bg-green-500",
+      route: "/admin/destinations",
+      stats: "25개 도시"
+    },
+    {
+      id: "itineraries",
+      title: "여행 일정 관리",
+      description: "크루즈 여행 일정 및 코스 관리",
+      icon: Calendar,
+      color: "bg-purple-500",
+      route: "/admin/itineraries",
+      stats: "18개 일정"
+    },
+    {
+      id: "sailings",
+      title: "출항 일정 관리",
+      description: "크루즈 출항 날짜 및 가격 관리",
+      icon: BarChart3,
+      color: "bg-orange-500",
+      route: "/admin/sailings",
+      stats: "42개 출항"
+    },
+    {
+      id: "bookings",
+      title: "예약 관리",
+      description: "고객 예약 현황 및 관리",
+      icon: Users,
+      color: "bg-red-500",
+      route: "/admin/bookings",
+      stats: "127개 예약"
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="bg-white border-b">
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Shield className="w-8 h-8 text-primary" />
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  투어문 어드민
+                </h1>
+                <p className="text-sm text-gray-500">
+                  크루즈 관리 시스템
+                </p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-4">
+              <Badge variant="outline" className="text-green-600 border-green-600">
+                <div className="w-2 h-2 bg-green-600 rounded-full mr-2"></div>
+                시스템 정상
+              </Badge>
+              <Button
+                variant="outline"
+                onClick={() => setLocation("/")}
+                data-testid="button-back-to-site"
+              >
+                사이트로 돌아가기
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        {/* Welcome Section */}
+        <div className="mb-8">
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">
+            관리 대시보드
+          </h2>
+          <p className="text-gray-600">
+            크루즈 상품과 예약을 효율적으로 관리하세요
+          </p>
+        </div>
+
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">총 예약</p>
+                  <p className="text-2xl font-bold">127</p>
+                </div>
+                <Users className="w-8 h-8 text-blue-500" />
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">활성 크루즈</p>
+                  <p className="text-2xl font-bold">42</p>
+                </div>
+                <Ship className="w-8 h-8 text-teal-500" />
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">목적지</p>
+                  <p className="text-2xl font-bold">25</p>
+                </div>
+                <MapPin className="w-8 h-8 text-green-500" />
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">수익 (이번 달)</p>
+                  <p className="text-2xl font-bold">₩2.5억</p>
+                </div>
+                <BarChart3 className="w-8 h-8 text-purple-500" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Management Sections */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {adminSections.map((section) => {
+            const IconComponent = section.icon;
+            return (
+              <Card 
+                key={section.id} 
+                className="group cursor-pointer hover:shadow-lg transition-all duration-300 border-l-4 border-l-transparent hover:border-l-primary"
+                onClick={() => setLocation(section.route)}
+                data-testid={`admin-section-${section.id}`}
+              >
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <div className={`p-3 rounded-lg ${section.color} bg-opacity-10`}>
+                      <IconComponent className={`w-6 h-6 ${section.color.replace('bg-', 'text-')}`} />
+                    </div>
+                    <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                  </div>
+                  <CardTitle className="text-lg">{section.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-600 mb-3">
+                    {section.description}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <Badge variant="secondary" className="text-xs">
+                      {section.stats}
+                    </Badge>
+                    <Button 
+                      size="sm" 
+                      variant="ghost"
+                      className="text-primary hover:text-primary/80"
+                      data-testid={`button-manage-${section.id}`}
+                    >
+                      관리
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+
+        {/* Quick Actions */}
+        <div className="mt-12">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            빠른 작업
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Button 
+              className="h-20 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700"
+              onClick={() => setLocation("/admin/cruise-lines")}
+              data-testid="button-quick-add-cruise-line"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              새 크루즈 라인
+            </Button>
+            
+            <Button 
+              className="h-20 bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700"
+              onClick={() => setLocation("/admin/ships")}
+              data-testid="button-quick-add-ship"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              새 선박 등록
+            </Button>
+            
+            <Button 
+              className="h-20 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700"
+              onClick={() => setLocation("/admin/sailings")}
+              data-testid="button-quick-add-sailing"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              새 출항 일정
+            </Button>
+            
+            <Button 
+              variant="outline"
+              className="h-20"
+              onClick={() => setLocation("/admin/settings")}
+              data-testid="button-settings"
+            >
+              <Settings className="w-5 h-5 mr-2" />
+              시스템 설정
+            </Button>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
