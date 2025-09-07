@@ -33,6 +33,7 @@ export interface IStorage {
   // User operations (mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  isUserAdmin(userId: string): Promise<boolean>;
   
   // Cruise search and display
   searchCruises(params: SearchCruisesParams): Promise<CruiseSearchResult[]>;
@@ -47,6 +48,30 @@ export interface IStorage {
   getCruiseLines(): Promise<CruiseLine[]>;
   getDestinations(): Promise<Destination[]>;
   getRegions(): Promise<string[]>;
+  
+  // Admin operations
+  createCruiseLine(data: InsertCruiseLine): Promise<CruiseLine>;
+  updateCruiseLine(id: string, data: Partial<InsertCruiseLine>): Promise<CruiseLine>;
+  deleteCruiseLine(id: string): Promise<void>;
+  
+  createShip(data: InsertShip): Promise<Ship>;
+  updateShip(id: string, data: Partial<InsertShip>): Promise<Ship>;
+  deleteShip(id: string): Promise<void>;
+  getShips(): Promise<Ship[]>;
+  
+  createDestination(data: InsertDestination): Promise<Destination>;
+  updateDestination(id: string, data: Partial<InsertDestination>): Promise<Destination>;
+  deleteDestination(id: string): Promise<void>;
+  
+  createCruiseItinerary(data: InsertCruiseItinerary): Promise<CruiseItinerary>;
+  updateCruiseItinerary(id: string, data: Partial<InsertCruiseItinerary>): Promise<CruiseItinerary>;
+  deleteCruiseItinerary(id: string): Promise<void>;
+  getCruiseItineraries(): Promise<CruiseItinerary[]>;
+  
+  createCruiseSailing(data: InsertCruiseSailing): Promise<CruiseSailing>;
+  updateCruiseSailing(id: string, data: Partial<InsertCruiseSailing>): Promise<CruiseSailing>;
+  deleteCruiseSailing(id: string): Promise<void>;
+  getAllCruiseSailings(): Promise<CruiseSailing[]>;
 }
 
 export interface SearchCruisesParams {
@@ -160,6 +185,11 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return user;
+  }
+
+  async isUserAdmin(userId: string): Promise<boolean> {
+    const [user] = await db.select({ role: users.role }).from(users).where(eq(users.id, userId));
+    return user?.role === 'admin';
   }
 
   // Cruise search and display
@@ -415,6 +445,109 @@ export class DatabaseStorage implements IStorage {
       .orderBy(asc(cruiseItineraries.region));
     
     return regions.map(r => r.region);
+  }
+
+  // Admin operations
+  async createCruiseLine(data: InsertCruiseLine): Promise<CruiseLine> {
+    const [cruiseLine] = await db.insert(cruiseLines).values(data).returning();
+    return cruiseLine;
+  }
+
+  async updateCruiseLine(id: string, data: Partial<InsertCruiseLine>): Promise<CruiseLine> {
+    const [cruiseLine] = await db
+      .update(cruiseLines)
+      .set(data)
+      .where(eq(cruiseLines.id, id))
+      .returning();
+    return cruiseLine;
+  }
+
+  async deleteCruiseLine(id: string): Promise<void> {
+    await db.delete(cruiseLines).where(eq(cruiseLines.id, id));
+  }
+
+  async createShip(data: InsertShip): Promise<Ship> {
+    const [ship] = await db.insert(ships).values(data).returning();
+    return ship;
+  }
+
+  async updateShip(id: string, data: Partial<InsertShip>): Promise<Ship> {
+    const [ship] = await db
+      .update(ships)
+      .set(data)
+      .where(eq(ships.id, id))
+      .returning();
+    return ship;
+  }
+
+  async deleteShip(id: string): Promise<void> {
+    await db.delete(ships).where(eq(ships.id, id));
+  }
+
+  async getShips(): Promise<Ship[]> {
+    return await db.select().from(ships).orderBy(asc(ships.name));
+  }
+
+  async createDestination(data: InsertDestination): Promise<Destination> {
+    const [destination] = await db.insert(destinations).values(data).returning();
+    return destination;
+  }
+
+  async updateDestination(id: string, data: Partial<InsertDestination>): Promise<Destination> {
+    const [destination] = await db
+      .update(destinations)
+      .set(data)
+      .where(eq(destinations.id, id))
+      .returning();
+    return destination;
+  }
+
+  async deleteDestination(id: string): Promise<void> {
+    await db.delete(destinations).where(eq(destinations.id, id));
+  }
+
+  async createCruiseItinerary(data: InsertCruiseItinerary): Promise<CruiseItinerary> {
+    const [itinerary] = await db.insert(cruiseItineraries).values(data).returning();
+    return itinerary;
+  }
+
+  async updateCruiseItinerary(id: string, data: Partial<InsertCruiseItinerary>): Promise<CruiseItinerary> {
+    const [itinerary] = await db
+      .update(cruiseItineraries)
+      .set(data)
+      .where(eq(cruiseItineraries.id, id))
+      .returning();
+    return itinerary;
+  }
+
+  async deleteCruiseItinerary(id: string): Promise<void> {
+    await db.delete(cruiseItineraries).where(eq(cruiseItineraries.id, id));
+  }
+
+  async getCruiseItineraries(): Promise<CruiseItinerary[]> {
+    return await db.select().from(cruiseItineraries).orderBy(asc(cruiseItineraries.name));
+  }
+
+  async createCruiseSailing(data: InsertCruiseSailing): Promise<CruiseSailing> {
+    const [sailing] = await db.insert(cruiseSailings).values(data).returning();
+    return sailing;
+  }
+
+  async updateCruiseSailing(id: string, data: Partial<InsertCruiseSailing>): Promise<CruiseSailing> {
+    const [sailing] = await db
+      .update(cruiseSailings)
+      .set(data)
+      .where(eq(cruiseSailings.id, id))
+      .returning();
+    return sailing;
+  }
+
+  async deleteCruiseSailing(id: string): Promise<void> {
+    await db.delete(cruiseSailings).where(eq(cruiseSailings.id, id));
+  }
+
+  async getAllCruiseSailings(): Promise<CruiseSailing[]> {
+    return await db.select().from(cruiseSailings).orderBy(desc(cruiseSailings.departureDate));
   }
 }
 
