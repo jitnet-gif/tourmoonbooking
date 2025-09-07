@@ -127,6 +127,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin authentication routes
+  app.post('/api/admin/login', async (req, res) => {
+    try {
+      const { id, password } = req.body;
+      
+      // Simple hardcoded admin credentials
+      if (id === 'admin' && password === 'admin123') {
+        // Set admin session
+        req.session.adminAuth = {
+          isAdmin: true,
+          loginTime: new Date().toISOString()
+        };
+        
+        res.json({ success: true, message: "Admin login successful" });
+      } else {
+        res.status(401).json({ message: "Invalid admin credentials" });
+      }
+    } catch (error) {
+      console.error("Admin login error:", error);
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  app.post('/api/admin/logout', async (req, res) => {
+    try {
+      if (req.session.adminAuth) {
+        delete req.session.adminAuth;
+      }
+      res.json({ success: true, message: "Admin logout successful" });
+    } catch (error) {
+      console.error("Admin logout error:", error);
+      res.status(500).json({ message: "Logout failed" });
+    }
+  });
+
+  app.get('/api/admin/status', async (req, res) => {
+    try {
+      const isAdminLoggedIn = !!req.session.adminAuth?.isAdmin;
+      res.json({ isAdmin: isAdminLoggedIn });
+    } catch (error) {
+      console.error("Admin status error:", error);
+      res.status(500).json({ message: "Status check failed" });
+    }
+  });
+
   // Admin routes (protected)
   // Cruise Lines Management
   app.get('/api/admin/cruise-lines', isAdmin, async (req, res) => {

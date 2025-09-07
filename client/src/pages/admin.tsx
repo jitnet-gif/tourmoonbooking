@@ -22,32 +22,20 @@ export default function AdminDashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isAdmin, isLoading } = useAdmin();
 
-  // Redirect to home if not authenticated or not admin
+  // Redirect to admin login if not authenticated
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!isLoading && !isAdmin) {
       toast({
         title: "로그인 필요",
         description: "어드민 페이지에 접근하려면 로그인이 필요합니다.",
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        setLocation("/admin/login");
       }, 500);
       return;
     }
-
-    if (!isLoading && isAuthenticated && !isAdmin) {
-      toast({
-        title: "권한 없음",
-        description: "어드민 권한이 필요합니다.",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        setLocation("/");
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isAdmin, isLoading, toast, setLocation]);
+  }, [isAdmin, isLoading, toast, setLocation]);
 
   if (isLoading) {
     return (
@@ -60,7 +48,7 @@ export default function AdminDashboard() {
     );
   }
 
-  if (!isAuthenticated || !isAdmin) {
+  if (!isAdmin) {
     return null;
   }
 

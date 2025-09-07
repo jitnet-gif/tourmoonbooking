@@ -1,28 +1,13 @@
 import type { RequestHandler } from "express";
-import { storage } from "./storage";
 
-export const isAdmin: RequestHandler = async (req, res, next) => {
+export const isAdmin: RequestHandler = async (req: any, res, next) => {
   try {
-    // First check if user is authenticated
-    if (!req.isAuthenticated() || !req.user) {
-      return res.status(401).json({ message: "Authentication required" });
+    // Check for admin session
+    if (req.session?.adminAuth?.isAdmin) {
+      return next();
     }
 
-    const user = req.user as any;
-    const userId = user.claims?.sub;
-
-    if (!userId) {
-      return res.status(401).json({ message: "Invalid user session" });
-    }
-
-    // Check if user has admin role
-    const isUserAdmin = await storage.isUserAdmin(userId);
-    
-    if (!isUserAdmin) {
-      return res.status(403).json({ message: "Admin access required" });
-    }
-
-    next();
+    return res.status(401).json({ message: "Admin authentication required" });
   } catch (error) {
     console.error("Admin auth error:", error);
     res.status(500).json({ message: "Internal server error" });

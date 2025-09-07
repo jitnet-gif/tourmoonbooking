@@ -1,14 +1,16 @@
-import { useAuth } from "./useAuth";
+import { useQuery } from "@tanstack/react-query";
 
 export function useAdmin() {
-  const { user, isLoading, isAuthenticated } = useAuth();
+  const { data: adminStatus, isLoading } = useQuery({
+    queryKey: ["/api/admin/status"],
+    retry: false,
+  });
   
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = adminStatus?.isAdmin || false;
   
   return {
-    user,
     isLoading,
-    isAuthenticated,
     isAdmin,
+    isAuthenticated: isAdmin, // For admin, authentication means admin access
   };
 }
