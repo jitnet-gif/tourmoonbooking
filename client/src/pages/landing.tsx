@@ -1,6 +1,8 @@
 import Header from "@/components/header";
 import HeroCarousel from "@/components/hero-carousel";
 import FeaturedTrips from "@/components/featured-trips";
+import ThemeTravelSection from "@/components/theme-travel-section";
+import PopularDestinationsSection from "@/components/popular-destinations-section";
 import Footer from "@/components/footer";
 
 export default function Landing() {
@@ -51,6 +53,8 @@ export default function Landing() {
       </section>
 
       <FeaturedTrips />
+      <ThemeTravelSection />
+      <PopularDestinationsSection />
       <Footer />
     </div>
   );
