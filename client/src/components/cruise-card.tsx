@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, MapPin, Clock, Coins, Ship, Users } from "lucide-react";
 
@@ -73,7 +74,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
         </div>
       </div>
       
-      <CardContent className="p-6">
+      <CardContent className="p-6 flex flex-col h-full">
         {/* Cruise Title & Info */}
         <div className="mb-4">
           <h3 className="font-bold text-lg mb-2 line-clamp-2" data-testid={`text-cruise-name-${cruise.id}`}>
@@ -135,7 +136,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
         
         {/* Tags */}
         {cruise.tags && cruise.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1" data-testid={`tags-${cruise.id}`}>
+          <div className="flex flex-wrap gap-1 mb-4" data-testid={`tags-${cruise.id}`}>
             {cruise.tags.slice(0, 3).map((tag, index) => (
               <Badge 
                 key={index} 
@@ -153,6 +154,20 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
             )}
           </div>
         )}
+        
+        {/* Enhanced CTA Button */}
+        <div className="mt-auto pt-4">
+          <Button 
+            className="w-full bg-gradient-to-r from-secondary to-primary hover:from-secondary/90 hover:to-primary/90 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300"
+            onClick={(e) => {
+              e.stopPropagation();
+              window.location.href = `/cruise/${cruise.id}`;
+            }}
+            data-testid={`button-view-details-${cruise.id}`}
+          >
+            자세히 보기 및 예약
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

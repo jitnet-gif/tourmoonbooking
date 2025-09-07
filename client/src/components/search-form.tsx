@@ -205,10 +205,10 @@ export default function SearchForm() {
           <div className="mt-6 flex justify-center">
             <Button 
               onClick={handleSearch}
-              className="bg-secondary hover:bg-secondary/90 text-white px-8 py-3 rounded-md font-semibold transition-colors flex items-center space-x-2 min-w-max"
+              className="bg-gradient-to-r from-secondary via-secondary to-primary hover:from-secondary/90 hover:via-secondary/90 hover:to-primary/90 text-white px-10 py-4 rounded-lg font-bold text-lg shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 flex items-center space-x-3 min-w-max"
               data-testid="button-search-cruises"
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-5 h-5" />
               <span>크루즈 검색</span>
             </Button>
           </div>

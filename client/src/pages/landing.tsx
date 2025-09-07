@@ -23,7 +23,7 @@ export default function Landing() {
                 <div className="text-white p-6">
                   <h3 className="text-2xl font-bold mb-2">심포니 오브 더 시즈</h3>
                   <p className="text-lg opacity-90">동남아시아 크루즈 2025</p>
-                  <button className="mt-3 bg-white text-blue-600 px-4 py-2 rounded-full font-medium hover:bg-gray-100 transition-colors">
+                  <button className="mt-3 bg-gradient-to-r from-white to-gray-100 text-blue-600 px-6 py-3 rounded-full font-bold text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border-2 border-white hover:border-blue-200">
                     지금 예약 →
                   </button>
                 </div>
@@ -40,7 +40,7 @@ export default function Landing() {
                 <div className="text-white p-6">
                   <h3 className="text-2xl font-bold mb-2">MSC 벨리시마</h3>
                   <p className="text-lg opacity-90">지중해 황금 루트</p>
-                  <button className="mt-3 bg-white text-orange-600 px-4 py-2 rounded-full font-medium hover:bg-gray-100 transition-colors">
+                  <button className="mt-3 bg-gradient-to-r from-white to-gray-100 text-orange-600 px-6 py-3 rounded-full font-bold text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border-2 border-white hover:border-orange-200">
                     지금 예약 →
                   </button>
                 </div>
