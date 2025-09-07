@@ -24,6 +24,9 @@ export default function SearchForm() {
     cruiseLineId: '',
     departureDate: '',
     guests: '2 Adults',
+    duration: '',
+    priceRange: '',
+    theme: '',
   });
 
   const { data: regions } = useQuery({
@@ -50,6 +53,9 @@ export default function SearchForm() {
     if (formData.cruiseType) searchParams.set('cruiseType', formData.cruiseType);
     if (formData.cruiseLineId) searchParams.set('cruiseLineId', formData.cruiseLineId);
     if (formData.departureDate) searchParams.set('departureDate', formData.departureDate);
+    if (formData.duration) searchParams.set('duration', formData.duration);
+    if (formData.priceRange) searchParams.set('priceRange', formData.priceRange);
+    if (formData.theme) searchParams.set('theme', formData.theme);
     if (activeTab === 'special') searchParams.set('isSpecialOffer', 'true');
     
     setLocation(`/search?${searchParams.toString()}`);
@@ -82,7 +88,7 @@ export default function SearchForm() {
       {/* Search Form */}
       <Card className="bg-white rounded-b-lg rounded-tr-lg shadow-2xl">
         <CardContent className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
             {/* Destination */}
             <div className="space-y-2">
               <Label className="text-sm font-medium text-muted-foreground">
@@ -99,7 +105,7 @@ export default function SearchForm() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="any" data-testid="option-any-destination">모든 목적지</SelectItem>
-                    {regions?.map((region: string) => (
+                    {Array.isArray(regions) && regions.map((region: string) => (
                       <SelectItem key={region} value={region} data-testid={`option-region-${region}`}>
                         {region}
                       </SelectItem>
@@ -143,7 +149,7 @@ export default function SearchForm() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="any" data-testid="option-any-cruise-line">모든 크루즈 라인</SelectItem>
-                      {cruiseLines?.map((line: any) => (
+                      {Array.isArray(cruiseLines) && cruiseLines.map((line: any) => (
                         <SelectItem key={line.id} value={line.id} data-testid={`option-cruise-line-${line.code}`}>
                           {line.name}
                         </SelectItem>
@@ -198,6 +204,50 @@ export default function SearchForm() {
                   </SelectContent>
                 </Select>
               </div>
+            </div>
+            
+            {/* Duration Filter */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-muted-foreground">
+                여행 기간
+              </Label>
+              <Select 
+                value={formData.duration} 
+                onValueChange={(value) => setFormData(prev => ({ ...prev, duration: value }))}
+              >
+                <SelectTrigger data-testid="select-duration">
+                  <SelectValue placeholder="기간 선택" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all" data-testid="option-any-duration">모든 기간</SelectItem>
+                  <SelectItem value="3-5" data-testid="option-short">3-5박</SelectItem>
+                  <SelectItem value="6-9" data-testid="option-medium">6-9박</SelectItem>
+                  <SelectItem value="10-14" data-testid="option-long">10-14박</SelectItem>
+                  <SelectItem value="15+" data-testid="option-extended">15박 이상</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            {/* Price Range Filter */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-muted-foreground">
+                가격 범위
+              </Label>
+              <Select 
+                value={formData.priceRange} 
+                onValueChange={(value) => setFormData(prev => ({ ...prev, priceRange: value }))}
+              >
+                <SelectTrigger data-testid="select-price-range">
+                  <SelectValue placeholder="가격 선택" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all" data-testid="option-any-price">모든 가격</SelectItem>
+                  <SelectItem value="under-500000" data-testid="option-budget">50만원 미만</SelectItem>
+                  <SelectItem value="500000-1000000" data-testid="option-mid">50-100만원</SelectItem>
+                  <SelectItem value="1000000-2000000" data-testid="option-premium">100-200만원</SelectItem>
+                  <SelectItem value="over-2000000" data-testid="option-luxury">200만원 이상</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
           
