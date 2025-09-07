@@ -47,29 +47,39 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
           data-testid={`img-cruise-${cruise.id}`}
         />
         
-        {/* Overlay Badges */}
-        <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+        {/* Enhanced Overlay Badges */}
+        <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">
           {cruise.isSpecialOffer && (
-            <Badge className="bg-red-600 hover:bg-red-700" data-testid={`badge-special-offer-${cruise.id}`}>
-              특가
+            <Badge className="bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white font-bold px-3 py-1.5 text-sm shadow-lg animate-pulse hover:animate-none transform hover:scale-110 transition-all duration-300 border-2 border-white" data-testid={`badge-special-offer-${cruise.id}`}>
+              🔥 특가
             </Badge>
           )}
           {cruise.discountPercentage > 0 && (
-            <Badge className="bg-orange-600 hover:bg-orange-700" data-testid={`badge-discount-${cruise.id}`}>
-              {cruise.discountPercentage}% OFF
+            <Badge className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold px-3 py-1.5 text-sm shadow-lg transform hover:scale-110 transition-all duration-300 border-2 border-white" data-testid={`badge-discount-${cruise.id}`}>
+              💯 {cruise.discountPercentage}% OFF
             </Badge>
           )}
           {featured && (
-            <Badge className="bg-yellow-600 hover:bg-yellow-700" data-testid={`badge-featured-${cruise.id}`}>
-              추천
+            <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-bold px-3 py-1.5 text-sm shadow-lg transform hover:scale-110 transition-all duration-300 border-2 border-white animate-bounce hover:animate-none" data-testid={`badge-featured-${cruise.id}`}>
+              ⭐ 추천
             </Badge>
           )}
         </div>
         
-        {/* Available Slots */}
-        <div className="absolute top-4 right-4">
-          <Badge variant="secondary" className="bg-white/90 text-foreground" data-testid={`badge-slots-${cruise.id}`}>
-            남은 자리 {cruise.availableSlots}석
+        {/* Enhanced Available Slots */}
+        <div className="absolute top-4 right-4 z-10">
+          <Badge 
+            variant="secondary" 
+            className={`font-bold px-3 py-1.5 text-sm shadow-lg border-2 border-white transform transition-all duration-300 ${
+              cruise.availableSlots <= 50 
+                ? 'bg-gradient-to-r from-red-500 to-pink-600 text-white animate-pulse hover:animate-none' 
+                : cruise.availableSlots <= 100
+                ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white'
+                : 'bg-gradient-to-r from-green-500 to-teal-500 text-white'
+            }`} 
+            data-testid={`badge-slots-${cruise.id}`}
+          >
+            {cruise.availableSlots <= 50 ? '⚡' : cruise.availableSlots <= 100 ? '⚠️' : '✅'} 남은 자리 {cruise.availableSlots}석
           </Badge>
         </div>
       </div>
