@@ -152,7 +152,7 @@ export default function AdminLogin() {
           <p className="text-sm text-blue-800 text-center">
             <strong>개발용 계정:</strong><br />
             ID: admin<br />
-            비밀번호: admin123
+            비밀번호: admin2019
           </p>
         </div>
       </div>

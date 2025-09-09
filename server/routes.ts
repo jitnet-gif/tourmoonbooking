@@ -143,7 +143,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id, password } = req.body;
       
       // Simple hardcoded admin credentials
-      if (id === 'admin' && password === 'admin123') {
+      if (id === 'admin' && password === 'admin2019') {
         // Set admin session
         req.session.adminAuth = {
           isAdmin: true,
