@@ -4,6 +4,8 @@ import FeaturedTrips from "@/components/featured-trips";
 import ThemeTravelSection from "@/components/theme-travel-section";
 import PopularDestinationsSection from "@/components/popular-destinations-section";
 import Footer from "@/components/footer";
+import cruiseShip1 from "@assets/stock_images/luxury_cruise_ship_s_2f0e5bb9.jpg";
+import cruiseShip2 from "@assets/stock_images/luxury_cruise_ship_s_da783f69.jpg";
 
 export default function Landing() {
   return (
@@ -17,7 +19,7 @@ export default function Landing() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="relative overflow-hidden rounded-xl group cursor-pointer">
               <img 
-                src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=300" 
+                src={cruiseShip1}
                 alt="Legend of the Seas" 
                 className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
               />
@@ -34,7 +36,7 @@ export default function Landing() {
             
             <div className="relative overflow-hidden rounded-xl group cursor-pointer">
               <img 
-                src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=300" 
+                src={cruiseShip2}
                 alt="Navigator of the Seas" 
                 className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
               />

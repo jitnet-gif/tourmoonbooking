@@ -2,23 +2,27 @@ import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SearchForm from "./search-form";
+import heroImage1 from "@assets/stock_images/luxury_cruise_ship_s_2f0e5bb9.jpg";
+import heroImage2 from "@assets/stock_images/luxury_cruise_ship_s_da783f69.jpg";
+import heroImage3 from "@assets/stock_images/luxury_cruise_ship_s_deefde51.jpg";
+import heroImage4 from "@assets/stock_images/luxury_cruise_ship_s_d5c05493.jpg";
 
 const heroImages = [
   {
-    url: "https://images.unsplash.com/photo-1563492065-c88b0ad30de1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=600",
-    alt: "Luxury cruise ship at sunset"
+    url: heroImage1,
+    alt: "럭셔리 크루즈선 일몰"
   },
   {
-    url: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=600",
-    alt: "Cruise ship with waterslides"
+    url: heroImage2,
+    alt: "대형 크루즈 선박"
   },
   {
-    url: "https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=600",
-    alt: "Ocean cruise destination"
+    url: heroImage3,
+    alt: "바다를 항해하는 크루즈선"
   },
   {
-    url: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=600",
-    alt: "Mediterranean cruise"
+    url: heroImage4,
+    alt: "지중해 크루즈"
   }
 ];
 
