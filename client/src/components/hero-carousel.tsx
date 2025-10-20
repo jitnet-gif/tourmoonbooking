@@ -2,27 +2,27 @@ import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SearchForm from "./search-form";
-import heroImage1 from "@assets/stock_images/luxury_cruise_ship_s_2f0e5bb9.jpg";
-import heroImage2 from "@assets/stock_images/luxury_cruise_ship_s_da783f69.jpg";
-import heroImage3 from "@assets/stock_images/luxury_cruise_ship_s_deefde51.jpg";
-import heroImage4 from "@assets/stock_images/luxury_cruise_ship_s_d5c05493.jpg";
+import heroImage1 from "@assets/stock_images/massive_mega_cruise__4b963792.jpg";
+import heroImage2 from "@assets/stock_images/massive_mega_cruise__7e039058.jpg";
+import heroImage3 from "@assets/stock_images/massive_mega_cruise__6fcfa1c6.jpg";
+import heroImage4 from "@assets/stock_images/giant_cruise_ship_ae_b5cb8c27.jpg";
 
 const heroImages = [
   {
     url: heroImage1,
-    alt: "럭셔리 크루즈선 일몰"
+    alt: "25만톤급 메가 크루즈선"
   },
   {
     url: heroImage2,
-    alt: "대형 크루즈 선박"
+    alt: "초대형 오아시스 클래스 크루즈"
   },
   {
     url: heroImage3,
-    alt: "바다를 항해하는 크루즈선"
+    alt: "세계 최대 크루즈선"
   },
   {
     url: heroImage4,
-    alt: "지중해 크루즈"
+    alt: "퀀텀 클래스 대형 크루즈"
   }
 ];
 

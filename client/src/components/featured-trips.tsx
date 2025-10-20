@@ -19,7 +19,7 @@ export default function FeaturedTrips() {
         
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[...Array(6)].map((_, i) => (
+            {[...Array(24)].map((_, i) => (
               <Card key={i} className="overflow-hidden">
                 <Skeleton className="w-full h-48" />
                 <CardContent className="p-6">

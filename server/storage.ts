@@ -271,7 +271,7 @@ export class DatabaseStorage implements IStorage {
       isSpecialOffer: true,
       sortBy: 'departureDate',
       sortOrder: 'asc',
-      limit: 12,
+      limit: 24,
     });
   }
 
