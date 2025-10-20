@@ -2,6 +2,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Compass, Heart, Crown, Sunset, Star, ArrowRight } from "lucide-react";
+import megaCruise1 from "@assets/stock_images/massive_mega_cruise__4b963792.jpg";
+import megaCruise2 from "@assets/stock_images/massive_mega_cruise__7e039058.jpg";
+import megaCruise3 from "@assets/stock_images/massive_mega_cruise__6fcfa1c6.jpg";
+import megaCruise4 from "@assets/stock_images/giant_cruise_ship_ae_595cc13e.jpg";
 
 const themeTravel = [
   {
@@ -9,7 +13,7 @@ const themeTravel = [
     icon: Crown,
     title: "럭셔리 크루즈",
     description: "최고급 시설과 서비스를 경험하세요",
-    image: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=500&h=300&fit=crop&crop=center",
+    image: megaCruise1,
     price: "₩2,500,000~",
     badge: "🏆 VIP 전용",
     features: ["스위트룸", "전용 집사", "미슐랭 레스토랑"]
@@ -19,7 +23,7 @@ const themeTravel = [
     icon: Heart,
     title: "로맨틱 커플 크루즈",
     description: "사랑하는 사람과 특별한 추억을 만드세요",
-    image: "https://images.unsplash.com/photo-1520637836862-4d197d17c93a?w=500&h=300&fit=crop&crop=center",
+    image: megaCruise2,
     price: "₩1,200,000~",
     badge: "💕 커플 특가",
     features: ["커플 스위트", "로맨틱 디너", "선셋 라운지"]
@@ -29,7 +33,7 @@ const themeTravel = [
     icon: Compass,
     title: "가족 여행 크루즈",
     description: "온 가족이 함께 즐길 수 있는 완벽한 여행",
-    image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=500&h=300&fit=crop&crop=center",
+    image: megaCruise3,
     price: "₩800,000~",
     badge: "👨‍👩‍👧‍👦 가족 패키지",
     features: ["키즈 클럽", "가족 객실", "어린이 수영장"]
@@ -39,7 +43,7 @@ const themeTravel = [
     icon: Sunset,
     title: "모험 테마 크루즈",
     description: "스릴 넘치는 액티비티와 탐험을 경험하세요",
-    image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=500&h=300&fit=crop&crop=center",
+    image: megaCruise4,
     price: "₩1,500,000~",
     badge: "⚡ 어드벤처",
     features: ["스카이다이빙", "수상스포츠", "탐험 투어"]

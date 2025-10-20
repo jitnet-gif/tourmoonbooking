@@ -2,13 +2,19 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Star, Anchor, ArrowRight, Calendar, Users } from "lucide-react";
+import cruiseImg1 from "@assets/stock_images/massive_mega_cruise__20096183.jpg";
+import cruiseImg2 from "@assets/stock_images/massive_mega_cruise__4f6cf54a.jpg";
+import cruiseImg3 from "@assets/stock_images/giant_cruise_ship_ae_01808f2e.jpg";
+import cruiseImg4 from "@assets/stock_images/luxury_cruise_ship_s_5865bc6d.jpg";
+import cruiseImg5 from "@assets/stock_images/cruise_ship_deck_poo_35d56aa7.jpg";
+import cruiseImg6 from "@assets/stock_images/cruise_ship_deck_poo_a5062ad7.jpg";
 
 const popularDestinations = [
   {
     id: "mediterranean",
     name: "지중해",
     country: "유럽",
-    image: "https://images.unsplash.com/photo-1544180804-7ac90faf1985?w=600&h=400&fit=crop&crop=center",
+    image: cruiseImg1,
     cruises: 15,
     startingPrice: "₩980,000",
     rating: 4.8,
@@ -21,7 +27,7 @@ const popularDestinations = [
     id: "caribbean",
     name: "카리브해",
     country: "중남미",
-    image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&h=400&fit=crop&crop=center",
+    image: cruiseImg2,
     cruises: 12,
     startingPrice: "₩1,200,000",
     rating: 4.9,
@@ -34,7 +40,7 @@ const popularDestinations = [
     id: "northern-europe",
     name: "북유럽",
     country: "유럽",
-    image: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=600&h=400&fit=crop&crop=center",
+    image: cruiseImg3,
     cruises: 8,
     startingPrice: "₩1,500,000",
     rating: 4.7,
@@ -47,7 +53,7 @@ const popularDestinations = [
     id: "asia",
     name: "동남아시아",
     country: "아시아",
-    image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop&crop=center",
+    image: cruiseImg4,
     cruises: 10,
     startingPrice: "₩750,000",
     rating: 4.6,
@@ -60,7 +66,7 @@ const popularDestinations = [
     id: "alaska",
     name: "알래스카",
     country: "북미",
-    image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600&h=400&fit=crop&crop=center",
+    image: cruiseImg5,
     cruises: 6,
     startingPrice: "₩1,800,000",
     rating: 4.8,
@@ -73,7 +79,7 @@ const popularDestinations = [
     id: "baltic",
     name: "발트해",
     country: "유럽",
-    image: "https://images.unsplash.com/photo-1520637736862-4d197d17c93a?w=600&h=400&fit=crop&crop=center",
+    image: cruiseImg6,
     cruises: 7,
     startingPrice: "₩1,300,000",
     rating: 4.5,

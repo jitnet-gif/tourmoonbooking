@@ -10,6 +10,11 @@ export default function FeaturedTrips() {
     queryKey: ["/api/cruises/featured"],
   });
 
+  // Show only first 6 cruises on the main page
+  const displayedCruises = Array.isArray(featuredCruises) 
+    ? featuredCruises.slice(0, 6) 
+    : [];
+
   return (
     <section className="py-16 bg-background" data-testid="featured-trips">
       <div className="max-w-7xl mx-auto px-4">
@@ -19,7 +24,7 @@ export default function FeaturedTrips() {
         
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[...Array(24)].map((_, i) => (
+            {[...Array(6)].map((_, i) => (
               <Card key={i} className="overflow-hidden">
                 <Skeleton className="w-full h-48" />
                 <CardContent className="p-6">
@@ -39,10 +44,10 @@ export default function FeaturedTrips() {
               </Card>
             ))}
           </div>
-        ) : featuredCruises && featuredCruises.length > 0 ? (
+        ) : displayedCruises.length > 0 ? (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {featuredCruises.map((cruise: any) => (
+              {displayedCruises.map((cruise: any) => (
                 <CruiseCard key={cruise.id} cruise={cruise} featured />
               ))}
             </div>
