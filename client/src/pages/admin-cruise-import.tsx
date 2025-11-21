@@ -1,0 +1,566 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { useAdmin } from "@/hooks/useAdmin";
+import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Upload, 
+  FileText,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  ArrowLeft,
+  Save
+} from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useMutation } from "@tanstack/react-query";
+
+interface ExtractedPort {
+  day: number;
+  portName: string;
+  arrival: string;
+  departure: string;
+}
+
+interface ExtractedCruiseData {
+  cruiseName: string;
+  cruiseLine: string;
+  shipName: string;
+  region: string;
+  departurePort: string;
+  arrivalPort: string;
+  startDate: string;
+  endDate: string;
+  nights: number;
+  cruiseType: 'Ocean' | 'River';
+  ports: ExtractedPort[];
+  basePrice: number;
+  currency: string;
+  description?: string;
+  highlights?: string[];
+  inclusions?: string[];
+}
+
+export default function AdminCruiseImport() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const { isAdmin, isLoading: authLoading } = useAdmin();
+  
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [extractedData, setExtractedData] = useState<ExtractedCruiseData | null>(null);
+  const [editedData, setEditedData] = useState<ExtractedCruiseData | null>(null);
+
+  // File upload and extraction mutation
+  const uploadMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const response = await fetch("/api/admin/cruise/import", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Upload failed");
+      }
+      
+      const result = await response.json();
+      return result.data;
+    },
+    onSuccess: (data) => {
+      setExtractedData(data);
+      setEditedData(data);
+      toast({
+        title: "파일 처리 완료",
+        description: "크루즈 정보가 성공적으로 추출되었습니다. 내용을 확인하고 수정해주세요.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "파일 처리 실패",
+        description: error.message || "파일 처리 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const ext = file.name.toLowerCase();
+      if (ext.endsWith('.pdf') || ext.endsWith('.pptx')) {
+        setSelectedFile(file);
+        setExtractedData(null);
+        setEditedData(null);
+      } else {
+        toast({
+          title: "지원하지 않는 파일 형식",
+          description: "PDF 또는 PPTX 파일만 업로드할 수 있습니다.",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
+  const handleUpload = () => {
+    if (selectedFile) {
+      uploadMutation.mutate(selectedFile);
+    }
+  };
+
+  const handleFieldChange = (field: keyof ExtractedCruiseData, value: any) => {
+    if (editedData) {
+      setEditedData({
+        ...editedData,
+        [field]: value,
+      });
+    }
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">로딩 중...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return null;
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="bg-white border-b">
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              onClick={() => setLocation("/admin")}
+              data-testid="button-back-to-admin"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              어드민 대시보드
+            </Button>
+            <div className="flex-1">
+              <h1 className="text-2xl font-bold text-gray-900">
+                크루즈 자동 등록
+              </h1>
+              <p className="text-sm text-gray-500">
+                PDF/PPTX 파일에서 크루즈 정보 자동 추출
+              </p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        {/* Step 1: File Upload */}
+        {!extractedData && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Upload className="w-5 h-5" />
+                파일 업로드
+              </CardTitle>
+              <CardDescription>
+                크루즈 안내 PDF 또는 PPTX 파일을 업로드하세요
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                <Input
+                  type="file"
+                  accept=".pdf,.pptx"
+                  onChange={handleFileSelect}
+                  className="hidden"
+                  id="file-upload"
+                  data-testid="input-file-upload"
+                />
+                <label
+                  htmlFor="file-upload"
+                  className="cursor-pointer flex flex-col items-center gap-2"
+                >
+                  <FileText className="w-12 h-12 text-gray-400" />
+                  <div className="text-sm text-gray-600">
+                    클릭하여 파일 선택 또는 드래그 앤 드롭
+                  </div>
+                  <div className="text-xs text-gray-400">
+                    PDF, PPTX (최대 50MB)
+                  </div>
+                </label>
+              </div>
+
+              {selectedFile && (
+                <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <FileText className="w-6 h-6 text-blue-600" />
+                    <div>
+                      <p className="font-medium text-sm">{selectedFile.name}</p>
+                      <p className="text-xs text-gray-500">
+                        {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    onClick={handleUpload}
+                    disabled={uploadMutation.isPending}
+                    data-testid="button-process-file"
+                  >
+                    {uploadMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        처리 중...
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-4 h-4 mr-2" />
+                        파일 처리
+                      </>
+                    )}
+                  </Button>
+                </div>
+              )}
+
+              {uploadMutation.isPending && (
+                <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="w-5 h-5 text-yellow-600 animate-spin" />
+                    <div>
+                      <p className="font-medium text-sm text-yellow-800">
+                        AI가 파일을 분석하고 있습니다...
+                      </p>
+                      <p className="text-xs text-yellow-600">
+                        파일 크기에 따라 최대 1분 정도 소요될 수 있습니다.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Step 2: Review and Edit */}
+        {editedData && (
+          <div className="space-y-6">
+            {/* Success Message */}
+            <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-green-600" />
+                <div>
+                  <p className="font-medium text-sm text-green-800">
+                    크루즈 정보가 추출되었습니다
+                  </p>
+                  <p className="text-xs text-green-600">
+                    아래 정보를 검토하고 수정한 후 저장하세요
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Basic Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle>기본 정보</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="cruise-name">크루즈 이름 *</Label>
+                    <Input
+                      id="cruise-name"
+                      value={editedData.cruiseName}
+                      onChange={(e) => handleFieldChange('cruiseName', e.target.value)}
+                      data-testid="input-cruise-name"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="cruise-line">크루즈 라인 *</Label>
+                    <Input
+                      id="cruise-line"
+                      value={editedData.cruiseLine}
+                      onChange={(e) => handleFieldChange('cruiseLine', e.target.value)}
+                      data-testid="input-cruise-line"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="ship-name">선박 이름 *</Label>
+                    <Input
+                      id="ship-name"
+                      value={editedData.shipName}
+                      onChange={(e) => handleFieldChange('shipName', e.target.value)}
+                      data-testid="input-ship-name"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="cruise-type">크루즈 타입 *</Label>
+                    <Select
+                      value={editedData.cruiseType}
+                      onValueChange={(value) => handleFieldChange('cruiseType', value)}
+                    >
+                      <SelectTrigger data-testid="select-cruise-type">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Ocean">Ocean</SelectItem>
+                        <SelectItem value="River">River</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="region">지역 *</Label>
+                    <Input
+                      id="region"
+                      value={editedData.region}
+                      onChange={(e) => handleFieldChange('region', e.target.value)}
+                      data-testid="input-region"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="nights">박수 *</Label>
+                    <Input
+                      id="nights"
+                      type="number"
+                      value={editedData.nights}
+                      onChange={(e) => handleFieldChange('nights', parseInt(e.target.value))}
+                      data-testid="input-nights"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="description">설명</Label>
+                  <Textarea
+                    id="description"
+                    value={editedData.description || ''}
+                    onChange={(e) => handleFieldChange('description', e.target.value)}
+                    rows={3}
+                    data-testid="textarea-description"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Dates and Ports */}
+            <Card>
+              <CardHeader>
+                <CardTitle>일정 및 항구</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="start-date">출발일 *</Label>
+                    <Input
+                      id="start-date"
+                      type="date"
+                      value={editedData.startDate}
+                      onChange={(e) => handleFieldChange('startDate', e.target.value)}
+                      data-testid="input-start-date"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="end-date">도착일 *</Label>
+                    <Input
+                      id="end-date"
+                      type="date"
+                      value={editedData.endDate}
+                      onChange={(e) => handleFieldChange('endDate', e.target.value)}
+                      data-testid="input-end-date"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="departure-port">출발 항구 *</Label>
+                    <Input
+                      id="departure-port"
+                      value={editedData.departurePort}
+                      onChange={(e) => handleFieldChange('departurePort', e.target.value)}
+                      data-testid="input-departure-port"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="arrival-port">도착 항구 *</Label>
+                    <Input
+                      id="arrival-port"
+                      value={editedData.arrivalPort}
+                      onChange={(e) => handleFieldChange('arrivalPort', e.target.value)}
+                      data-testid="input-arrival-port"
+                    />
+                  </div>
+                </div>
+
+                {/* Ports List */}
+                <div>
+                  <Label className="mb-2 block">기항지 정보</Label>
+                  <div className="space-y-2">
+                    {editedData.ports && editedData.ports.length > 0 ? (
+                      editedData.ports.map((port, index) => (
+                        <div key={index} className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
+                          <Badge variant="outline">{port.day}일차</Badge>
+                          <div className="flex-1">
+                            <p className="font-medium text-sm">{port.portName}</p>
+                            <p className="text-xs text-gray-500">
+                              도착: {port.arrival || '-'} / 출발: {port.departure || '-'}
+                            </p>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-sm text-gray-500">기항지 정보가 없습니다</p>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Pricing */}
+            <Card>
+              <CardHeader>
+                <CardTitle>가격 정보</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="base-price">기본 가격 *</Label>
+                    <Input
+                      id="base-price"
+                      type="number"
+                      value={editedData.basePrice}
+                      onChange={(e) => handleFieldChange('basePrice', parseFloat(e.target.value))}
+                      data-testid="input-base-price"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="currency">통화 *</Label>
+                    <Input
+                      id="currency"
+                      value={editedData.currency}
+                      onChange={(e) => handleFieldChange('currency', e.target.value)}
+                      placeholder="USD, KRW, EUR 등"
+                      data-testid="input-currency"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Action Buttons */}
+            <SaveCruiseActions 
+              editedData={editedData}
+              extractedData={extractedData}
+              onReset={() => setEditedData(extractedData)}
+              onCancel={() => {
+                setSelectedFile(null);
+                setExtractedData(null);
+                setEditedData(null);
+              }}
+              onSuccess={() => {
+                setSelectedFile(null);
+                setExtractedData(null);
+                setEditedData(null);
+                setLocation("/admin");
+              }}
+            />
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+interface SaveCruiseActionsProps {
+  editedData: ExtractedCruiseData | null;
+  extractedData: ExtractedCruiseData | null;
+  onReset: () => void;
+  onCancel: () => void;
+  onSuccess: () => void;
+}
+
+function SaveCruiseActions({ editedData, extractedData, onReset, onCancel, onSuccess }: SaveCruiseActionsProps) {
+  const { toast } = useToast();
+
+  const saveMutation = useMutation({
+    mutationFn: async (data: ExtractedCruiseData) => {
+      const response = await apiRequest("POST", "/api/admin/cruise/save-imported", data);
+      return response;
+    },
+    onSuccess: () => {
+      toast({
+        title: "저장 완료",
+        description: "크루즈가 성공적으로 데이터베이스에 저장되었습니다.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/cruises/search"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/itineraries"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/sailings"] });
+      onSuccess();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "저장 실패",
+        description: error.message || "크루즈 저장 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  return (
+    <div className="flex items-center justify-between">
+      <Button
+        variant="outline"
+        onClick={onCancel}
+        disabled={saveMutation.isPending}
+        data-testid="button-cancel"
+      >
+        <AlertCircle className="w-4 h-4 mr-2" />
+        취소하고 새로 시작
+      </Button>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          onClick={onReset}
+          disabled={saveMutation.isPending}
+          data-testid="button-reset"
+        >
+          원본으로 복원
+        </Button>
+        <Button
+          onClick={() => editedData && saveMutation.mutate(editedData)}
+          disabled={saveMutation.isPending || !editedData}
+          data-testid="button-save-cruise"
+        >
+          {saveMutation.isPending ? (
+            <>
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              저장 중...
+            </>
+          ) : (
+            <>
+              <Save className="w-4 h-4 mr-2" />
+              크루즈 저장
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+}

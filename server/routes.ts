@@ -12,6 +12,7 @@ import {
   insertCruiseSailingSchema 
 } from "@shared/schema";
 import { z } from "zod";
+import { upload, processCruiseFile } from "./cruiseImport";
 
 // Extend session interface to include admin auth
 declare module 'express-session' {
@@ -435,6 +436,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting sailing:", error);
       res.status(500).json({ message: "Failed to delete sailing" });
+    }
+  });
+
+  // Cruise Import from PDF/PPTX - Extract data
+  app.post('/api/admin/cruise/import', isAdmin, upload.single('file'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      console.log('Processing uploaded file:', req.file.originalname);
+      
+      const extractedData = await processCruiseFile(req.file.path, req.file.originalname);
+      
+      res.json({
+        success: true,
+        data: extractedData,
+        message: "File processed successfully"
+      });
+    } catch (error) {
+      console.error("Error importing cruise:", error);
+      res.status(500).json({ 
+        message: "Failed to import cruise data",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Save imported cruise data to database
+  app.post('/api/admin/cruise/save-imported', isAdmin, async (req, res) => {
+    try {
+      const result = await storage.importCruiseFromExtractedData(req.body);
+      res.json({
+        success: true,
+        ...result,
+        message: "Cruise saved successfully"
+      });
+    } catch (error) {
+      console.error("Error saving cruise:", error);
+      res.status(500).json({ 
+        message: "Failed to save cruise",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 

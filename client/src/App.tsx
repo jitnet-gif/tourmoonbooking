@@ -11,6 +11,7 @@ import CruiseSearch from "@/pages/cruise-search";
 import CruiseDetail from "@/pages/cruise-detail";
 import AdminDashboard from "@/pages/admin";
 import AdminCruiseLines from "@/pages/admin-cruise-lines";
+import AdminCruiseImport from "@/pages/admin-cruise-import";
 import AdminLogin from "@/pages/admin-login";
 
 function Router() {
@@ -34,6 +35,7 @@ function Router() {
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/cruise-lines" component={AdminCruiseLines} />
+      <Route path="/admin/cruise-import" component={AdminCruiseImport} />
       <Route component={NotFound} />
     </Switch>
   );

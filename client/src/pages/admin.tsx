@@ -16,7 +16,8 @@ import {
   Users,
   Settings,
   Plus,
-  ArrowRight
+  ArrowRight,
+  Upload
 } from "lucide-react";
 
 export default function AdminDashboard() {
@@ -78,6 +79,15 @@ export default function AdminDashboard() {
   }
 
   const adminSections = [
+    {
+      id: "cruise-import",
+      title: "크루즈 자동 등록",
+      description: "PDF/PPTX 파일에서 자동 추출",
+      icon: Upload,
+      color: "bg-indigo-500",
+      route: "/admin/cruise-import",
+      stats: "AI 기반"
+    },
     {
       id: "cruise-lines",
       title: "크루즈 라인 관리",

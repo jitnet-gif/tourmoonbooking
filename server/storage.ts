@@ -72,6 +72,9 @@ export interface IStorage {
   updateCruiseSailing(id: string, data: Partial<InsertCruiseSailing>): Promise<CruiseSailing>;
   deleteCruiseSailing(id: string): Promise<void>;
   getAllCruiseSailings(): Promise<CruiseSailing[]>;
+  
+  // Cruise import operations
+  importCruiseFromExtractedData(data: any): Promise<{ itineraryId: string; sailingId: string }>;
 }
 
 export interface SearchCruisesParams {
@@ -226,10 +229,10 @@ export class DatabaseStorage implements IStorage {
         basePrice: cruiseSailings.basePrice,
         currency: cruiseSailings.currency,
         isSpecialOffer: sql<boolean>`COALESCE(${cruiseSailings.isSpecialOffer}, false)`,
-        discountPercentage: cruiseSailings.discountPercentage,
-        images: cruiseItineraries.images,
-        tags: cruiseItineraries.tags,
-        highlights: cruiseItineraries.highlights,
+        discountPercentage: sql<number>`COALESCE(${cruiseSailings.discountPercentage}, 0)`,
+        images: sql<string[]>`COALESCE(${cruiseItineraries.images}, ARRAY[]::text[])`,
+        tags: sql<string[]>`COALESCE(${cruiseItineraries.tags}, ARRAY[]::text[])`,
+        highlights: sql<string[]>`COALESCE(${cruiseItineraries.highlights}, ARRAY[]::text[])`,
         availableSlots: cruiseSailings.availableSlots,
       })
       .from(cruiseSailings)
@@ -294,10 +297,10 @@ export class DatabaseStorage implements IStorage {
         basePrice: cruiseSailings.basePrice,
         currency: cruiseSailings.currency,
         isSpecialOffer: sql<boolean>`COALESCE(${cruiseSailings.isSpecialOffer}, false)`,
-        discountPercentage: cruiseSailings.discountPercentage,
-        images: cruiseItineraries.images,
-        tags: cruiseItineraries.tags,
-        highlights: cruiseItineraries.highlights,
+        discountPercentage: sql<number>`COALESCE(${cruiseSailings.discountPercentage}, 0)`,
+        images: sql<string[]>`COALESCE(${cruiseItineraries.images}, ARRAY[]::text[])`,
+        tags: sql<string[]>`COALESCE(${cruiseItineraries.tags}, ARRAY[]::text[])`,
+        highlights: sql<string[]>`COALESCE(${cruiseItineraries.highlights}, ARRAY[]::text[])`,
         availableSlots: cruiseSailings.availableSlots,
         inclusions: cruiseItineraries.inclusions,
         shipDetails: {
@@ -565,6 +568,169 @@ export class DatabaseStorage implements IStorage {
 
   async getAllCruiseSailings(): Promise<CruiseSailing[]> {
     return await db.select().from(cruiseSailings).orderBy(desc(cruiseSailings.departureDate));
+  }
+
+  async importCruiseFromExtractedData(data: any): Promise<{ itineraryId: string; sailingId: string }> {
+    // Validate required fields before starting transaction
+    if (!data.cruiseName || !data.cruiseLine || !data.shipName) {
+      throw new Error('Missing required fields: cruiseName, cruiseLine, or shipName');
+    }
+    
+    if (!data.region || !data.departurePort) {
+      throw new Error('Missing required fields: region or departurePort');
+    }
+    
+    if (!data.startDate || !data.endDate) {
+      throw new Error('Missing required dates: startDate or endDate');
+    }
+    
+    // Validate dates
+    const startDate = new Date(data.startDate);
+    const endDate = new Date(data.endDate);
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      throw new Error('Invalid date format for startDate or endDate');
+    }
+    
+    if (endDate <= startDate) {
+      throw new Error('End date must be after start date');
+    }
+    
+    // Validate nights/duration
+    const nights = data.nights || Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+    if (nights <= 0) {
+      throw new Error('Duration (nights) must be greater than 0');
+    }
+    
+    // Validate price
+    const basePrice = parseFloat(data.basePrice);
+    if (isNaN(basePrice) || basePrice <= 0) {
+      throw new Error('Base price must be a positive number');
+    }
+    
+    return await db.transaction(async (tx) => {
+      // 1. Find or create cruise line
+      let cruiseLineId: string;
+      const existingLines = await tx
+        .select()
+        .from(cruiseLines)
+        .where(eq(cruiseLines.name, data.cruiseLine));
+      
+      if (existingLines.length > 0) {
+        cruiseLineId = existingLines[0].id;
+      } else {
+        // Generate unique code
+        const baseCode = data.cruiseLine.toUpperCase().replace(/[^A-Z0-9]/g, '_');
+        const [newLine] = await tx.insert(cruiseLines).values({
+          name: data.cruiseLine,
+          code: baseCode,
+        }).returning();
+        cruiseLineId = newLine.id;
+      }
+
+      // 2. Find or create ship
+      let shipId: string;
+      const existingShips = await tx
+        .select()
+        .from(ships)
+        .where(and(
+          eq(ships.cruiseLineId, cruiseLineId),
+          eq(ships.name, data.shipName)
+        ));
+      
+      if (existingShips.length > 0) {
+        shipId = existingShips[0].id;
+      } else {
+        const [newShip] = await tx.insert(ships).values({
+          name: data.shipName,
+          cruiseLineId,
+        }).returning();
+        shipId = newShip.id;
+      }
+
+      // 3. Find or create destinations for all ports
+      const destinationMap: { [key: string]: string } = {};
+      const allPorts = [
+        data.departurePort,
+        data.arrivalPort,
+        ...(data.ports || []).map((p: any) => p.portName)
+      ].filter((name, index, self) => name && self.indexOf(name) === index);
+      
+      for (const portName of allPorts) {
+        // Normalize port name for lookup
+        const normalizedName = portName.trim();
+        
+        // Try to find existing destination by name and region
+        const existing = await tx
+          .select()
+          .from(destinations)
+          .where(and(
+            eq(destinations.name, normalizedName),
+            eq(destinations.region, data.region)
+          ));
+        
+        if (existing.length > 0) {
+          // Reuse existing destination
+          destinationMap[portName] = existing[0].id;
+        } else {
+          // Create new destination with unique code
+          const baseCode = normalizedName.toUpperCase().replace(/[^A-Z0-9]/g, '_');
+          // Add random suffix to ensure uniqueness
+          const uniqueCode = `${baseCode}_${Date.now().toString().slice(-5)}`;
+          
+          const [newDest] = await tx.insert(destinations).values({
+            name: normalizedName,
+            code: uniqueCode,
+            region: data.region,
+            country: data.region,
+          }).returning();
+          destinationMap[portName] = newDest.id;
+        }
+      }
+
+      // 4. Create cruise itinerary
+      const [itinerary] = await tx.insert(cruiseItineraries).values({
+        name: data.cruiseName,
+        shipId,
+        cruiseLineId,
+        duration: nights,
+        region: data.region,
+        cruiseType: data.cruiseType || 'Ocean',
+        description: data.description || null,
+        highlights: data.highlights || [],
+        inclusions: data.inclusions || [],
+      }).returning();
+
+      // 5. Create itinerary ports
+      for (const port of data.ports || []) {
+        if (destinationMap[port.portName]) {
+          await tx.insert(itineraryPorts).values({
+            itineraryId: itinerary.id,
+            destinationId: destinationMap[port.portName],
+            dayNumber: port.day,
+            arrivalTime: port.arrival || null,
+            departureTime: port.departure || null,
+          });
+        }
+      }
+
+      // 6. Create sailing
+      const availableSlots = data.availableSlots || 100; // Default to 100 if not provided
+      
+      const [sailing] = await tx.insert(cruiseSailings).values({
+        itineraryId: itinerary.id,
+        departureDate: data.startDate,
+        returnDate: data.endDate,
+        departurePortId: destinationMap[data.departurePort],
+        basePrice: basePrice.toFixed(2),
+        currency: data.currency || 'USD',
+        availableSlots,
+      }).returning();
+
+      return {
+        itineraryId: itinerary.id,
+        sailingId: sailing.id,
+      };
+    });
   }
 }
 

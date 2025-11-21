@@ -279,6 +279,10 @@ export const insertCruiseSailingSchema = createInsertSchema(cruiseSailings).omit
   createdAt: true,
 });
 
+export const insertItineraryPortSchema = createInsertSchema(itineraryPorts).omit({
+  id: true,
+});
+
 export const insertBookingSchema = createInsertSchema(bookings).omit({
   id: true,
   createdAt: true,
@@ -302,4 +306,6 @@ export type InsertShip = z.infer<typeof insertShipSchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;
 export type InsertCruiseItinerary = z.infer<typeof insertCruiseItinerarySchema>;
 export type InsertCruiseSailing = z.infer<typeof insertCruiseSailingSchema>;
+export type InsertItineraryPort = z.infer<typeof insertItineraryPortSchema>;
 export type InsertBooking = z.infer<typeof insertBookingSchema>;
+export type ItineraryPort = typeof itineraryPorts.$inferSelect;

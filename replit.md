@@ -94,3 +94,65 @@ Preferred communication style: Simple, everyday language.
 - **date-fns** - Date manipulation and formatting
 - **clsx & tailwind-merge** - CSS class management
 - **lucide-react** - Icon library
+- **openai** - AI-powered data extraction
+- **multer** - File upload handling
+- **pdf-parse** - PDF text extraction
+- **officeparser** - Office document (PPTX) text extraction
+
+# Recent Changes
+
+## November 21, 2025 - AI-Powered Cruise Import Feature
+
+Added comprehensive cruise import functionality that allows administrators to automatically extract and import cruise information from PDF and PPTX files.
+
+### New Features
+
+1. **File Upload and Parsing**
+   - Support for PDF and PPTX cruise brochure uploads
+   - Automatic text extraction using pdf-parse and officeparser
+   - File type validation and error handling
+
+2. **AI-Powered Data Extraction**
+   - OpenAI integration for structured data extraction from unstructured text
+   - Extracts: cruise name, line, ship, region, ports, dates, pricing
+   - Configurable extraction prompts with JSON output
+
+3. **Admin Review Interface**
+   - New admin page at `/admin/cruise-import`
+   - File upload with drag-and-drop support
+   - AI extraction progress indicator
+   - Editable form fields for review and correction
+   - Port itinerary display with day-by-day breakdown
+
+4. **Database Integration**
+   - Transaction-based data persistence for atomicity
+   - Automatic creation/reuse of cruise lines, ships, and destinations
+   - Validation of required fields and data integrity
+   - Support for creating complete cruise records: itinerary, ports, and sailings
+
+### Technical Implementation
+
+**Backend** (`server/`)
+- `fileParser.ts` - PDF and PPTX text extraction
+- `aiExtractor.ts` - OpenAI-based structured data extraction
+- `cruiseImport.ts` - File upload handling with multer
+- `storage.ts` - Database transaction logic for cruise import
+- `routes.ts` - API endpoints: `/api/admin/cruise/import` and `/api/admin/cruise/save-imported`
+
+**Frontend** (`client/src/pages/`)
+- `admin-cruise-import.tsx` - Complete UI for upload, review, and save workflow
+- Integrated into admin dashboard with quick access
+
+**Schema Updates** (`shared/schema.ts`)
+- Added `InsertItineraryPort` type and schema
+- Extended itinerary port insertion support
+
+### Usage Flow
+
+1. Admin navigates to Admin Dashboard → Cruise Auto Import
+2. Uploads PDF or PPTX cruise brochure file
+3. System parses file and uses AI to extract structured data
+4. Admin reviews extracted information in editable form
+5. Admin makes corrections if needed
+6. System validates and saves to database within a transaction
+7. New cruise appears in search results immediately
