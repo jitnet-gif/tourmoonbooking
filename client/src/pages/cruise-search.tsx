@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import Header from "@/components/header";
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Calendar, Filter, SlidersHorizontal } from "lucide-react";
+import type { CruiseSailing, CruiseLine } from "@shared/schema";
 
 export default function CruiseSearch() {
   const [location] = useLocation();
@@ -31,15 +32,32 @@ export default function CruiseSearch() {
 
   const [showFilters, setShowFilters] = useState(false);
 
-  const { data: cruises, isLoading: cruisesLoading } = useQuery({
-    queryKey: ["/api/cruises/search", searchParams],
+  // Build query URL from search params
+  const searchUrl = useMemo(() => {
+    const params = new URLSearchParams();
+    if (searchParams.destination) params.append('destination', searchParams.destination);
+    if (searchParams.region) params.append('region', searchParams.region);
+    if (searchParams.cruiseType) params.append('cruiseType', searchParams.cruiseType);
+    if (searchParams.cruiseLineId && searchParams.cruiseLineId !== 'any') params.append('cruiseLineId', searchParams.cruiseLineId);
+    if (searchParams.departureDate) params.append('departureDate', searchParams.departureDate);
+    if (searchParams.duration) params.append('duration', searchParams.duration);
+    if (searchParams.maxPrice) params.append('maxPrice', searchParams.maxPrice);
+    if (searchParams.isSpecialOffer) params.append('isSpecialOffer', 'true');
+    params.append('sortBy', searchParams.sortBy);
+    params.append('sortOrder', searchParams.sortOrder);
+    const queryString = params.toString();
+    return `/api/cruises/search${queryString ? '?' + queryString : ''}`;
+  }, [searchParams]);
+
+  const { data: cruises = [], isLoading: cruisesLoading } = useQuery<CruiseSailing[]>({
+    queryKey: [searchUrl],
   });
 
-  const { data: cruiseLines } = useQuery({
+  const { data: cruiseLines = [] } = useQuery<CruiseLine[]>({
     queryKey: ["/api/cruise-lines"],
   });
 
-  const { data: regions } = useQuery({
+  const { data: regions = [] } = useQuery<string[]>({
     queryKey: ["/api/regions"],
   });
 
@@ -159,7 +177,7 @@ export default function CruiseSearch() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="any" data-testid="option-any-region">모든 지역</SelectItem>
-                        {regions?.map((region: string) => (
+                        {regions.map((region: string) => (
                           <SelectItem key={region} value={region} data-testid={`option-region-${region}`}>
                             {region}
                           </SelectItem>
@@ -180,7 +198,7 @@ export default function CruiseSearch() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="any" data-testid="option-any-cruise-line">모든 크루즈 라인</SelectItem>
-                        {cruiseLines?.map((line: any) => (
+                        {cruiseLines.map((line: CruiseLine) => (
                           <SelectItem key={line.id} value={line.id} data-testid={`option-cruise-line-${line.code}`}>
                             {line.name}
                           </SelectItem>
@@ -225,7 +243,7 @@ export default function CruiseSearch() {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-2xl font-bold">검색 결과</h2>
-                {cruises && (
+                {cruises.length > 0 && (
                   <p className="text-muted-foreground">
                     총 {cruises.length}개의 크루즈를 찾았습니다
                   </p>
@@ -280,9 +298,9 @@ export default function CruiseSearch() {
             )}
 
             {/* Cruise Results */}
-            {cruises && cruises.length > 0 ? (
+            {cruises.length > 0 ? (
               <div className="grid grid-cols-1 gap-6">
-                {cruises.map((cruise: any) => (
+                {cruises.map((cruise: CruiseSailing) => (
                   <CruiseCard key={cruise.id} cruise={cruise} />
                 ))}
               </div>
