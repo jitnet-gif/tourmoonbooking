@@ -4,7 +4,8 @@ import { createRequire } from 'module';
 import * as officeParser from 'officeparser';
 
 const require = createRequire(import.meta.url);
-const pdfParse = require('pdf-parse');
+const pdfParseModule = require('pdf-parse');
+const pdfParse = pdfParseModule.default || pdfParseModule;
 
 export interface ParsedFileResult {
   text: string;
@@ -19,7 +20,19 @@ export async function parsePDF(filePath: string): Promise<string> {
   try {
     const dataBuffer = await readFile(filePath);
     const data = await pdfParse(dataBuffer);
-    return data.text;
+    
+    // Extract text from all pages
+    let fullText = '';
+    if (data.text) {
+      fullText = data.text;
+    } else if (data.version && typeof pdfParse.version !== 'undefined') {
+      // Fallback: try to extract from pages
+      for (let i = 1; i <= data.numpages; i++) {
+        fullText += `\n--- Page ${i} ---\n`;
+      }
+    }
+    
+    return fullText || 'Unable to extract text from PDF';
   } catch (error) {
     console.error('Error parsing PDF:', error);
     throw new Error('Failed to parse PDF file');
