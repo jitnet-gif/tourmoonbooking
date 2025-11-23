@@ -245,16 +245,21 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
         {/* Tags */}
         {tags && tags.length > 0 && (
           <div className="flex flex-wrap gap-1 mb-4" data-testid={`tags-${cruise.id}`}>
-            {tags.slice(0, 3).map((tag: string, index: number) => (
-              <Badge 
-                key={index} 
-                variant="secondary" 
-                className="text-xs"
-                data-testid={`tag-${cruise.id}-${index}`}
-              >
-                #{tag}
-              </Badge>
-            ))}
+            {tags.slice(0, 3).map((tag: string, index: number) => {
+              // Explicitly translate tag (DB stores Korean, translate to current language)
+              const tagRaw = tag;
+              const displayTag = translateCruiseData(tagRaw) || tagRaw;
+              return (
+                <Badge 
+                  key={index} 
+                  variant="secondary" 
+                  className="text-xs"
+                  data-testid={`tag-${cruise.id}-${index}`}
+                >
+                  #{displayTag}
+                </Badge>
+              );
+            })}
             {tags.length > 3 && (
               <Badge variant="secondary" className="text-xs" data-testid={`tag-more-${cruise.id}`}>
                 +{tags.length - 3} {translateUI('개 더', 'more')}

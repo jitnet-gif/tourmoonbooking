@@ -189,16 +189,19 @@ export default function AdminSailings() {
                 {/* Tags */}
                 {sailing.itinerary.tags && sailing.itinerary.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1 pt-2 border-t">
-                    {sailing.itinerary.tags.slice(0, 3).map((tag: string, index: number) => (
-                      <Badge 
-                        key={index} 
-                        variant="secondary" 
-                        className="text-xs"
-                        data-testid={`tag-${sailing.id}-${index}`}
-                      >
-                        #{translateCruiseData(tag) || tag}
-                      </Badge>
-                    ))}
+                    {sailing.itinerary.tags.slice(0, 3).map((tag: string, index: number) => {
+                      const displayTag = translateCruiseData(tag) || tag;
+                      return (
+                        <Badge 
+                          key={index} 
+                          variant="secondary" 
+                          className="text-xs"
+                          data-testid={`tag-${sailing.id}-${index}`}
+                        >
+                          #{displayTag}
+                        </Badge>
+                      );
+                    })}
                     {sailing.itinerary.tags.length > 3 && (
                       <Badge variant="secondary" className="text-xs">
                         +{sailing.itinerary.tags.length - 3}
