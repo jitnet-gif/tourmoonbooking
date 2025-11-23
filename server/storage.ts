@@ -283,6 +283,7 @@ export class DatabaseStorage implements IStorage {
     const [sailing] = await db
       .select({
         id: cruiseSailings.id,
+        itineraryId: cruiseSailings.itineraryId,
         name: cruiseItineraries.name,
         description: sql<string>`COALESCE(${cruiseItineraries.description}, '')`,
         cruiseLine: cruiseLines.name,
@@ -332,7 +333,7 @@ export class DatabaseStorage implements IStorage {
       })
       .from(itineraryPorts)
       .innerJoin(destinations, eq(itineraryPorts.destinationId, destinations.id))
-      .where(eq(itineraryPorts.itineraryId, cruiseItineraries.id))
+      .where(eq(itineraryPorts.itineraryId, sailing.itineraryId))
       .orderBy(asc(itineraryPorts.dayNumber));
 
     // Get cabin categories and prices
