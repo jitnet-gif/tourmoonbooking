@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/hooks/useI18n";
+import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import SearchForm from "./search-form";
 import heroImage1 from "@assets/stock_images/massive_mega_cruise__4b963792.jpg";
 import heroImage2 from "@assets/stock_images/massive_mega_cruise__7e039058.jpg";
@@ -29,7 +30,8 @@ const heroImages = [
 
 export default function HeroCarousel() {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const { t } = useI18n();
+  const { currentLanguage } = useI18n();
+  const { translateUI } = useCruiseTranslations();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -71,10 +73,10 @@ export default function HeroCarousel() {
       <div className="absolute inset-0 flex items-center justify-center z-10">
         <div className="text-center text-white px-4 max-w-4xl mx-auto">
           <h1 className="text-5xl md:text-6xl font-bold mb-4" data-testid="text-hero-title">
-            {t('hero.title', '여행을 시작하세요')}
+            {translateUI('여행을 시작하세요', 'Start Your Journey')}
           </h1>
           <p className="text-xl mb-8 opacity-90" data-testid="text-hero-subtitle">
-            {t('hero.subtitle', '크루즈마켓과 함께 세상을 항해하세요')}
+            {translateUI('크루즈마켓과 함께 세상을 항해하세요', 'Navigate the World with CruiseMarket')}
           </p>
           
           <SearchForm />

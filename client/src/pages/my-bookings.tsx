@@ -37,8 +37,8 @@ interface Booking {
 
 export default function MyBookings() {
   const [, setLocation] = useLocation();
-  const { formatCurrency, t, currentLanguage, currentCurrency } = useI18n();
-  const { translateCruiseData } = useCruiseTranslations();
+  const { formatCurrency, currentLanguage, currentCurrency } = useI18n();
+  const { translateCruiseData, translateUI } = useCruiseTranslations();
 
   // Re-render when language or currency changes
   const dateFormatter = new Intl.DateTimeFormat(currentLanguage === 'zh-CN' ? 'zh-Hans' : currentLanguage === 'zh-TW' ? 'zh-Hant' : currentLanguage, {
@@ -56,7 +56,7 @@ export default function MyBookings() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">{t('booking.loading', '로딩 중...')}</p>
+          <p className="mt-4 text-muted-foreground">{translateUI('로딩 중...', 'Loading...')}</p>
         </div>
       </div>
     );
@@ -77,11 +77,11 @@ export default function MyBookings() {
                 data-testid="button-back"
               >
                 <ArrowLeft className="w-4 h-4" />
-                {t('booking.back', '홈으로')}
+                {translateUI('홈으로', 'Back')}
               </Button>
               <div className="flex items-center gap-2">
                 <Anchor className="w-6 h-6 text-primary" />
-                <h1 className="text-2xl font-bold">{t('nav.my-bookings', '내 예약')}</h1>
+                <h1 className="text-2xl font-bold">{translateUI('내 예약', 'My Bookings')}</h1>
               </div>
             </div>
           </div>
@@ -94,14 +94,14 @@ export default function MyBookings() {
           <Card>
             <CardContent className="py-12 text-center">
               <Anchor className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground text-lg">{t('booking.no-bookings', '예약 내역이 없습니다.')}</p>
-              <p className="text-sm text-muted-foreground mt-2">{t('booking.no-search', '크루즈를 검색하고 예약해보세요.')}</p>
+              <p className="text-muted-foreground text-lg">{translateUI('예약 내역이 없습니다', 'No bookings yet')}</p>
+              <p className="text-sm text-muted-foreground mt-2">{translateUI('크루즈를 검색하고 예약해보세요', 'Search and book a cruise')}</p>
               <Button
                 onClick={() => setLocation("/search")}
                 className="mt-4"
                 data-testid="button-search-cruises"
               >
-                {t('booking.search-button', '크루즈 검색하기')}
+                {translateUI('크루즈 검색하기', 'Search Cruises')}
               </Button>
             </CardContent>
           </Card>
@@ -116,14 +116,14 @@ export default function MyBookings() {
                         {translateCruiseData(booking.cruise?.name) || t('booking.no-bookings', '예약 정보')}
                       </CardTitle>
                       <p className="text-sm text-muted-foreground mt-1">
-                        {t('booking.ship', '배')}: {translateCruiseData(booking.cruise?.ship?.name) || t('booking.pending', '미정')}
+                        {translateUI('배', 'Ship')}: {translateCruiseData(booking.cruise?.ship?.name) || translateUI('미정', 'Pending')}
                       </p>
                     </div>
                     <Badge 
                       variant={booking.status === 'confirmed' ? 'default' : 'secondary'}
                       data-testid={`badge-status-${booking.id}`}
                     >
-                      {booking.status === 'confirmed' ? t('booking.confirmed', '확정됨') : t('booking.pending', '대기중')}
+                      {booking.status === 'confirmed' ? translateUI('확정됨', 'Confirmed') : t('booking.pending', '대기중')}
                     </Badge>
                   </div>
                 </CardHeader>
@@ -134,11 +134,11 @@ export default function MyBookings() {
                     <div className="flex gap-3">
                       <Calendar className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm text-muted-foreground">{t('booking.departure', '출발일')}</p>
+                        <p className="text-sm text-muted-foreground">{translateUI('출발일', 'Departure')}</p>
                         <p className="font-semibold">
                           {booking.sailing?.departureDate
                             ? dateFormatter.format(new Date(booking.sailing.departureDate))
-                            : t('booking.pending', '미정')}
+                            : translateUI('미정', 'Pending')}
                         </p>
                       </div>
                     </div>
@@ -147,11 +147,11 @@ export default function MyBookings() {
                     <div className="flex gap-3">
                       <Anchor className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm text-muted-foreground">{t('booking.return', '귀항일')}</p>
+                        <p className="text-sm text-muted-foreground">{translateUI('귀항일', 'Return')}</p>
                         <p className="font-semibold">
                           {booking.sailing?.returnDate
                             ? dateFormatter.format(new Date(booking.sailing.returnDate))
-                            : t('booking.pending', '미정')}
+                            : translateUI('미정', 'Pending')}
                         </p>
                       </div>
                     </div>
@@ -160,7 +160,7 @@ export default function MyBookings() {
                     <div className="flex gap-3">
                       <DollarSign className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm text-muted-foreground">{t('search.price', '총 가격')}</p>
+                        <p className="text-sm text-muted-foreground">{translateUI('총 가격', 'Total Price')}</p>
                         <p className="font-semibold text-lg">
                           {formatCurrency(booking.totalPrice, currentCurrency)}
                         </p>
@@ -171,7 +171,7 @@ export default function MyBookings() {
                     <div className="flex gap-3">
                       <Users className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm text-muted-foreground">{t('booking.reference', '예약 번호')}</p>
+                        <p className="text-sm text-muted-foreground">{translateUI('예약 번호', 'Booking Reference')}</p>
                         <p className="font-semibold font-mono text-sm">
                           {booking.id.substring(0, 8).toUpperCase()}
                         </p>
@@ -181,7 +181,7 @@ export default function MyBookings() {
 
                   {/* Booking Date */}
                   <div className="pt-4 border-t text-xs text-muted-foreground">
-                    {t('booking.reference', '예약')}일: {booking.createdAt ? dateFormatter.format(new Date(booking.createdAt)) : t('booking.pending', '미정')}
+                    {translateUI('예약 번호', 'Booking Reference')}일: {booking.createdAt ? dateFormatter.format(new Date(booking.createdAt)) : translateUI('미정', 'Pending')}
                   </div>
                 </CardContent>
               </Card>

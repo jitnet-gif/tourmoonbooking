@@ -1,8 +1,10 @@
+import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import { Moon, Facebook, Instagram, Twitter } from "lucide-react";
 import { useI18n } from "@/hooks/useI18n";
 
 export default function Footer() {
-  const { t, currentLanguage, currentCurrency } = useI18n();
+  const { currentLanguage, currentCurrency } = useI18n();
+  const { translateUI } = useCruiseTranslations();
 
   return (
     <footer key={`${currentLanguage}-${currentCurrency}`} className="bg-primary text-primary-foreground py-12" data-testid="footer">
@@ -15,20 +17,20 @@ export default function Footer() {
                 <Moon className="text-primary text-sm" />
               </div>
               <span className="text-xl font-bold" data-testid="text-footer-brand">
-                {t('app.name', 'CruiseMarket')}
+                {translateUI('CruiseMarket', 'CruiseMarket')}
               </span>
             </div>
             <p className="text-primary-foreground/80 mb-4" data-testid="text-footer-tagline">
-              {t('footer.tagline', '크루즈마켓과 함께 세상을 항해하세요')}
+              {translateUI('크루즈마켓과 함께 세상을 항해하세요', 'Navigate the World with CruiseMarket')}
             </p>
             <p className="text-sm text-primary-foreground/60" data-testid="text-footer-description">
-              {t('footer.description', '럭셔리 크루즈선을 타고 세상의 가장 아름다운 목적지를 경험해보세요')}
+              {translateUI('럭셔리 크루즈선을 타고 세상의 가장 아름다운 목적지를 경험해보세요', "Experience the world's most beautiful destinations")}
             </p>
           </div>
           
           {/* Services */}
           <div>
-            <h4 className="font-semibold mb-4" data-testid="text-services-title">{t('footer.services', '서비스')}</h4>
+            <h4 className="font-semibold mb-4" data-testid="text-services-title">{translateUI('서비스', 'Services')}</h4>
             <ul className="space-y-2 text-sm text-primary-foreground/80">
               <li>
                 <a 
@@ -36,7 +38,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-ocean-cruises"
                 >
-                  {t('nav.ocean-cruise', '오션 크루즈')}
+                  {translateUI('오션 크루즈', 'Ocean Cruises')}
                 </a>
               </li>
               <li>
@@ -45,7 +47,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-river-cruises"
                 >
-                  {t('nav.river-cruise', '리버 크루즈')}
+                  {translateUI('리버 크루즈', 'River Cruises')}
                 </a>
               </li>
               <li>
@@ -54,7 +56,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-special-offers"
                 >
-                  {t('nav.special-offers', '특가 상품')}
+                  {translateUI('특가 상품', 'Special Offers')}
                 </a>
               </li>
               <li>
@@ -63,7 +65,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-group-bookings"
                 >
-                  {t('footer.group-bookings', '단체 예약')}
+                  {translateUI('단체 예약', 'Group Bookings')}
                 </a>
               </li>
             </ul>
@@ -71,7 +73,7 @@ export default function Footer() {
           
           {/* Support */}
           <div>
-            <h4 className="font-semibold mb-4" data-testid="text-support-title">{t('footer.support', '고객지원')}</h4>
+            <h4 className="font-semibold mb-4" data-testid="text-support-title">{translateUI('고객지원', 'Support')}</h4>
             <ul className="space-y-2 text-sm text-primary-foreground/80">
               <li>
                 <a 
@@ -79,7 +81,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-my-bookings"
                 >
-                  {t('nav.my-bookings', '내 예약')}
+                  {translateUI('내 예약', 'My Bookings')}
                 </a>
               </li>
               <li>
@@ -88,7 +90,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-customer-service"
                 >
-                  {t('footer.customer-service', '고객 서비스')}
+                  {translateUI('고객 서비스', 'Customer Service')}
                 </a>
               </li>
               <li>
@@ -97,7 +99,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-faq"
                 >
-                  {t('footer.faq', '자주 묻는 질문')}
+                  {translateUI('자주 묻는 질문', 'FAQ')}
                 </a>
               </li>
               <li>
@@ -106,7 +108,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-contact-us"
                 >
-                  {t('footer.contact', '문의하기')}
+                  {translateUI('문의하기', 'Contact')}
                 </a>
               </li>
             </ul>
@@ -114,7 +116,7 @@ export default function Footer() {
           
           {/* Social Media */}
           <div>
-            <h4 className="font-semibold mb-4" data-testid="text-follow-us-title">{t('footer.follow-us', '팔로우')}</h4>
+            <h4 className="font-semibold mb-4" data-testid="text-follow-us-title">{translateUI('팔로우', 'Follow Us')}</h4>
             <div className="flex space-x-4">
               <a 
                 href="https://facebook.com" 
@@ -150,9 +152,9 @@ export default function Footer() {
         {/* Copyright */}
         <div className="border-t border-primary-foreground/20 mt-8 pt-8 text-center text-sm text-primary-foreground/60">
           <p data-testid="text-copyright">
-            &copy; 2025 {t('footer.company', 'CruiseMarket')}. {t('footer.all-rights', '모든 권리 보유')}. | 
-            <a href="/privacy" className="hover:text-primary-foreground/80 ml-1">{t('footer.privacy', '개인정보처리방침')}</a> | 
-            <a href="/terms" className="hover:text-primary-foreground/80 ml-1">{t('footer.terms', '이용약관')}</a>
+            &copy; 2025 {translateUI('CruiseMarket', 'CruiseMarket')}. {translateUI('모든 권리 보유', 'All Rights Reserved')}. | 
+            <a href="/privacy" className="hover:text-primary-foreground/80 ml-1">{translateUI('개인정보처리방침', 'Privacy Policy')}</a> | 
+            <a href="/terms" className="hover:text-primary-foreground/80 ml-1">{translateUI('이용약관', 'Terms')}</a>
           </p>
         </div>
       </div>
