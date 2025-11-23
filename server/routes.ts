@@ -13,7 +13,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { upload, processCruiseFile } from "./cruiseImport";
-import OpenAI from "openai";
+import Anthropic from "@anthropic-ai/sdk";
 
 // Extend session interface to include admin auth
 declare module 'express-session' {
@@ -1113,14 +1113,14 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
     }
   });
 
-  // Generate best 100 cruise Q&A using GPT with detailed prompts
+  // Generate best 100 cruise Q&A using Claude with detailed prompts
   app.post('/api/admin/chatbot-qa/generate-best-100', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      if (!process.env.OPENAI_API_KEY) {
-        return res.status(400).json({ message: "OpenAI API key not configured" });
+      if (!process.env.ANTHROPIC_API_KEY) {
+        return res.status(400).json({ message: "Anthropic API key not configured" });
       }
 
-      const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
       const cruiseQAPrompt = `Generate exactly 100 of the BEST, most practical and frequently asked cruise-related Q&A in Korean for a professional chatbot knowledge base. Focus on real customer questions that cruise companies frequently encounter.
 
@@ -1160,26 +1160,25 @@ Priority: booking/schedule policies = 9-10, other policies = 6-8, amenities/gene
 
 Return ONLY the JSON array with exactly 100 items.`;
 
-      const gptResponse = await client.chat.completions.create({
-        model: 'gpt-4',
+      const claudeResponse = await client.messages.create({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 8000,
         messages: [
           {
             role: 'user',
             content: cruiseQAPrompt
           }
-        ],
-        temperature: 0.8,
-        max_tokens: 8000
+        ]
       });
 
       let qaList = [];
       try {
-        const gptContent = gptResponse.choices[0].message.content;
-        const jsonMatch = gptContent?.match(/\[[\s\S]*\]/);
+        const claudeContent = claudeResponse.content[0].type === 'text' ? claudeResponse.content[0].text : '';
+        const jsonMatch = claudeContent?.match(/\[[\s\S]*\]/);
         if (jsonMatch) {
           qaList = JSON.parse(jsonMatch[0]);
         } else {
-          console.error("No JSON array found in response:", gptContent);
+          console.error("No JSON array found in response:", claudeContent);
         }
       } catch (parseError) {
         console.error("JSON parsing error:", parseError);
@@ -1221,11 +1220,11 @@ Return ONLY the JSON array with exactly 100 items.`;
   // Generate top 50 Q&A from recent cruise passengers (avoiding duplicates)
   app.post('/api/admin/chatbot-qa/generate-sample', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      if (!process.env.OPENAI_API_KEY) {
-        return res.status(400).json({ message: "OpenAI API key not configured" });
+      if (!process.env.ANTHROPIC_API_KEY) {
+        return res.status(400).json({ message: "Anthropic API key not configured" });
       }
 
-      const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
       // Get existing Q&A to avoid duplicates
       const existingQAs = await storage.getChatbotQA();
@@ -1258,26 +1257,25 @@ Categories and focus areas:
 Focus on the MOST ASKED questions from actual passengers.
 Return ONLY the JSON array with exactly 50 items.`;
 
-      const gptResponse = await client.chat.completions.create({
-        model: 'gpt-3.5-turbo',
+      const claudeResponse = await client.messages.create({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
         messages: [
           {
             role: 'user',
             content: cruiseQAPrompt
           }
-        ],
-        temperature: 0.8,
-        max_tokens: 4000
+        ]
       });
 
       let qaList = [];
       try {
-        const gptContent = gptResponse.choices[0].message.content;
-        const jsonMatch = gptContent?.match(/\[[\s\S]*\]/);
+        const claudeContent = claudeResponse.content[0].type === 'text' ? claudeResponse.content[0].text : '';
+        const jsonMatch = claudeContent?.match(/\[[\s\S]*\]/);
         if (jsonMatch) {
           qaList = JSON.parse(jsonMatch[0]);
         } else {
-          console.error("No JSON array found in response:", gptContent);
+          console.error("No JSON array found in response:", claudeContent);
         }
       } catch (parseError) {
         console.error("JSON parsing error:", parseError);
