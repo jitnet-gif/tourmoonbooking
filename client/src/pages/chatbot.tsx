@@ -114,7 +114,7 @@ export default function ChatbotPage() {
                 size="sm"
                 data-testid="button-toggle-qa"
               >
-                {showQA ? '💬 Chat' : '📚 Q&A'}
+                {showQA ? '💬 Chat' : '📚 질문유형'}
               </Button>
               <Button
                 variant="outline"
