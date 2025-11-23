@@ -27,7 +27,7 @@ export default function Home() {
   });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div key={`${currentLanguage}-${currentCurrency}`} className="min-h-screen bg-background">
       <Header />
       
       {/* Welcome Section */}

@@ -13,10 +13,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Calendar, Filter, SlidersHorizontal } from "lucide-react";
 import type { CruiseSailing, CruiseLine } from "@shared/schema";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
+import { useI18n } from "@/hooks/useI18n";
 
 export default function CruiseSearch() {
   const [location] = useLocation();
   const { translateCruiseData } = useCruiseTranslations();
+  const { currentLanguage, currentCurrency } = useI18n();
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
   
   const [searchParams, setSearchParams] = useState({
@@ -73,7 +75,7 @@ export default function CruiseSearch() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div key={`${currentLanguage}-${currentCurrency}`} className="min-h-screen bg-background">
       <Header />
       
       {/* Search Header */}

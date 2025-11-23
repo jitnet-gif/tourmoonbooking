@@ -24,7 +24,7 @@ export default function CruiseDetail() {
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
   const { translateCruiseData } = useCruiseTranslations();
-  const { formatCurrency } = useI18n();
+  const { formatCurrency, currentLanguage, currentCurrency } = useI18n();
   
   const [selectedCabin, setSelectedCabin] = useState('');
   const [bookingData, setBookingData] = useState({
@@ -145,7 +145,7 @@ export default function CruiseDetail() {
   const mainImage = cruise.images?.[0] || cruise.shipDetails?.images?.[0] || 'https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&h=400';
 
   return (
-    <div className="min-h-screen bg-background">
+    <div key={`${currentLanguage}-${currentCurrency}`} className="min-h-screen bg-background">
       <Header />
       
       {/* Hero Image */}

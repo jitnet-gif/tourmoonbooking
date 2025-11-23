@@ -63,7 +63,7 @@ export default function MyBookings() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div key={`${currentLanguage}-${currentCurrency}`} className="min-h-screen bg-background">
       <Header />
       {/* Header */}
       <header className="bg-white border-b sticky top-4 z-40">
