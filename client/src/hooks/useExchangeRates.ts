@@ -65,16 +65,15 @@ export function useExchangeRates() {
           const cached: ExchangeRatesCache = JSON.parse(cachedData);
           if (cached.date === dateString) {
             setRates(cached.rates);
-            setLastUpdated(`Updated: ${dateString}`);
+            setLastUpdated(`Updated: ${dateString} (Live Rates)`);
             setLoading(false);
             setError(null);
             return;
           }
         }
 
-        // Fetch from free exchange rate API (exchangerate.host)
-        // KRW is the base currency
-        const response = await fetch(`https://api.exchangerate.host/latest?base=KRW`);
+        // Fetch from our backend API (which fetches from Frankfurter)
+        const response = await fetch('/api/exchange-rates');
         
         if (!response.ok) {
           throw new Error('Failed to fetch exchange rates');
@@ -82,23 +81,23 @@ export function useExchangeRates() {
 
         const data = await response.json();
 
-        if (data.rates) {
-          // Add KRW itself with rate of 1
-          const newRates: Record<string, number> = { KRW: 1, ...data.rates };
+        if (data.rates && typeof data.rates === 'object') {
+          const newRates: Record<string, number> = data.rates;
 
           // Cache the rates
           const cacheData: ExchangeRatesCache = {
             rates: newRates,
-            date: dateString,
+            date: data.date || dateString,
           };
           localStorage.setItem('exchangeRates_cache', JSON.stringify(cacheData));
 
           setRates(newRates);
-          setLastUpdated(`Updated: ${dateString} (Live Rates)`);
+          const sourceLabel = data.source === 'live' ? '(Live Rates)' : '(Standard Rates)';
+          setLastUpdated(`Updated: ${data.date || dateString} ${sourceLabel}`);
           setLoading(false);
           setError(null);
         } else {
-          throw new Error('Invalid response format');
+          throw new Error('Invalid response format from API');
         }
       } catch (err) {
         console.error('Exchange rate fetch error:', err);

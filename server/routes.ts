@@ -138,6 +138,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Exchange rates endpoint - backend fetches to avoid CORS issues
+  app.get('/api/exchange-rates', async (req, res) => {
+    try {
+      // Get today's date
+      const today = new Date();
+      const dateString = today.toISOString().split('T')[0]; // YYYY-MM-DD
+
+      // Try to fetch from Frankfurter API
+      const response = await fetch(`https://api.frankfurter.dev/v1/latest?base=KRW`, {
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.rates && typeof data.rates === 'object') {
+          // Add KRW itself with rate of 1
+          const rates: Record<string, number> = { KRW: 1, ...data.rates };
+          res.json({
+            rates: rates,
+            date: data.date || dateString,
+            source: 'live'
+          });
+          return;
+        }
+      }
+
+      // Fallback rates if API fails
+      const fallbackRates: Record<string, number> = {
+        KRW: 1,
+        USD: 0.00073,
+        EUR: 0.00067,
+        GBP: 0.00058,
+        JPY: 0.11,
+        CNY: 0.0053,
+        HKD: 0.0057,
+        TWD: 0.023,
+        SGD: 0.00098,
+        IDR: 11.5,
+        VND: 18.5,
+        THB: 0.025,
+        PHP: 0.042,
+        MYR: 0.0031,
+        AUD: 0.0011,
+        CAD: 0.0010,
+        NZD: 0.0013,
+        CHF: 0.00065,
+        SEK: 0.0077,
+        NOK: 0.0078,
+        DKK: 0.0050,
+        AED: 0.0027,
+        SAR: 0.0027,
+        INR: 0.061,
+        BRL: 0.0043,
+        MXN: 0.013,
+        ZAR: 0.013,
+        TRY: 0.024,
+        RUB: 0.073,
+        PLN: 0.0029,
+        CZK: 0.017,
+        HUF: 0.28,
+        RON: 0.0032,
+        BGN: 0.0013,
+        HRK: 0.0050,
+        ILS: 0.0027,
+        EGP: 0.036,
+      };
+
+      res.json({
+        rates: fallbackRates,
+        date: dateString,
+        source: 'fallback'
+      });
+    } catch (error) {
+      console.error("Error fetching exchange rates:", error);
+      // Still return fallback rates
+      const fallbackRates: Record<string, number> = {
+        KRW: 1, USD: 0.00073, EUR: 0.00067, GBP: 0.00058, JPY: 0.11, CNY: 0.0053,
+        HKD: 0.0057, TWD: 0.023, SGD: 0.00098, IDR: 11.5, VND: 18.5, THB: 0.025,
+        PHP: 0.042, MYR: 0.0031, AUD: 0.0011, CAD: 0.0010, NZD: 0.0013, CHF: 0.00065,
+        SEK: 0.0077, NOK: 0.0078, DKK: 0.0050, AED: 0.0027, SAR: 0.0027, INR: 0.061,
+        BRL: 0.0043, MXN: 0.013, ZAR: 0.013, TRY: 0.024, RUB: 0.073, PLN: 0.0029,
+        CZK: 0.017, HUF: 0.28, RON: 0.0032, BGN: 0.0013, HRK: 0.0050, ILS: 0.0027, EGP: 0.036,
+      };
+      res.json({
+        rates: fallbackRates,
+        date: new Date().toISOString().split('T')[0],
+        source: 'fallback'
+      });
+    }
+  });
+
   // Admin authentication routes
   app.post('/api/admin/login', async (req, res) => {
     try {
