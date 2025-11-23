@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Anchor, Ship } from "lucide-react";
 import { format } from "date-fns";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
+import { useI18n } from "@/hooks/useI18n";
 
 interface Sailing {
   id: string;
@@ -43,6 +44,7 @@ export default function AdminSailings() {
   const { toast } = useToast();
   const { isAdmin, isLoading } = useAdmin();
   const { translateCruiseData } = useCruiseTranslations();
+  const { currentLanguage } = useI18n();
 
   const { data: sailings = [] } = useQuery<Sailing[]>({
     queryKey: ["/api/admin/sailings"],

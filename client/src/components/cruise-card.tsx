@@ -21,14 +21,28 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
   
   // Map cruise data to component expectations with translations
   // Use useMemo to recalculate when language changes
-  const translatedData = useMemo(() => ({
-    cruiseName: translateCruiseData(cruise.name) || 'Cruise',
-    cruiseDescription: translateCruiseData(cruise.description || ''),
-    cruiseLine: translateCruiseData(cruise.cruiseLine?.name || cruise.cruiseLine) || 'Unknown Cruise Line',
-    shipName: translateCruiseData(cruise.ship?.name || cruise.shipName) || 'Unknown Ship',
-    departurePort: translateCruiseData(cruise.departurePort) || 'Unknown Port',
-    translatedTags: (cruise.tags || []).map((tag: string) => translateCruiseData(tag) || tag),
-  }), [cruise, translateCruiseData, translateUI, currentLanguage]);
+  const translatedData = useMemo(() => {
+    const cruiseLineNameEn = cruise.cruiseLine?.name || cruise.cruiseLine || 'Unknown Cruise Line';
+    const shipNameEn = cruise.ship?.name || cruise.shipName || 'Unknown Ship';
+    
+    // Get Korean name from cruise ship mappings if available
+    const shipNameKo = cruise.ship?.name ? translateCruiseData(cruise.ship.name) : null;
+    
+    // Format ship name: English mode shows English only, Korean mode shows "English(Korean)"
+    let displayShipName = shipNameEn;
+    if (currentLanguage === 'ko' && shipNameKo && shipNameKo !== shipNameEn) {
+      displayShipName = `${shipNameEn}(${shipNameKo})`;
+    }
+    
+    return {
+      cruiseName: translateCruiseData(cruise.name) || 'Cruise',
+      cruiseDescription: translateCruiseData(cruise.description || ''),
+      cruiseLine: cruiseLineNameEn, // Always keep cruise line in English
+      shipName: displayShipName, // English or English(Korean) format
+      departurePort: translateCruiseData(cruise.departurePort) || 'Unknown Port',
+      translatedTags: (cruise.tags || []).map((tag: string) => translateCruiseData(tag) || tag),
+    };
+  }, [cruise, translateCruiseData, translateUI, currentLanguage]);
 
   const cruiseName = translatedData.cruiseName;
   const cruiseDescription = translatedData.cruiseDescription;
