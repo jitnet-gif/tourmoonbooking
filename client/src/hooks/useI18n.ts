@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useExchangeRates } from "./useExchangeRates";
+import { queryClient } from "@/lib/queryClient";
 
 const DEFAULT_LANGUAGE = 'en';
 const DEFAULT_CURRENCY = 'USD';
@@ -53,6 +54,8 @@ export function useI18n() {
 
   const setLanguage = (language: string) => {
     setCurrentLanguage(language);
+    // Invalidate all queries to refresh data with new language
+    queryClient.invalidateQueries();
     // Save to DB if authenticated
     if (userId) {
       fetch('/api/auth/preferences', {
@@ -65,6 +68,8 @@ export function useI18n() {
 
   const setCurrency = (currency: string) => {
     setCurrentCurrency(currency);
+    // Invalidate all queries to refresh data with new currency
+    queryClient.invalidateQueries();
     // Save to DB if authenticated
     if (userId) {
       fetch('/api/auth/preferences', {
