@@ -18,6 +18,7 @@ import AdminDestinations from "@/pages/admin-destinations";
 import AdminItineraries from "@/pages/admin-itineraries";
 import AdminSailings from "@/pages/admin-sailings";
 import AdminBookings from "@/pages/admin-bookings";
+import MyBookings from "@/pages/my-bookings";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -35,6 +36,7 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/search" component={CruiseSearch} />
           <Route path="/cruise/:id" component={CruiseDetail} />
+          <Route path="/bookings" component={MyBookings} />
         </>
       )}
       <Route path="/admin" component={AdminDashboard} />
