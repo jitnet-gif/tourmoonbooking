@@ -1121,7 +1121,21 @@ export function useCruiseTranslations() {
   const { currentLanguage, t } = useI18n();
 
   // Ship names that should always show English + Korean pronunciation
-  const shipNames = ['Harmony of the Seas', 'Wonder of the Seas', 'Icon of the Seas', 'Mariner of the Seas', 'Oasis of the Seas', 'Symphony of the Seas'];
+  // Include both English and Korean names since DB may store either
+  const shipNames = [
+    'Harmony of the Seas', 'Wonder of the Seas', 'Icon of the Seas', 'Mariner of the Seas', 'Oasis of the Seas', 'Symphony of the Seas',
+    '하모니 오브 더 씨즈', '원더 오브 더 씨즈', '아이콘 오브 더 씨즈', '마리너 오브 더 씨즈', '오아시스 오브 더 씨즈', '심포니 오브 더 시즈'
+  ];
+  
+  // Map Korean ship names to English names for lookup
+  const koreanToEnglishShips: Record<string, string> = {
+    '하모니 오브 더 씨즈': 'Harmony of the Seas',
+    '원더 오브 더 씨즈': 'Wonder of the Seas',
+    '아이콘 오브 더 씨즈': 'Icon of the Seas',
+    '마리너 오브 더 씨즈': 'Mariner of the Seas',
+    '오아시스 오브 더 씨즈': 'Oasis of the Seas',
+    '심포니 오브 더 시즈': 'Symphony of the Seas'
+  };
 
   // UI Text translation mapping: Korean text -> translation key for full 33-language support
   const uiTextMapping: Record<string, string> = {
@@ -1431,14 +1445,19 @@ export function useCruiseTranslations() {
     return (text: string | undefined): string => {
       if (!text) return '';
       
-      // For ship names: Always show English, add Korean pronunciation for Korean language
+      // For ship names: Always show English + Korean pronunciation
       if (shipNames.includes(text)) {
+        // If input is Korean, convert to English first
+        let englishName = koreanToEnglishShips[text] || text;
+        
         if (currentLanguage === 'ko') {
+          // Korean: Show English (Korean pronunciation)
           const langTranslations = cruiseTranslations[currentLanguage] || cruiseTranslations['en'];
-          const koreanName = langTranslations[text] || text;
-          return `${text} (${koreanName})`;
+          const koreanName = langTranslations[englishName] || text;
+          return `${englishName} (${koreanName})`;
         }
-        return text;
+        // Other languages: Show English
+        return englishName;
       }
       
       // Get translations for current language
