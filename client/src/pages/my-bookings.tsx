@@ -113,7 +113,7 @@ export default function MyBookings() {
                   <div className="flex items-start justify-between">
                     <div>
                       <CardTitle className="text-lg">
-                        {translateCruiseData(booking.cruise?.name) || t('booking.no-bookings', '예약 정보')}
+                        {translateCruiseData(booking.cruise?.name) || translateUI('예약 정보', 'Booking Info')}
                       </CardTitle>
                       <p className="text-sm text-muted-foreground mt-1">
                         {translateUI('배', 'Ship')}: {translateCruiseData(booking.cruise?.ship?.name) || translateUI('미정', 'Pending')}
@@ -123,7 +123,7 @@ export default function MyBookings() {
                       variant={booking.status === 'confirmed' ? 'default' : 'secondary'}
                       data-testid={`badge-status-${booking.id}`}
                     >
-                      {booking.status === 'confirmed' ? translateUI('확정됨', 'Confirmed') : t('booking.pending', '대기중')}
+                      {booking.status === 'confirmed' ? translateUI('확정됨', 'Confirmed') : translateUI('대기중', 'Pending')}
                     </Badge>
                   </div>
                 </CardHeader>

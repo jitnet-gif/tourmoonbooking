@@ -13,6 +13,7 @@ Preferred communication style: Simple, everyday language.
 - **Wouter** for routing and **TanStack Query** for server state management.
 - **shadcn/ui** (built on Radix UI) and **Tailwind CSS** for UI components and styling.
 - Component-based architecture for reusability.
+- **Floating Chatbot Button** - Fixed on right-middle of screen, visible on all authenticated pages
 
 ## Backend
 - **Express.js** with TypeScript, following a RESTful API design.
@@ -35,8 +36,12 @@ Preferred communication style: Simple, everyday language.
 - **AI Chatbot**: 24/7 cruise consultation powered by OpenAI GPT-3.5
   - Maintains chat history per user
   - Provides context-aware cruise recommendations
+  - Automatic cruise schedule search for schedule/departure queries
+  - Q&A knowledge base integration with keyword-based matching
   - Falls back gracefully if API unavailable
+- **Floating Button**: Fixed position (right-middle) that persists across all pages
 - **Chat Persistence**: All messages stored in database for conversation continuity
+- **Admin Q&A Management**: `/admin/chatbot-qa` page for creating/editing Q&A pairs with categories, priorities, and keywords
 
 ## State Management
 - **TanStack Query** for server state and caching.
@@ -63,28 +68,37 @@ Preferred communication style: Simple, everyday language.
 # Recent Changes (November 23, 2025)
 
 ## New Features
-1. **Blogger Integration System**
-   - New `bloggers`, `blogs` database tables
-   - Admin page `/admin/bloggers` for managing power bloggers by country
-   - Full CRUD operations for bloggers and blog posts
+1. **Floating Chatbot Button**
+   - Fixed position on right-middle of screen
+   - Visible on all authenticated pages
+   - Clickable to navigate to `/chatbot` page
+   - Toggle to show/hide with smooth animations
    
-2. **AI Chatbot System**
-   - New `chatMessages` database table for storing conversation history
-   - Chatbot page at `/chatbot` (authenticated users only)
-   - OpenAI GPT-3.5 integration for cruise consultation
-   - Real-time message streaming and history tracking
+2. **Chatbot Q&A Knowledge Base Admin**
+   - New `chatbotQA` database table
+   - Admin page `/admin/chatbot-qa` for CRUD operations
+   - Categories: booking, schedule, amenities, pricing, general, policies
+   - Priority system (0-10) for ranking answers
+   - Keyword support for smart search
+   - Full CRUD: Create, Read, Update, Delete Q&A pairs
    
-3. **New API Routes**
-   - `POST/GET/PATCH/DELETE /api/bloggers` - Blogger management
-   - `GET /api/bloggers/country/:country` - Filter bloggers by country
-   - `POST/GET/PATCH/DELETE /api/blogs` - Blog management
-   - `POST/GET /api/chat` - Chat message handling
-   - `GET /api/chat/history` - Retrieve conversation history
+3. **Smart Chatbot Responses**
+   - Automatic cruise schedule search when user asks about dates/schedules
+   - Q&A knowledge base search with keyword matching
+   - OpenAI integration with contextual system prompts
+   - Fallback to Q&A-only responses when API unavailable
+   - Displays relevant cruise info and Q&A answers in responses
 
-4. **Frontend Pages**
-   - `/chatbot` - Main chatbot interface with message history
-   - `/admin/bloggers` - Blogger management interface
-   - `blogger-profile.tsx` - Blogger profile display page
+4. **New API Routes**
+   - `POST /api/admin/chatbot-qa` - Create Q&A
+   - `GET /api/admin/chatbot-qa` - List all Q&A
+   - `PATCH /api/admin/chatbot-qa/:id` - Update Q&A
+   - `DELETE /api/admin/chatbot-qa/:id` - Delete Q&A
+   - Enhanced `POST /api/chat` with schedule search and Q&A integration
+
+5. **Bug Fixes**
+   - Fixed MyBookings page `t()` function errors (replaced with `translateUI()`)
+   - All LSP diagnostics resolved
 
 # External Dependencies
 
@@ -117,7 +131,7 @@ Preferred communication style: Simple, everyday language.
 - **date-fns**: Date manipulation.
 - **clsx**, **tailwind-merge**: CSS class utilities.
 - **lucide-react**: Icon library.
-- **openai**: AI-powered data extraction.
+- **openai**: AI-powered data extraction and chatbot.
 - **multer**: File upload handling.
 - **pdf-parse**: PDF text extraction.
 - **officeparser**: Office document (PPTX) text extraction.
