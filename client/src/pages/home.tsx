@@ -35,13 +35,13 @@ export default function Home() {
       
       {/* Welcome Section */}
       {user && (
-        <section className="py-8 bg-gradient-to-r from-primary/10 to-secondary/10">
-          <div className="max-w-7xl mx-auto px-4">
+        <section className="py-6 sm:py-8 md:py-10 bg-gradient-to-r from-primary/10 to-secondary/10">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
             <div className="text-center">
-              <h1 className="text-3xl font-bold mb-2">
+              <h1 className="text-2xl sm:text-3xl font-bold mb-2">
                 {translateUI('다시 돌아오신 것을 환영합니다', 'Welcome Back')}, {(user as any)?.firstName || translateUI('여행자', 'Traveler')}님!
               </h1>
-              <p className="text-muted-foreground">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 {translateUI('다음 크루즈 모험을 준비하셨나요?', 'Ready for Your Next Cruise Adventure?')}
               </p>
             </div>
@@ -51,17 +51,17 @@ export default function Home() {
 
       {/* My Bookings Section */}
       {user && (
-        <section className="py-12">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-2xl font-bold">{translateUI('내 예약', 'My Bookings')}</h2>
-              <Button variant="outline" asChild>
+        <section className="py-8 sm:py-10 md:py-12">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-6 sm:mb-8">
+              <h2 className="text-xl sm:text-2xl font-bold">{translateUI('내 예약', 'My Bookings')}</h2>
+              <Button variant="outline" asChild className="text-xs sm:text-sm w-full sm:w-auto">
                 <a href="/search">{translateUI('새 크루즈 예약', 'Book New Cruise')}</a>
               </Button>
             </div>
 
             {bookingsLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
                 {[...Array(3)].map((_, i) => (
                   <Card key={i} className="animate-pulse">
                     <CardHeader>
@@ -78,7 +78,7 @@ export default function Home() {
                 ))}
               </div>
             ) : userBookings && userBookings.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
                 {userBookings.slice(0, 3).map((booking: any) => (
                   <Card key={`${booking.id}-${currentLanguage}-${currentCurrency}`} className="hover:shadow-lg transition-shadow">
                     <CardHeader>

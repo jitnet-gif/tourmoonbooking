@@ -30,25 +30,25 @@ export default function Header() {
   ], [currentLanguage]);
 
   return (
-    <header className="bg-white shadow-sm border-b border-border sticky top-0 z-50" data-testid="header">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
+    <header className="bg-white dark:bg-slate-950 shadow-sm border-b border-border sticky top-0 z-50" data-testid="header">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
+        <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
-          <a href="/" className="flex items-center space-x-2" data-testid="link-logo">
-            <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-              <Moon className="text-white text-sm" />
+          <a href="/" className="flex items-center space-x-1 sm:space-x-2 flex-shrink-0" data-testid="link-logo">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+              <Moon className="text-white text-xs sm:text-sm" />
             </div>
-            <span className="text-xl font-bold text-primary">크루즈마켓</span>
-            <span className="text-sm text-muted-foreground">(CruiseMarket)</span>
+            <span className="text-lg sm:text-xl font-bold text-primary hidden xs:inline">크루즈마켓</span>
+            <span className="text-xs sm:text-sm text-muted-foreground hidden sm:inline">(CruiseMarket)</span>
           </a>
           
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8" data-testid="nav-desktop">
-            {navItems.map((item) => (
+          {/* Desktop Navigation - Hidden on Mobile */}
+          <nav className="hidden lg:flex items-center space-x-6 2xl:space-x-8" data-testid="nav-desktop">
+            {navItems.slice(0, 3).map((item) => (
               <a 
                 key={item.href}
                 href={item.href} 
-                className="text-foreground hover:text-primary transition-colors"
+                className="text-sm font-medium text-foreground hover:text-primary transition-colors"
                 data-testid={`link-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
               >
                 {item.label}
@@ -57,37 +57,29 @@ export default function Header() {
           </nav>
           
           {/* Right Side Controls */}
-          <div className="flex items-center space-x-4">
-            {/* Language & Currency */}
-            <div className="hidden md:flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-3 md:space-x-4">
+            {/* Language & Currency - Hidden on Mobile */}
+            <div className="hidden lg:flex items-center space-x-2">
               <LanguageSelector />
               <CurrencySelector />
-              
-              <a 
-                href="/support" 
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                data-testid="link-support"
-              >
-                Support
-              </a>
             </div>
             
-            {/* Auth Section */}
+            {/* Auth Section - Desktop */}
             {isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 rounded-full" data-testid="button-user-menu">
-                    <Avatar className="h-8 w-8">
+                  <Button variant="ghost" className="relative h-8 w-8 sm:h-9 sm:w-9 rounded-full flex-shrink-0" data-testid="button-user-menu">
+                    <Avatar className="h-8 w-8 sm:h-9 sm:w-9">
                       <AvatarImage src={user?.profileImageUrl} alt={user?.firstName || 'User'} />
-                      <AvatarFallback>
+                      <AvatarFallback className="text-xs sm:text-sm">
                         {user?.firstName?.charAt(0) || user?.email?.charAt(0) || 'U'}
                       </AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuContent className="w-48 sm:w-56" align="end" forceMount>
                   <div className="flex flex-col space-y-1 p-2">
-                    <p className="text-sm font-medium leading-none" data-testid="text-user-name">
+                    <p className="text-xs sm:text-sm font-medium leading-none" data-testid="text-user-name">
                       {user?.firstName && user?.lastName 
                         ? `${user.firstName} ${user.lastName}`
                         : user?.email || 'User'
@@ -98,19 +90,19 @@ export default function Header() {
                     </p>
                   </div>
                   <DropdownMenuItem asChild>
-                    <a href="/bookings" className="cursor-pointer" data-testid="link-my-bookings">
+                    <a href="/bookings" className="cursor-pointer text-sm" data-testid="link-my-bookings">
                       <BookOpen className="mr-2 h-4 w-4" />
                       <span>{translateUI('내 예약', 'My Bookings')}</span>
                     </a>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <a href="/profile" className="cursor-pointer" data-testid="link-profile">
+                    <a href="/profile" className="cursor-pointer text-sm" data-testid="link-profile">
                       <Settings className="mr-2 h-4 w-4" />
                       <span>{translateUI('프로필', 'Profile')}</span>
                     </a>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <a href="/api/logout" className="cursor-pointer" data-testid="link-logout">
+                    <a href="/api/logout" className="cursor-pointer text-sm" data-testid="link-logout">
                       <LogOut className="mr-2 h-4 w-4" />
                       <span>{translateUI('로그아웃', 'Logout')}</span>
                     </a>
@@ -118,15 +110,14 @@ export default function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <div className="hidden md:flex items-center space-x-2">
-                <Button variant="ghost" asChild data-testid="button-login">
-                  <a href="/api/login" className="flex items-center space-x-1">
-                    <User className="w-4 h-4" />
-                    <span>{translateUI('로그인', 'Login')}</span>
+              <div className="hidden sm:flex items-center space-x-1">
+                <Button variant="ghost" size="sm" asChild data-testid="button-login">
+                  <a href="/api/login" className="text-xs sm:text-sm">
+                    {translateUI('로그인', 'Login')}
                   </a>
                 </Button>
-                <Button asChild data-testid="button-signup">
-                  <a href="/api/login">{translateUI('회원가입', 'Sign Up')}</a>
+                <Button size="sm" asChild data-testid="button-signup">
+                  <a href="/api/login" className="text-xs sm:text-sm">{translateUI('회원가입', 'Sign Up')}</a>
                 </Button>
               </div>
             )}
@@ -134,19 +125,19 @@ export default function Header() {
             {/* Mobile Menu */}
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="sm" className="md:hidden" data-testid="button-mobile-menu">
-                  <Menu className="h-5 w-5" />
+                <Button variant="ghost" size="sm" className="lg:hidden p-2" data-testid="button-mobile-menu">
+                  <Menu className="h-4 w-4 sm:h-5 sm:w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right">
+              <SheetContent side="right" className="w-72 sm:w-80">
                 <div className="flex flex-col space-y-4 mt-4">
                   {/* Mobile Navigation */}
-                  <nav className="flex flex-col space-y-4" data-testid="nav-mobile">
+                  <nav className="flex flex-col space-y-2" data-testid="nav-mobile">
                     {navItems.map((item) => (
                       <a 
                         key={item.href}
                         href={item.href} 
-                        className="text-foreground hover:text-primary transition-colors"
+                        className="text-sm font-medium text-foreground hover:text-primary px-3 py-2 rounded-md hover:bg-muted transition-colors"
                         onClick={() => setMobileMenuOpen(false)}
                         data-testid={`link-mobile-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                       >
@@ -156,24 +147,26 @@ export default function Header() {
                   </nav>
                   
                   {/* Mobile Controls */}
-                  <div className="border-t pt-4 space-y-4">
-                    <LanguageSelector />
-                    <CurrencySelector />
+                  <div className="border-t pt-4 space-y-3">
+                    <div className="space-y-3">
+                      <LanguageSelector />
+                      <CurrencySelector />
+                    </div>
                     
                     <a 
                       href="/support" 
-                      className="block text-sm text-muted-foreground hover:text-foreground transition-colors"
+                      className="block text-sm text-muted-foreground hover:text-foreground px-3 py-2 rounded-md hover:bg-muted transition-colors"
                       data-testid="link-mobile-support"
                     >
                       Support
                     </a>
                     
                     {!isAuthenticated && (
-                      <div className="space-y-2">
-                        <Button variant="outline" asChild className="w-full" data-testid="button-mobile-login">
+                      <div className="space-y-2 pt-2">
+                        <Button variant="outline" asChild className="w-full text-sm" data-testid="button-mobile-login">
                           <a href="/api/login">{translateUI('로그인', 'Login')}</a>
                         </Button>
-                        <Button asChild className="w-full" data-testid="button-mobile-signup">
+                        <Button asChild className="w-full text-sm" data-testid="button-mobile-signup">
                           <a href="/api/login">{translateUI('회원가입', 'Sign Up')}</a>
                         </Button>
                       </div>

@@ -79,32 +79,33 @@ export default function CruiseSearch() {
       <Header />
       
       {/* Search Header */}
-      <section className="bg-primary text-primary-foreground py-8">
-        <div className="max-w-7xl mx-auto px-4">
-          <h1 className="text-3xl font-bold mb-6">{t('search.find-perfect-cruise', '완벽한 크루즈를 찾아보세요')}</h1>
+      <section className="bg-primary text-primary-foreground py-4 sm:py-6 md:py-8">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-3 sm:mb-4 md:mb-6">{t('search.find-perfect-cruise', '완벽한 크루즈를 찾아보세요')}</h1>
           
           {/* Quick Search Bar */}
           <Card className="bg-white">
-            <CardContent className="p-6">
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <CardContent className="p-3 sm:p-4 md:p-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3 md:gap-4">
                 <div>
-                  <Label htmlFor="destination" className="text-sm font-medium">{t('search.destination', '목적지')}</Label>
+                  <Label htmlFor="destination" className="text-xs sm:text-sm font-medium">{t('search.destination', '목적지')}</Label>
                   <Input
                     id="destination"
                     placeholder={t('search.all-destinations', '모든 목적지')}
                     value={searchParams.destination}
                     onChange={(e) => handleSearchParamChange('destination', e.target.value)}
+                    className="text-xs sm:text-sm"
                     data-testid="input-destination"
                   />
                 </div>
                 
                 <div>
-                  <Label htmlFor="cruise-type" className="text-sm font-medium">{t('search.cruise-type', '크루즈 타입')}</Label>
+                  <Label htmlFor="cruise-type" className="text-xs sm:text-sm font-medium">{t('search.cruise-type', '크루즈 타입')}</Label>
                   <Select 
                     value={searchParams.cruiseType} 
                     onValueChange={(value) => handleSearchParamChange('cruiseType', value)}
                   >
-                    <SelectTrigger data-testid="select-cruise-type">
+                    <SelectTrigger data-testid="select-cruise-type" className="text-xs sm:text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -115,32 +116,35 @@ export default function CruiseSearch() {
                 </div>
                 
                 <div>
-                  <Label htmlFor="departure-date" className="text-sm font-medium">{t('search.sailing-dates', '출항일')}</Label>
+                  <Label htmlFor="departure-date" className="text-xs sm:text-sm font-medium">{t('search.sailing-dates', '출항일')}</Label>
                   <Input
                     id="departure-date"
                     type="date"
                     value={searchParams.departureDate}
                     onChange={(e) => handleSearchParamChange('departureDate', e.target.value)}
+                    className="text-xs sm:text-sm"
                     data-testid="input-departure-date"
                   />
                 </div>
                 
                 <div>
-                  <Label htmlFor="duration" className="text-sm font-medium">{t('search.duration-nights', '기간 (박)')}</Label>
+                  <Label htmlFor="duration" className="text-xs sm:text-sm font-medium">{t('search.duration-nights', '기간 (박)')}</Label>
                   <Input
                     id="duration"
                     type="number"
                     placeholder={t('search.all-durations', '모든 기간')}
                     value={searchParams.duration}
                     onChange={(e) => handleSearchParamChange('duration', e.target.value)}
+                    className="text-xs sm:text-sm"
                     data-testid="input-duration"
                   />
                 </div>
                 
                 <div className="flex items-end">
-                  <Button onClick={handleSearch} className="w-full" data-testid="button-search">
-                    <Filter className="w-4 h-4 mr-2" />
-                    {t('search.search-button', '검색')}
+                  <Button onClick={handleSearch} className="w-full text-xs sm:text-sm" data-testid="button-search">
+                    <Filter className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                    <span className="hidden sm:inline">{t('search.search-button', '검색')}</span>
+                    <span className="sm:hidden">검색</span>
                   </Button>
                 </div>
               </div>
@@ -149,12 +153,12 @@ export default function CruiseSearch() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-6 sm:py-8">
+        <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 md:gap-8">
           {/* Filters Sidebar */}
           <div className="lg:w-80">
             <Card>
-              <CardContent className="p-6">
+              <CardContent className="p-4 sm:p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold">{t('search.filters', '필터')}</h3>
                   <Button
@@ -244,11 +248,11 @@ export default function CruiseSearch() {
           {/* Results */}
           <div className="flex-1">
             {/* Results Header */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div>
-                <h2 className="text-2xl font-bold">{t('search.search-results', '검색 결과')}</h2>
+                <h2 className="text-xl sm:text-2xl font-bold">{t('search.search-results', '검색 결과')}</h2>
                 {cruises.length > 0 && (
-                  <p className="text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     {t('search.cruises-found', `총 ${cruises.length}개의 크루즈를 찾았습니다`)}
                   </p>
                 )}
@@ -256,7 +260,7 @@ export default function CruiseSearch() {
               
               {/* Sort Options */}
               <div className="flex items-center space-x-2">
-                <Label className="text-sm">{t('search.sort', '정렬:')}</Label>
+                <Label className="text-xs sm:text-sm whitespace-nowrap">{t('search.sort', '정렬:')}</Label>
                 <Select 
                   value={`${searchParams.sortBy}-${searchParams.sortOrder}`}
                   onValueChange={(value) => {
@@ -265,7 +269,7 @@ export default function CruiseSearch() {
                     handleSearchParamChange('sortOrder', sortOrder);
                   }}
                 >
-                  <SelectTrigger className="w-48" data-testid="select-sort">
+                  <SelectTrigger className="w-40 sm:w-48 text-xs sm:text-sm" data-testid="select-sort">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -282,12 +286,12 @@ export default function CruiseSearch() {
 
             {/* Loading State */}
             {cruisesLoading && (
-              <div className="grid grid-cols-1 gap-6">
+              <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-6">
                 {[...Array(6)].map((_, i) => (
                   <Card key={i} className="animate-pulse">
-                    <CardContent className="p-6">
-                      <div className="flex space-x-4">
-                        <div className="w-48 h-32 bg-muted rounded"></div>
+                    <CardContent className="p-3 sm:p-4 md:p-6">
+                      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                        <div className="w-full sm:w-40 md:w-48 h-32 bg-muted rounded flex-shrink-0"></div>
                         <div className="flex-1 space-y-2">
                           <div className="h-4 bg-muted rounded w-3/4"></div>
                           <div className="h-3 bg-muted rounded w-1/2"></div>
@@ -303,7 +307,7 @@ export default function CruiseSearch() {
 
             {/* Cruise Results */}
             {cruises.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6">
+              <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-6">
                 {cruises.map((cruise: any) => (
                   <CruiseCard key={`${cruise.id}-${currentLanguage}-${currentCurrency}`} cruise={cruise} />
                 ))}

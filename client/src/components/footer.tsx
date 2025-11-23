@@ -7,31 +7,31 @@ export default function Footer() {
   const { translateUI } = useCruiseTranslations();
 
   return (
-    <footer key={`${currentLanguage}-${currentCurrency}`} className="bg-primary text-primary-foreground py-12" data-testid="footer">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+    <footer key={`${currentLanguage}-${currentCurrency}`} className="bg-primary text-primary-foreground py-8 sm:py-10 md:py-12" data-testid="footer">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
           {/* Brand Section */}
-          <div>
-            <div className="flex items-center space-x-2 mb-4">
-              <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center">
-                <Moon className="text-primary text-sm" />
+          <div className="sm:col-span-2 lg:col-span-1">
+            <div className="flex items-center space-x-2 mb-3 sm:mb-4">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 bg-white rounded-full flex items-center justify-center flex-shrink-0">
+                <Moon className="text-primary text-xs sm:text-sm" />
               </div>
-              <span className="text-xl font-bold" data-testid="text-footer-brand">
+              <span className="text-lg sm:text-xl font-bold" data-testid="text-footer-brand">
                 {translateUI('CruiseMarket', 'CruiseMarket')}
               </span>
             </div>
-            <p className="text-primary-foreground/80 mb-4" data-testid="text-footer-tagline">
+            <p className="text-xs sm:text-sm text-primary-foreground/80 mb-3 sm:mb-4" data-testid="text-footer-tagline">
               {translateUI('크루즈마켓과 함께 세상을 항해하세요', 'Navigate the World with CruiseMarket')}
             </p>
-            <p className="text-sm text-primary-foreground/60" data-testid="text-footer-description">
+            <p className="text-xs text-primary-foreground/60" data-testid="text-footer-description">
               {translateUI('럭셔리 크루즈선을 타고 세상의 가장 아름다운 목적지를 경험해보세요', "Experience the world's most beautiful destinations")}
             </p>
           </div>
           
           {/* Services */}
           <div>
-            <h4 className="font-semibold mb-4" data-testid="text-services-title">{translateUI('서비스', 'Services')}</h4>
-            <ul className="space-y-2 text-sm text-primary-foreground/80">
+            <h4 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base" data-testid="text-services-title">{translateUI('서비스', 'Services')}</h4>
+            <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-primary-foreground/80">
               <li>
                 <a 
                   href="/search?cruiseType=Ocean" 
@@ -73,8 +73,8 @@ export default function Footer() {
           
           {/* Support */}
           <div>
-            <h4 className="font-semibold mb-4" data-testid="text-support-title">{translateUI('고객지원', 'Support')}</h4>
-            <ul className="space-y-2 text-sm text-primary-foreground/80">
+            <h4 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base" data-testid="text-support-title">{translateUI('고객지원', 'Support')}</h4>
+            <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-primary-foreground/80">
               <li>
                 <a 
                   href="/bookings" 
@@ -116,8 +116,8 @@ export default function Footer() {
           
           {/* Social Media */}
           <div>
-            <h4 className="font-semibold mb-4" data-testid="text-follow-us-title">{translateUI('팔로우', 'Follow Us')}</h4>
-            <div className="flex space-x-4">
+            <h4 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base" data-testid="text-follow-us-title">{translateUI('팔로우', 'Follow Us')}</h4>
+            <div className="flex gap-3 sm:gap-4">
               <a 
                 href="https://facebook.com" 
                 className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
@@ -150,11 +150,15 @@ export default function Footer() {
         </div>
         
         {/* Copyright */}
-        <div className="border-t border-primary-foreground/20 mt-8 pt-8 text-center text-sm text-primary-foreground/60">
-          <p data-testid="text-copyright">
-            &copy; 2025 {translateUI('CruiseMarket', 'CruiseMarket')}. {translateUI('모든 권리 보유', 'All Rights Reserved')}. | 
-            <a href="/privacy" className="hover:text-primary-foreground/80 ml-1">{translateUI('개인정보처리방침', 'Privacy Policy')}</a> | 
-            <a href="/terms" className="hover:text-primary-foreground/80 ml-1">{translateUI('이용약관', 'Terms')}</a>
+        <div className="border-t border-primary-foreground/20 mt-6 sm:mt-8 pt-6 sm:pt-8 text-center text-xs sm:text-sm text-primary-foreground/60">
+          <p data-testid="text-copyright" className="break-words">
+            &copy; 2025 {translateUI('CruiseMarket', 'CruiseMarket')}. {translateUI('모든 권리 보유', 'All Rights Reserved')}. 
+            <br className="sm:hidden" />
+            <span className="hidden sm:inline"> | </span>
+            <a href="/privacy" className="hover:text-primary-foreground/80">{translateUI('개인정보처리방침', 'Privacy Policy')}</a>
+            <span className="hidden sm:inline"> | </span>
+            <br className="sm:hidden" />
+            <a href="/terms" className="hover:text-primary-foreground/80">{translateUI('이용약관', 'Terms')}</a>
           </p>
         </div>
       </div>
