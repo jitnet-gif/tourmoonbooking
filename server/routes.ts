@@ -1022,6 +1022,56 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
   });
 
   // Chatbot Q&A routes (admin)
+  // Admin Booking Management
+  app.get('/api/admin/bookings', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const bookings = await storage.getAllBookings();
+      res.json(bookings);
+    } catch (error) {
+      console.error("Error fetching bookings:", error);
+      res.status(500).json({ message: "Failed to fetch bookings" });
+    }
+  });
+
+  app.get('/api/admin/bookings/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const booking = await storage.getBookingById(req.params.id);
+      if (!booking) {
+        return res.status(404).json({ message: "Booking not found" });
+      }
+      res.json(booking);
+    } catch (error) {
+      console.error("Error fetching booking:", error);
+      res.status(500).json({ message: "Failed to fetch booking" });
+    }
+  });
+
+  app.put('/api/admin/bookings/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const data = insertBookingSchema.partial().parse(req.body);
+      const booking = await storage.updateBooking(id, data);
+      res.json(booking);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      console.error("Error updating booking:", error);
+      res.status(500).json({ message: "Failed to update booking" });
+    }
+  });
+
+  app.delete('/api/admin/bookings/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteBooking(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting booking:", error);
+      res.status(500).json({ message: "Failed to delete booking" });
+    }
+  });
+
   app.post('/api/admin/chatbot-qa', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       const qa = await storage.createChatbotQA(req.body);

@@ -56,6 +56,10 @@ export interface IStorage {
   // Booking operations
   createBooking(booking: InsertBooking): Promise<Booking>;
   getUserBookings(userId: string): Promise<BookingResult[]>;
+  getAllBookings(): Promise<BookingResult[]>;
+  getBookingById(bookingId: string): Promise<BookingResult | undefined>;
+  updateBooking(bookingId: string, data: Partial<InsertBooking>): Promise<Booking>;
+  deleteBooking(bookingId: string): Promise<void>;
   
   // Data management
   getCruiseLines(): Promise<CruiseLine[]>;
@@ -191,6 +195,7 @@ export interface BookingResult {
   adults: number;
   children: number;
   infants: number;
+  userId: string;
   cruise: {
     name: string;
     cruiseLine: string;
@@ -451,6 +456,7 @@ export class DatabaseStorage implements IStorage {
         adults: bookings.adults,
         children: bookings.children,
         infants: bookings.infants,
+        userId: bookings.userId,
         cruiseName: cruiseItineraries.name,
         cruiseLine: cruiseLines.name,
         shipName: ships.name,
@@ -480,6 +486,7 @@ export class DatabaseStorage implements IStorage {
       adults: booking.adults,
       children: booking.children || 0,
       infants: booking.infants || 0,
+      userId: booking.userId,
       cruise: {
         name: booking.cruiseName,
         cruiseLine: booking.cruiseLine,
@@ -494,6 +501,149 @@ export class DatabaseStorage implements IStorage {
       },
       createdAt: booking.createdAt?.toISOString() || '',
     }));
+  }
+
+  async getAllBookings(): Promise<BookingResult[]> {
+    const allBookings = await db
+      .select({
+        id: bookings.id,
+        bookingReference: bookings.bookingReference,
+        status: bookings.status,
+        totalPrice: bookings.totalPrice,
+        currency: bookings.currency,
+        adults: bookings.adults,
+        children: bookings.children,
+        infants: bookings.infants,
+        userId: bookings.userId,
+        cruiseName: cruiseItineraries.name,
+        cruiseLine: cruiseLines.name,
+        shipName: ships.name,
+        departureDate: cruiseSailings.departureDate,
+        returnDate: cruiseSailings.returnDate,
+        departurePort: destinations.name,
+        cabinName: cabinCategories.name,
+        cabinDescription: sql<string>`COALESCE(${cabinCategories.description}, '')`,
+        createdAt: bookings.createdAt,
+      })
+      .from(bookings)
+      .innerJoin(cruiseSailings, eq(bookings.sailingId, cruiseSailings.id))
+      .innerJoin(cruiseItineraries, eq(cruiseSailings.itineraryId, cruiseItineraries.id))
+      .innerJoin(ships, eq(cruiseItineraries.shipId, ships.id))
+      .innerJoin(cruiseLines, eq(cruiseItineraries.cruiseLineId, cruiseLines.id))
+      .innerJoin(destinations, eq(cruiseSailings.departurePortId, destinations.id))
+      .innerJoin(cabinCategories, eq(bookings.cabinCategoryId, cabinCategories.id))
+      .orderBy(desc(bookings.createdAt));
+
+    return allBookings.map(booking => ({
+      id: booking.id,
+      bookingReference: booking.bookingReference,
+      status: booking.status,
+      totalPrice: booking.totalPrice,
+      currency: booking.currency,
+      adults: booking.adults,
+      children: booking.children || 0,
+      infants: booking.infants || 0,
+      userId: booking.userId,
+      cruise: {
+        name: booking.cruiseName,
+        cruiseLine: booking.cruiseLine,
+        shipName: booking.shipName,
+        departureDate: booking.departureDate,
+        returnDate: booking.returnDate,
+        departurePort: booking.departurePort,
+      },
+      cabin: {
+        name: booking.cabinName,
+        description: booking.cabinDescription,
+      },
+      createdAt: booking.createdAt?.toISOString() || '',
+    }));
+  }
+
+  async getBookingById(bookingId: string): Promise<BookingResult | undefined> {
+    const booking = await db
+      .select({
+        id: bookings.id,
+        bookingReference: bookings.bookingReference,
+        status: bookings.status,
+        totalPrice: bookings.totalPrice,
+        currency: bookings.currency,
+        adults: bookings.adults,
+        children: bookings.children,
+        infants: bookings.infants,
+        userId: bookings.userId,
+        cruiseName: cruiseItineraries.name,
+        cruiseLine: cruiseLines.name,
+        shipName: ships.name,
+        departureDate: cruiseSailings.departureDate,
+        returnDate: cruiseSailings.returnDate,
+        departurePort: destinations.name,
+        cabinName: cabinCategories.name,
+        cabinDescription: sql<string>`COALESCE(${cabinCategories.description}, '')`,
+        createdAt: bookings.createdAt,
+      })
+      .from(bookings)
+      .innerJoin(cruiseSailings, eq(bookings.sailingId, cruiseSailings.id))
+      .innerJoin(cruiseItineraries, eq(cruiseSailings.itineraryId, cruiseItineraries.id))
+      .innerJoin(ships, eq(cruiseItineraries.shipId, ships.id))
+      .innerJoin(cruiseLines, eq(cruiseItineraries.cruiseLineId, cruiseLines.id))
+      .innerJoin(destinations, eq(cruiseSailings.departurePortId, destinations.id))
+      .innerJoin(cabinCategories, eq(bookings.cabinCategoryId, cabinCategories.id))
+      .where(eq(bookings.id, bookingId))
+      .limit(1);
+
+    if (!booking || booking.length === 0) {
+      return undefined;
+    }
+
+    const b = booking[0];
+    return {
+      id: b.id,
+      bookingReference: b.bookingReference,
+      status: b.status,
+      totalPrice: b.totalPrice,
+      currency: b.currency,
+      adults: b.adults,
+      children: b.children || 0,
+      infants: b.infants || 0,
+      userId: b.userId,
+      cruise: {
+        name: b.cruiseName,
+        cruiseLine: b.cruiseLine,
+        shipName: b.shipName,
+        departureDate: b.departureDate,
+        returnDate: b.returnDate,
+        departurePort: b.departurePort,
+      },
+      cabin: {
+        name: b.cabinName,
+        description: b.cabinDescription,
+      },
+      createdAt: b.createdAt?.toISOString() || '',
+    };
+  }
+
+  async updateBooking(bookingId: string, data: Partial<InsertBooking>): Promise<Booking> {
+    const [updated] = await db
+      .update(bookings)
+      .set({
+        ...data,
+        updatedAt: new Date(),
+      })
+      .where(eq(bookings.id, bookingId))
+      .returning();
+
+    if (!updated) {
+      throw new Error('Booking not found');
+    }
+
+    return updated;
+  }
+
+  async deleteBooking(bookingId: string): Promise<void> {
+    await db
+      .delete(bookings)
+      .where(eq(bookings.id, bookingId));
   }
 
   // Data management
