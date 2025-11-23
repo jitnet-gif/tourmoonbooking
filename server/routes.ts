@@ -799,6 +799,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate images for itinerary
+  app.post('/api/admin/itineraries/:id/generate-images', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const { id: itineraryId } = req.params;
+      const { cruiseName } = req.body;
+
+      if (!cruiseName) {
+        return res.status(400).json({ message: "Cruise name is required" });
+      }
+
+      // Get the itinerary to update
+      const itineraries = await storage.getCruiseItineraries();
+      const itinerary = itineraries.find(it => it.id === itineraryId);
+
+      if (!itinerary) {
+        return res.status(404).json({ message: "Itinerary not found" });
+      }
+
+      // Note: In a real implementation, you would call an image generation API here
+      // For now, we'll use placeholder URLs with descriptive names
+      const imageUrls = [
+        `https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop&q=80&auto=format`,
+        `https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=600&h=400&fit=crop&q=80&auto=format`,
+        `https://images.unsplash.com/photo-1439405326854-014607f694d7?w=600&h=400&fit=crop&q=80&auto=format`,
+      ];
+
+      // Update itinerary with images
+      const updated = await storage.updateCruiseItinerary(itineraryId, {
+        ...itinerary,
+        images: imageUrls,
+      });
+
+      res.json({ 
+        success: true, 
+        images: imageUrls,
+        itinerary: updated 
+      });
+    } catch (error) {
+      console.error("Error generating images:", error);
+      res.status(500).json({ message: "Failed to generate images" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

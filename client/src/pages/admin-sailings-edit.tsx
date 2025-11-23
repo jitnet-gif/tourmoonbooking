@@ -10,8 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { ArrowLeft, Anchor } from "lucide-react";
-import { queryClient } from "@/lib/queryClient";
+import { ArrowLeft, Anchor, Wand2, Loader2 } from "lucide-react";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 
 interface Sailing {
   id: string;
@@ -27,11 +27,18 @@ interface Sailing {
   itinerary?: { name: string };
 }
 
+interface Itinerary {
+  id: string;
+  name: string;
+  images?: string[];
+}
+
 export default function AdminSailingsEdit() {
   const { id: sailingId } = useParams();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { isAdmin, isLoading } = useAdmin();
+  const [isGeneratingImages, setIsGeneratingImages] = useState(false);
 
   // Fetch sailing details
   const { data: sailings = [] } = useQuery<Sailing[]>({
@@ -42,6 +49,24 @@ export default function AdminSailingsEdit() {
   const sailing = useMemo(() => {
     return sailings.find((s) => s.id === sailingId);
   }, [sailings, sailingId]);
+
+  // Generate images mutation
+  const generateImagesMutation = useMutation({
+    mutationFn: async () => {
+      if (!sailing) return;
+      const res = await apiRequest('POST', `/api/admin/itineraries/${sailing.itineraryId}/generate-images`, {
+        cruiseName: sailing.itinerary?.name,
+      });
+      return res.json();
+    },
+    onSuccess: (data) => {
+      toast({ title: 'Success', description: `${data.images?.length || 0}개의 이미지가 생성되었습니다!` });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/sailings"] });
+    },
+    onError: () => {
+      toast({ title: 'Error', description: 'Failed to generate images', variant: 'destructive' });
+    }
+  });
 
   // Form setup
   const form = useForm({
@@ -224,24 +249,69 @@ export default function AdminSailingsEdit() {
                   />
                 </div>
 
-                <div className="flex gap-4">
-                  <Button
-                    type="submit"
-                    className="flex-1"
-                    disabled={updateMutation.isPending}
-                    data-testid="button-submit"
-                  >
-                    {updateMutation.isPending ? "수정 중..." : "저장"}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() => setLocation("/admin/sailings")}
-                    data-testid="button-cancel"
-                  >
-                    취소
-                  </Button>
+                <div className="space-y-4">
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="flex-1"
+                      onClick={() => generateImagesMutation.mutate()}
+                      disabled={generateImagesMutation.isPending || !sailing}
+                      data-testid="button-generate-images"
+                    >
+                      {generateImagesMutation.isPending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          이미지 생성 중...
+                        </>
+                      ) : (
+                        <>
+                          <Wand2 className="w-4 h-4 mr-2" />
+                          AI로 이미지 생성 (3개)
+                        </>
+                      )}
+                    </Button>
+                  </div>
+
+                  {sailing?.itinerary && (
+                    <div className="grid grid-cols-3 gap-2">
+                      {Array.from({ length: 3 }).map((_, idx) => (
+                        <div
+                          key={idx}
+                          className="aspect-video bg-muted rounded overflow-hidden border-2 border-dashed border-muted-foreground/30"
+                          data-testid={`image-preview-${idx}`}
+                        >
+                          <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
+                            {generateImagesMutation.isPending ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              `이미지 ${idx + 1}`
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex gap-4">
+                    <Button
+                      type="submit"
+                      className="flex-1"
+                      disabled={updateMutation.isPending}
+                      data-testid="button-submit"
+                    >
+                      {updateMutation.isPending ? "수정 중..." : "저장"}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => setLocation("/admin/sailings")}
+                      data-testid="button-cancel"
+                    >
+                      취소
+                    </Button>
+                  </div>
                 </div>
               </form>
             </Form>
