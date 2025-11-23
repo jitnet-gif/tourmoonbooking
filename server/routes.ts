@@ -1218,7 +1218,7 @@ Return ONLY the JSON array with exactly 100 items.`;
     }
   });
 
-  // Generate sample cruise Q&A using GPT (original smaller version)
+  // Generate top 50 Q&A from recent cruise passengers (avoiding duplicates)
   app.post('/api/admin/chatbot-qa/generate-sample', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       if (!process.env.OPENAI_API_KEY) {
@@ -1228,7 +1228,15 @@ Return ONLY the JSON array with exactly 100 items.`;
       const openai = require('openai');
       const client = new openai.OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-      const cruiseQAPrompt = `Generate 50 common cruise-related Q&A in Korean for a chatbot knowledge base.
+      // Get existing Q&A to avoid duplicates
+      const existingQAs = await storage.getChatbotQA();
+      const existingQuestions = new Set(existingQAs.map((qa: any) => qa.question.toLowerCase().trim()));
+      const existingKeywords = new Set(existingQAs.flatMap((qa: any) => qa.keywords || []).map((k: string) => k.toLowerCase().trim()));
+
+      const cruiseQAPrompt = `Generate the TOP 50 most frequently asked questions from real cruise passengers and future cruise bookers in Korean for a chatbot knowledge base. Focus on ACTUAL customer concerns and common issues.
+
+These should be the most common, realistic questions based on real cruise customer data.
+
 Return ONLY a valid JSON array with this exact structure, no other text:
 [
   {
@@ -1240,15 +1248,16 @@ Return ONLY a valid JSON array with this exact structure, no other text:
   }
 ]
 
-Categories:
-- booking: 예약, 결제 관련 (priority 8-10)
-- schedule: 출발 일정, 날짜 관련 (priority 7-9)
-- amenities: 편의시설, 식사, 활동 (priority 5-7)
-- pricing: 가격, 요금, 할인 (priority 7-9)
-- general: 일반 정보, 선박, 목적지 (priority 5-8)
-- policies: 취소, 환불, 규정 (priority 6-8)
+Categories and focus areas:
+- booking (15-20): 예약 확인, 취소, 변경, 그룹 예약, 선실 업그레이드, 결제 방법
+- schedule (12-15): 탑승 시간, 항구 도착, 운항 취소 시 대처, 연기
+- amenities (10-12): 음식 옵션, 음료 패키지, 객실 유형, Wi-Fi, 스파
+- pricing (8-10): 가격 책정, 특별 할인, 선물, 추가 요금
+- general (5-8): 여행 서류, 건강, 항행 정보, 선박 정보
+- policies (3-5): 환불, 보험, 안전
 
-Return ONLY the JSON array.`;
+Focus on the MOST ASKED questions from actual passengers.
+Return ONLY the JSON array with exactly 50 items.`;
 
       const gptResponse = await client.chat.completions.create({
         model: 'gpt-3.5-turbo',
@@ -1258,7 +1267,8 @@ Return ONLY the JSON array.`;
             content: cruiseQAPrompt
           }
         ],
-        temperature: 0.7
+        temperature: 0.8,
+        max_tokens: 4000
       });
 
       let qaList = [];
@@ -1278,19 +1288,31 @@ Return ONLY the JSON array.`;
         return res.status(400).json({ message: "Failed to generate Q&A" });
       }
 
-      // Save to database
+      // Filter out duplicates and save to database
       const savedQAs = [];
       for (const qa of qaList) {
+        const questionLower = qa.question.toLowerCase().trim();
+        const hasKeywordDuplicate = (qa.keywords || []).some((k: string) => existingKeywords.has(k.toLowerCase().trim()));
+        
+        // Skip if exact question exists or has too many keyword overlaps
+        if (existingQuestions.has(questionLower) || hasKeywordDuplicate) {
+          console.warn(`Skipping duplicate Q&A: ${qa.question}`);
+          continue;
+        }
+
         try {
           const saved = await storage.createChatbotQA({
             question: qa.question,
             answer: qa.answer,
             category: qa.category || 'general',
-            priority: qa.priority || 5,
+            priority: Math.min(10, Math.max(0, qa.priority || 5)),
             keywords: qa.keywords || [],
             isActive: true
           });
           savedQAs.push(saved);
+          // Add to existing set to avoid duplicates within this batch
+          existingQuestions.add(questionLower);
+          (qa.keywords || []).forEach((k: string) => existingKeywords.add(k.toLowerCase().trim()));
         } catch (error) {
           console.warn(`Failed to save Q&A: ${qa.question}`, error);
         }
@@ -1299,7 +1321,7 @@ Return ONLY the JSON array.`;
       res.json({
         success: true,
         count: savedQAs.length,
-        message: `${savedQAs.length}개의 Q&A가 추가되었습니다.`
+        message: `최근 승객 탑 ${savedQAs.length}개의 Q&A가 추가되었습니다. (${qaList.length - savedQAs.length}개 중복 제거)`
       });
     } catch (error) {
       console.error("Error generating Q&A:", error);
