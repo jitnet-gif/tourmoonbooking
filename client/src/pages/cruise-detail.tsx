@@ -34,7 +34,7 @@ export default function CruiseDetail() {
   });
   const [isBookingOpen, setIsBookingOpen] = useState(false);
 
-  const { data: cruise, isLoading: cruiseLoading, error } = useQuery({
+  const { data: cruise, isLoading: cruiseLoading, error } = useQuery<any>({
     queryKey: ["/api/cruises", id],
     enabled: !!id,
   });
