@@ -60,7 +60,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
   const currency = cruise.currency || 'USD';
   const isSpecialOffer = cruise.isSpecialOffer || false;
   const discountPercentage = cruise.discountPercentage || 0;
-  const images = cruise.images?.length > 0 ? cruise.images : ['https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250'];
+  const images = (cruise.images?.length > 0 ? cruise.images : ['https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250']).slice(0, 3);
   const highlights = cruise.highlights || [];
   const availableSlots = cruise.availableSlots || 0;
   
