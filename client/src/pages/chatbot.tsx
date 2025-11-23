@@ -242,7 +242,8 @@ export default function ChatbotPage() {
                               {qa.keywords.map((kw, idx) => (
                                 <span
                                   key={idx}
-                                  className="inline-block bg-secondary text-secondary-foreground text-xs px-2 py-1 rounded"
+                                  className="inline-block bg-secondary text-secondary-foreground text-xs px-2 py-1 rounded cursor-pointer hover:bg-secondary/80 transition-colors"
+                                  onClick={(e) => e.stopPropagation()}
                                 >
                                   {kw}
                                 </span>
