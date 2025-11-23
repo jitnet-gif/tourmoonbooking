@@ -147,6 +147,9 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     
     // Button & UI Text
     '크루즈 검색': 'Search Cruises',
+    '추천 크루즈가 없습니다': 'No Featured Cruises Available',
+    '잠시 후 흥미진진한 크루즈 할인 및 특가 상품을 확인해주세요': 'Check back soon for exciting cruise discounts and special offers',
+    '모든 크루즈 둘러보기': 'Browse All Cruises',
     '크루즈 라인': 'Cruise Line',
     '크루즈 라인 선택': 'Select Cruise Line',
     '모든 크루즈 라인': 'All Cruise Lines',
@@ -329,6 +332,9 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     
     // Button & UI Text
     '크루즈 검색': '搜索游轮',
+    '추천 크루즈가 없습니다': '没有精选游轮',
+    '잠시 후 흥미진진한 크루즈 할인 및 특가 상품을 확인해주세요': '敬请期待精彩的游轮折扣和特价产品',
+    '모든 크루즈 둘러보기': '浏览所有游轮',
     '크루즈 라인': '游轮公司',
     '크루즈 라인 선택': '选择游轮公司',
     '모든 크루즈 라인': '所有游轮公司',
@@ -484,6 +490,9 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     
     // Button & UI Text
     '크루즈 검색': '搜尋遊輪',
+    '추천 크루즈가 없습니다': '沒有精選遊輪',
+    '잠시 후 흥미진진한 크루즈 할인 및 특가 상품을 확인해주세요': '敬請期待精彩的遊輪折扣和特價產品',
+    '모든 크루즈 둘러보기': '瀏覽所有遊輪',
     '크루즈 라인': '遊輪公司',
     '크루즈 라인 선택': '選擇遊輪公司',
     '모든 크루즈 라인': '所有遊輪公司',
@@ -595,6 +604,9 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     
     // Button & UI Text
     '크루즈 검색': 'Buscar Cruceros',
+    '추천 크루즈가 없습니다': 'No hay Cruceros Destacados Disponibles',
+    '잠시 후 흥미진진한 크루즈 할인 및 특가 상품을 확인해주세요': 'Vuelve pronto para obtener emocionantes ofertas y promociones de cruceros',
+    '모든 크루즈 둘러보기': 'Explorar Todos los Cruceros',
     '크루즈 라인': 'Línea de Crucero',
     '크루즈 라인 선택': 'Seleccionar Línea de Crucero',
     '모든 크루즈 라인': 'Todas las Líneas de Crucero',
@@ -706,6 +718,9 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     
     // Button & UI Text
     '크루즈 검색': 'Rechercher des Croisières',
+    '추천 크루즈가 없습니다': 'Aucune Croisière en Vedette Disponible',
+    '잠시 후 흥미진진한 크루즈 할인 및 특가 상품을 확인해주세요': 'Revenir bientôt pour des offres et promotions de croisières passionnantes',
+    '모든 크루즈 둘러보기': 'Explorer Toutes les Croisières',
     '크루즈 라인': 'Ligne de Croisière',
     '크루즈 라인 선택': 'Sélectionner la Ligne de Croisière',
     '모든 크루즈 라인': 'Toutes les Lignes de Croisière',

@@ -69,12 +69,12 @@ export default function FeaturedTrips() {
           <Card>
             <CardContent className="py-12 text-center">
               <Ship className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2">추천 크루즈가 없습니다</h3>
+              <h3 className="text-lg font-semibold mb-2">{t('home.no-featured-cruises', '추천 크루즈가 없습니다')}</h3>
               <p className="text-muted-foreground mb-4">
-                잠시 후 흥미진진한 크루즈 할인 및 특가 상품을 확인해주세요
+                {t('home.coming-soon', '잠시 후 흥미진진한 크루즈 할인 및 특가 상품을 확인해주세요')}
               </p>
               <Button asChild data-testid="button-browse-all-cruises">
-                <a href="/search">모든 크루즈 둘러보기</a>
+                <a href="/search">{t('home.browse-all-cruises', '모든 크루즈 둘러보기')}</a>
               </Button>
             </CardContent>
           </Card>
