@@ -24,7 +24,8 @@ interface Sailing {
   availableSlots: number;
   isSpecialOffer?: boolean;
   discountPercentage?: number;
-  itinerary?: { name: string };
+  itinerary?: { name: string; shipId?: string };
+  ship?: { id: string; name: string };
 }
 
 interface Itinerary {
@@ -165,6 +166,9 @@ export default function AdminSailingsEdit() {
         <Card>
           <CardHeader>
             <CardTitle>{sailing.itinerary?.name}</CardTitle>
+            {sailing.ship && (
+              <p className="text-sm text-muted-foreground mt-2">선박: {sailing.ship.name}</p>
+            )}
           </CardHeader>
           <CardContent>
             <Form {...form}>

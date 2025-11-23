@@ -395,6 +395,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ship image upload
+  app.post('/api/admin/ships/:id/upload-image', isAdmin, upload.single('file'), async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const file = req.file;
+      
+      if (!file) {
+        return res.status(400).json({ message: "No file provided" });
+      }
+
+      // In a real scenario, upload to cloud storage. Here we'll use a data URL
+      const buffer = file.buffer;
+      const base64 = buffer.toString('base64');
+      const dataUrl = `data:${file.mimetype};base64,${base64}`;
+
+      const ships = await storage.getShips();
+      const ship = ships.find((s: any) => s.id === id);
+      if (!ship) {
+        return res.status(404).json({ message: "Ship not found" });
+      }
+
+      const images = ship.images || [];
+      images.push(dataUrl);
+
+      const updatedShip = await storage.updateShip(id, { images });
+      res.json(updatedShip);
+    } catch (error) {
+      console.error("Error uploading image:", error);
+      res.status(500).json({ message: "Failed to upload image" });
+    }
+  });
+
+  // Ship image delete
+  app.post('/api/admin/ships/:id/delete-image', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { imageUrl } = req.body;
+
+      if (!imageUrl) {
+        return res.status(400).json({ message: "No image URL provided" });
+      }
+
+      const ships = await storage.getShips();
+      const ship = ships.find((s: any) => s.id === id);
+      if (!ship) {
+        return res.status(404).json({ message: "Ship not found" });
+      }
+
+      const images = (ship.images || []).filter((img: string) => img !== imageUrl);
+      const updatedShip = await storage.updateShip(id, { images });
+      res.json(updatedShip);
+    } catch (error) {
+      console.error("Error deleting image:", error);
+      res.status(500).json({ message: "Failed to delete image" });
+    }
+  });
+
   // Destinations Management  
   app.get('/api/admin/destinations', isAdmin, async (req, res) => {
     try {
