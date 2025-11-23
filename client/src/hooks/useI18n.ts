@@ -1,9 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { useExchangeRates } from "./useExchangeRates";
 
 const DEFAULT_LANGUAGE = 'en';
 const DEFAULT_CURRENCY = 'USD';
 
 export function useI18n() {
+  const { rates: liveRates, lastUpdated } = useExchangeRates();
+  
   const [currentLanguage, setCurrentLanguage] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('preferred-language') || DEFAULT_LANGUAGE;
@@ -34,47 +37,8 @@ export function useI18n() {
     setCurrentCurrency(currency);
   };
 
-  // Exchange rates relative to KRW (1 KRW = X foreign currency)
-  // Base: 1 KRW = rates[currency]
-  const exchangeRates: Record<string, number> = {
-    KRW: 1,
-    USD: 0.00073,
-    EUR: 0.00067,
-    GBP: 0.00058,
-    JPY: 0.11,
-    CNY: 0.0053,
-    HKD: 0.0057,
-    TWD: 0.023,
-    SGD: 0.00098,
-    IDR: 11.5,
-    VND: 18.5,
-    THB: 0.025,
-    PHP: 0.042,
-    MYR: 0.0031,
-    AUD: 0.0011,
-    CAD: 0.0010,
-    NZD: 0.0013,
-    CHF: 0.00065,
-    SEK: 0.0077,
-    NOK: 0.0078,
-    DKK: 0.0050,
-    AED: 0.0027,
-    SAR: 0.0027,
-    INR: 0.061,
-    BRL: 0.0043,
-    MXN: 0.013,
-    ZAR: 0.013,
-    TRY: 0.024,
-    RUB: 0.073,
-    PLN: 0.0029,
-    CZK: 0.017,
-    HUF: 0.28,
-    RON: 0.0032,
-    BGN: 0.0013,
-    HRK: 0.0050,
-    ILS: 0.0027,
-    EGP: 0.036,
-  };
+  // Use live exchange rates, fallback to defaults if API fails
+  const exchangeRates = useMemo(() => liveRates, [liveRates]);
 
   // Translation function - supports 30+ languages
   const t = (key: string, fallback?: string) => {
@@ -388,5 +352,6 @@ export function useI18n() {
     setCurrency,
     t,
     formatCurrency,
+    exchangeRatesLastUpdated: lastUpdated,
   };
 }

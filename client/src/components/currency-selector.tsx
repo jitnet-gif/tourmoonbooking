@@ -49,7 +49,7 @@ const currencies = [
 ];
 
 export default function CurrencySelector() {
-  const { currentCurrency, setCurrency } = useI18n();
+  const { currentCurrency, setCurrency, exchangeRatesLastUpdated } = useI18n();
   const currentCurr = currencies.find(curr => curr.code === currentCurrency) || currencies[0];
 
   return (
@@ -67,6 +67,11 @@ export default function CurrencySelector() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48" data-testid="dropdown-currency-menu">
+        {exchangeRatesLastUpdated && (
+          <div className="px-2 py-2 text-xs text-muted-foreground border-b">
+            {exchangeRatesLastUpdated}
+          </div>
+        )}
         {currencies.map((currency) => (
           <DropdownMenuItem
             key={currency.code}
