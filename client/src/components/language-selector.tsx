@@ -70,10 +70,14 @@ export default function LanguageSelector() {
             onClick={async () => {
               console.log('🔄 Language selector clicked:', language.code);
               setLanguage(language.code);
-              // Wait for state update and DB save, then reload
-              await new Promise(resolve => setTimeout(resolve, 500));
-              console.log('🔄 Reloading page...');
-              window.location.reload();
+              // Double-check localStorage is saved
+              localStorage.setItem('preferred-language', language.code);
+              console.log('💾 Saved to localStorage:', language.code);
+              // Wait for everything to settle
+              await new Promise(resolve => setTimeout(resolve, 300));
+              // Force hard reload (bypass cache) with query parameter to prevent caching
+              console.log('🔄 Force reloading page...');
+              window.location.href = `${window.location.pathname}?lang=${Date.now()}`;
             }}
             data-testid={`option-language-${language.code}`}
           >

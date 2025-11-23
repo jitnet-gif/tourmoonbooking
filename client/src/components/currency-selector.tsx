@@ -76,10 +76,14 @@ export default function CurrencySelector() {
           <DropdownMenuItem
             key={currency.code}
             className="flex items-center justify-between cursor-pointer"
-            onClick={() => {
+            onClick={async () => {
               setCurrency(currency.code);
               localStorage.setItem('preferred-currency', currency.code);
-              window.location.reload();
+              console.log('💾 Saved currency to localStorage:', currency.code);
+              await new Promise(resolve => setTimeout(resolve, 300));
+              // Force hard reload with query parameter to prevent caching
+              console.log('🔄 Force reloading page...');
+              window.location.href = `${window.location.pathname}?currency=${Date.now()}`;
             }}
             data-testid={`option-currency-${currency.code}`}
           >
