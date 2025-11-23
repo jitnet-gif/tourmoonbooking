@@ -27,6 +27,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
     cruiseLine: translateCruiseData(cruise.cruiseLine?.name || cruise.cruiseLine) || 'Unknown Cruise Line',
     shipName: translateCruiseData(cruise.ship?.name || cruise.shipName) || 'Unknown Ship',
     departurePort: cruise.departurePort || 'Unknown Port',
+    translatedTags: (cruise.tags || []).map((tag: string) => translateCruiseData(tag) || tag),
   }), [cruise, translateCruiseData, currentLanguage]);
 
   const cruiseName = translatedData.cruiseName;
@@ -35,6 +36,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
   const shipName = translatedData.shipName;
   const duration = cruise.duration || 0;
   const departurePort = translatedData.departurePort;
+  const tags = translatedData.translatedTags;
   const departureDate = cruise.departureDate || new Date().toISOString();
   const returnDate = cruise.returnDate || new Date().toISOString();
   const basePrice = cruise.basePrice || '0';
@@ -42,7 +44,6 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
   const isSpecialOffer = cruise.isSpecialOffer || false;
   const discountPercentage = cruise.discountPercentage || 0;
   const images = cruise.images?.length > 0 ? cruise.images : ['https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250'];
-  const tags = cruise.tags || [];
   const highlights = cruise.highlights || [];
   const availableSlots = cruise.availableSlots || 0;
   
@@ -72,7 +73,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
       {/* Enhanced Cruise Image Slider */}
       <div className="relative group">
         <div className="relative h-48 overflow-hidden">
-          {images.map((image, index) => (
+          {images.map((image: string, index: number) => (
             <img
               key={index}
               src={image}
@@ -108,7 +109,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
           {/* Image Indicators - only show if more than 1 image */}
           {images.length > 1 && (
             <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-1 z-20">
-              {images.map((_, index) => (
+              {images.map((_: string, index: number) => (
                 <button
                   key={index}
                   onClick={(e) => { e.stopPropagation(); setCurrentImageIndex(index); }}
