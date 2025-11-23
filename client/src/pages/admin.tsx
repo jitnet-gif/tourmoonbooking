@@ -17,7 +17,9 @@ import {
   Settings,
   Plus,
   ArrowRight,
-  Upload
+  Upload,
+  MessageSquare,
+  BookOpen
 } from "lucide-react";
 
 export default function AdminDashboard() {
@@ -141,6 +143,24 @@ export default function AdminDashboard() {
       color: "bg-red-500",
       route: "/admin/bookings",
       stats: "127개 예약"
+    },
+    {
+      id: "chatbot-qa",
+      title: "챗봇 지식베이스",
+      description: "크루즈 Q&A 등록 및 관리",
+      icon: MessageSquare,
+      color: "bg-pink-500",
+      route: "/admin/chatbot-qa",
+      stats: "AI 관리"
+    },
+    {
+      id: "bloggers",
+      title: "파워 블로거 관리",
+      description: "크루즈 블로거 및 기사 관리",
+      icon: BookOpen,
+      color: "bg-cyan-500",
+      route: "/admin/bloggers",
+      stats: "12명 활동"
     }
   ];
 
