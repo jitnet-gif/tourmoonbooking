@@ -21,6 +21,28 @@ export function useI18n() {
     return DEFAULT_CURRENCY;
   });
 
+  const [userId, setUserId] = useState<string | null>(null);
+
+  // Load user auth info and preferences from DB on mount
+  useEffect(() => {
+    const loadUserPreferences = async () => {
+      try {
+        const res = await fetch('/api/auth/user');
+        if (res.ok) {
+          const user = await res.json();
+          setUserId(user?.id || null);
+          if (user?.language) {
+            setCurrentLanguage(user.language);
+            setCurrentCurrency(user.currency || DEFAULT_CURRENCY);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load user preferences:', err);
+      }
+    };
+    loadUserPreferences();
+  }, []);
+
   useEffect(() => {
     localStorage.setItem('preferred-language', currentLanguage);
   }, [currentLanguage]);
@@ -31,10 +53,26 @@ export function useI18n() {
 
   const setLanguage = (language: string) => {
     setCurrentLanguage(language);
+    // Save to DB if authenticated
+    if (userId) {
+      fetch('/api/auth/preferences', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language, currency: currentCurrency }),
+      }).catch(err => console.error('Failed to save language preference:', err));
+    }
   };
 
   const setCurrency = (currency: string) => {
     setCurrentCurrency(currency);
+    // Save to DB if authenticated
+    if (userId) {
+      fetch('/api/auth/preferences', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language: currentLanguage, currency }),
+      }).catch(err => console.error('Failed to save currency preference:', err));
+    }
   };
 
   // Use live exchange rates, fallback to defaults if API fails

@@ -34,6 +34,7 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   isUserAdmin(userId: string): Promise<boolean>;
+  updateUserPreferences(userId: string, language: string, currency: string): Promise<User>;
   
   // Cruise search and display
   searchCruises(params: SearchCruisesParams): Promise<CruiseSearchResult[]>;
@@ -193,6 +194,15 @@ export class DatabaseStorage implements IStorage {
   async isUserAdmin(userId: string): Promise<boolean> {
     const [user] = await db.select({ role: users.role }).from(users).where(eq(users.id, userId));
     return user?.role === 'admin';
+  }
+
+  async updateUserPreferences(userId: string, language: string, currency: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ language, currency, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
   }
 
   // Cruise search and display

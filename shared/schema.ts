@@ -34,6 +34,8 @@ export const users = pgTable("users", {
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role").notNull().default('user'), // 'user' or 'admin'
+  language: varchar("language").default('en'), // User's preferred language
+  currency: varchar("currency").default('USD'), // User's preferred currency
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -40,6 +40,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update user language/currency preferences
+  app.post('/api/auth/preferences', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { language, currency } = req.body;
+      
+      if (!language || !currency) {
+        return res.status(400).json({ message: "language and currency are required" });
+      }
+      
+      const user = await storage.updateUserPreferences(userId, language, currency);
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating preferences:", error);
+      res.status(500).json({ message: "Failed to update preferences" });
+    }
+  });
+
   // Cruise search routes
   app.get('/api/cruises/search', async (req, res) => {
     try {
