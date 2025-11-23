@@ -866,6 +866,35 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
     }
   });
 
+  // Payment processing
+  app.post('/api/process-payment', isAuthenticated, async (req: any, res) => {
+    try {
+      const { bookingId, cardholderName, cardNumber, expiryDate, cvv } = req.body;
+      
+      // Validate payment data
+      if (!bookingId || !cardholderName || !cardNumber || !expiryDate || !cvv) {
+        return res.status(400).json({ message: "Missing payment information" });
+      }
+
+      // In production, integrate with Stripe or other payment provider here
+      // For now, simulate successful payment processing
+      
+      // Simulate payment gateway processing (replace with Stripe integration later)
+      console.log(`Processing payment for booking ${bookingId}`);
+      console.log(`Cardholder: ${cardholderName}`);
+      
+      // Return success response
+      res.json({ 
+        success: true, 
+        message: "Payment processed successfully",
+        bookingId 
+      });
+    } catch (error) {
+      console.error("Error processing payment:", error);
+      res.status(500).json({ message: "Failed to process payment" });
+    }
+  });
+
   // Generate images for itinerary
   app.post('/api/admin/itineraries/:id/generate-images', isAuthenticated, isAdmin, async (req: any, res) => {
     try {

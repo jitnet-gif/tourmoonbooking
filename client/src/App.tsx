@@ -24,6 +24,7 @@ import AdminBloggers from "@/pages/admin-bloggers";
 import AdminChatbotQA from "@/pages/admin-chatbot-qa";
 import MyBookings from "@/pages/my-bookings";
 import Chatbot from "@/pages/chatbot";
+import Payment from "@/pages/payment";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -43,6 +44,7 @@ function Router() {
           <Route path="/cruise/:id" component={CruiseDetail} />
           <Route path="/bookings" component={MyBookings} />
           <Route path="/chatbot" component={Chatbot} />
+          <Route path="/payment" component={Payment} />
         </>
       )}
       <Route path="/admin" component={AdminDashboard} />

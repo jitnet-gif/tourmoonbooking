@@ -3,16 +3,18 @@ import { useI18n } from "@/hooks/useI18n";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useLocation } from "wouter";
 import Header from "@/components/header";
 import HeroCarousel from "@/components/hero-carousel";
 import FeaturedTrips from "@/components/featured-trips";
 import Footer from "@/components/footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CalendarDays, Ship, MapPin } from "lucide-react";
+import { CalendarDays, Ship, MapPin, CreditCard } from "lucide-react";
 
 export default function Home() {
   const { user } = useAuth() as any;
+  const [, setLocation] = useLocation();
   const { t, formatCurrency, currentLanguage, currentCurrency } = useI18n();
   const { translateCruiseData, translateUI } = useCruiseTranslations();
   
@@ -99,7 +101,21 @@ export default function Home() {
                           <MapPin className="w-4 h-4 text-primary" />
                           <span>{translateCruiseData(booking.cruise.departurePort)}</span>
                         </div>
-                        <div className="pt-2 border-t">
+                        <div className="pt-2 border-t space-y-3">
+                          {/* Payment Button for Pending Bookings */}
+                          {booking.status === 'pending' && (
+                            <Button 
+                              onClick={() => setLocation(`/payment?bookingId=${booking.id}`)}
+                              className="w-full"
+                              size="sm"
+                              data-testid={`button-pay-booking-${booking.id}`}
+                            >
+                              <CreditCard className="w-4 h-4 mr-2" />
+                              {translateUI('결제하기', 'Pay Now')}
+                            </Button>
+                          )}
+                          
+                          {/* Price and Status */}
                           <div className="flex justify-between items-center">
                             <span className={`text-xs px-2 py-1 rounded-full ${
                               booking.status === 'confirmed' ? 'bg-green-100 text-green-800' :
