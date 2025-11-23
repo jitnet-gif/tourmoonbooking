@@ -5,32 +5,30 @@ import { Calendar, MapPin, Clock, Coins, Ship, Users, ChevronLeft, ChevronRight 
 import { useState } from "react";
 
 interface CruiseCardProps {
-  cruise: {
-    id: string;
-    name: string;
-    description: string;
-    cruiseLine: string;
-    shipName: string;
-    duration: number;
-    region: string;
-    departureDate: string;
-    returnDate: string;
-    departurePort: string;
-    basePrice: string;
-    currency: string;
-    isSpecialOffer: boolean;
-    discountPercentage: number;
-    images: string[];
-    tags: string[];
-    highlights: string[];
-    availableSlots: number;
-  };
+  cruise: any;
   featured?: boolean;
 }
 
 export default function CruiseCard({ cruise, featured = false }: CruiseCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  
+  // Map cruise data to component expectations
+  const cruiseName = cruise.name || 'Cruise';
+  const cruiseDescription = cruise.description || '';
+  const cruiseLine = cruise.cruiseLine || 'Unknown Cruise Line';
+  const shipName = cruise.shipName || 'Unknown Ship';
+  const duration = cruise.duration || 0;
+  const departurePort = cruise.departurePort || 'Unknown Port';
+  const departureDate = cruise.departureDate || new Date().toISOString();
+  const returnDate = cruise.returnDate || new Date().toISOString();
+  const basePrice = cruise.basePrice || '0';
+  const currency = cruise.currency || 'USD';
+  const isSpecialOffer = cruise.isSpecialOffer || false;
+  const discountPercentage = cruise.discountPercentage || 0;
   const images = cruise.images?.length > 0 ? cruise.images : ['https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250'];
+  const tags = cruise.tags || [];
+  const highlights = cruise.highlights || [];
+  const availableSlots = cruise.availableSlots || 0;
   
   const nextImage = () => {
     setCurrentImageIndex((prev) => (prev + 1) % images.length);
@@ -103,14 +101,14 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
         
         {/* Enhanced Overlay Badges */}
         <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">
-          {cruise.isSpecialOffer && (
+          {isSpecialOffer && (
             <Badge className="bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white font-bold px-3 py-1.5 text-sm shadow-lg animate-pulse hover:animate-none transform hover:scale-110 transition-all duration-300 border-2 border-white" data-testid={`badge-special-offer-${cruise.id}`}>
               🔥 특가
             </Badge>
           )}
-          {cruise.discountPercentage > 0 && (
+          {discountPercentage > 0 && (
             <Badge className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold px-3 py-1.5 text-sm shadow-lg transform hover:scale-110 transition-all duration-300 border-2 border-white" data-testid={`badge-discount-${cruise.id}`}>
-              💯 {cruise.discountPercentage}% OFF
+              💯 {discountPercentage}% OFF
             </Badge>
           )}
           {featured && (
@@ -125,15 +123,15 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
           <Badge 
             variant="secondary" 
             className={`font-bold px-3 py-1.5 text-sm shadow-lg border-2 border-white transform transition-all duration-300 ${
-              cruise.availableSlots <= 50 
+              availableSlots <= 50 
                 ? 'bg-gradient-to-r from-red-500 to-pink-600 text-white animate-pulse hover:animate-none' 
-                : cruise.availableSlots <= 100
+                : availableSlots <= 100
                 ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white'
                 : 'bg-gradient-to-r from-green-500 to-teal-500 text-white'
             }`} 
             data-testid={`badge-slots-${cruise.id}`}
           >
-            {cruise.availableSlots <= 50 ? '⚡' : cruise.availableSlots <= 100 ? '⚠️' : '✅'} 남은 자리 {cruise.availableSlots}석
+            {availableSlots <= 50 ? '⚡' : availableSlots <= 100 ? '⚠️' : '✅'} 남은 자리 {availableSlots}석
           </Badge>
         </div>
       </div>
@@ -142,14 +140,14 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
         {/* Cruise Title & Info */}
         <div className="mb-4">
           <h3 className="font-bold text-lg mb-2 line-clamp-2" data-testid={`text-cruise-name-${cruise.id}`}>
-            {cruise.name}
+            {cruiseName}
           </h3>
           
           <div className="flex items-center space-x-4 text-sm text-muted-foreground mb-3">
             <div className="flex items-center space-x-1">
               <Ship className="w-4 h-4" />
               <span data-testid={`text-cruise-line-${cruise.id}`}>
-                {cruise.cruiseLine} - {cruise.shipName}
+                {cruiseLine} - {shipName}
               </span>
             </div>
           </div>
@@ -157,7 +155,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
           <div className="flex items-center space-x-1 text-sm text-muted-foreground mb-3">
             <MapPin className="w-4 h-4" />
             <span data-testid={`text-departure-port-${cruise.id}`}>
-              {cruise.departurePort}에서 출발
+              {departurePort}에서 출발
             </span>
           </div>
           
@@ -165,13 +163,13 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
             <div className="flex items-center space-x-1">
               <Calendar className="w-4 h-4" />
               <span data-testid={`text-departure-date-${cruise.id}`}>
-                {new Date(cruise.departureDate).toLocaleDateString()} - {new Date(cruise.returnDate).toLocaleDateString()}
+                {new Date(departureDate).toLocaleDateString()} - {new Date(returnDate).toLocaleDateString()}
               </span>
             </div>
             <div className="flex items-center space-x-1">
               <Clock className="w-4 h-4" />
               <span data-testid={`text-duration-${cruise.id}`}>
-                {cruise.duration}박
+                {duration}박
               </span>
             </div>
           </div>
@@ -179,7 +177,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
         
         {/* Description */}
         <p className="text-sm text-muted-foreground mb-4 line-clamp-3" data-testid={`text-description-${cruise.id}`}>
-          {cruise.description}
+          {cruiseDescription}
         </p>
         
         {/* Price & Points */}
@@ -187,21 +185,21 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
           <div className="flex items-center space-x-1 text-sm text-secondary">
             <Coins className="w-4 h-4" />
             <span data-testid={`text-points-${cruise.id}`}>
-              +{Math.floor(parseFloat(cruise.basePrice) / 10)} 포인트 적립
+              +{Math.floor(parseFloat(basePrice) / 10)} 포인트 적립
             </span>
           </div>
           <div className="text-right">
             <div className="text-2xl font-bold text-primary" data-testid={`text-price-${cruise.id}`}>
-              {cruise.currency} {cruise.basePrice}
+              {currency} {basePrice}
             </div>
             <div className="text-xs text-muted-foreground">1인당</div>
           </div>
         </div>
         
         {/* Tags */}
-        {cruise.tags && cruise.tags.length > 0 && (
+        {tags && tags.length > 0 && (
           <div className="flex flex-wrap gap-1 mb-4" data-testid={`tags-${cruise.id}`}>
-            {cruise.tags.slice(0, 3).map((tag, index) => (
+            {tags.slice(0, 3).map((tag: string, index: number) => (
               <Badge 
                 key={index} 
                 variant="secondary" 
@@ -211,9 +209,9 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
                 #{tag}
               </Badge>
             ))}
-            {cruise.tags.length > 3 && (
+            {tags.length > 3 && (
               <Badge variant="secondary" className="text-xs" data-testid={`tag-more-${cruise.id}`}>
-                +{cruise.tags.length - 3}개 더
+                +{tags.length - 3}개 더
               </Badge>
             )}
           </div>

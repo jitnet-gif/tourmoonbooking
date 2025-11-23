@@ -49,7 +49,7 @@ export default function CruiseSearch() {
     return `/api/cruises/search${queryString ? '?' + queryString : ''}`;
   }, [searchParams]);
 
-  const { data: cruises = [], isLoading: cruisesLoading } = useQuery<CruiseSailing[]>({
+  const { data: cruises = [], isLoading: cruisesLoading } = useQuery<any[]>({
     queryKey: [searchUrl],
   });
 
@@ -300,7 +300,7 @@ export default function CruiseSearch() {
             {/* Cruise Results */}
             {cruises.length > 0 ? (
               <div className="grid grid-cols-1 gap-6">
-                {cruises.map((cruise: CruiseSailing) => (
+                {cruises.map((cruise: any) => (
                   <CruiseCard key={cruise.id} cruise={cruise} />
                 ))}
               </div>
