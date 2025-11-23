@@ -138,7 +138,7 @@ export default function SearchForm() {
             {activeTab !== 'special' ? (
               <div className="space-y-2">
                 <Label className="text-sm font-medium text-muted-foreground">
-                  크루즈 라인
+                  {t('search.cruise-line', '크루즈 라인')}
                 </Label>
                 <div className="relative">
                   <Ship className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
@@ -147,10 +147,10 @@ export default function SearchForm() {
                     onValueChange={(value) => setFormData(prev => ({ ...prev, cruiseLineId: value }))}
                   >
                     <SelectTrigger className="pl-10" data-testid="select-cruise-line">
-                      <SelectValue placeholder="크루즈 라인 선택" />
+                      <SelectValue placeholder={t('search.select-cruise-line', '크루즈 라인 선택')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="any" data-testid="option-any-cruise-line">모든 크루즈 라인</SelectItem>
+                      <SelectItem value="any" data-testid="option-any-cruise-line">{t('search.all-cruise-lines', '모든 크루즈 라인')}</SelectItem>
                       {Array.isArray(cruiseLines) && cruiseLines.map((line: any) => (
                         <SelectItem key={line.id} value={line.id} data-testid={`option-cruise-line-${line.code}`}>
                           {line.name}
@@ -163,7 +163,7 @@ export default function SearchForm() {
             ) : (
               <div className="space-y-2">
                 <Label className="text-sm font-medium text-muted-foreground">
-                  가격 범위
+                  {t('search.price-range', '가격 범위')}
                 </Label>
                 <div className="relative">
                   <Star className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
@@ -172,10 +172,10 @@ export default function SearchForm() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="any" data-testid="option-any-price">모든 가격</SelectItem>
-                      <SelectItem value="under-1000" data-testid="option-under-1000">100만원 미만</SelectItem>
-                      <SelectItem value="1000-3000" data-testid="option-1000-3000">100만원 - 300만원</SelectItem>
-                      <SelectItem value="over-3000" data-testid="option-over-3000">300만원 이상</SelectItem>
+                      <SelectItem value="any" data-testid="option-any-price">{t('search.all-prices', '모든 가격')}</SelectItem>
+                      <SelectItem value="under-1000" data-testid="option-under-1000">{t('search.under-1m', '100만원 미만')}</SelectItem>
+                      <SelectItem value="1000-3000" data-testid="option-1000-3000">{t('search.1m-3m', '100만원 - 300만원')}</SelectItem>
+                      <SelectItem value="over-3000" data-testid="option-over-3000">{t('search.over-3m', '300만원 이상')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -185,7 +185,7 @@ export default function SearchForm() {
             {/* Guests */}
             <div className="space-y-2">
               <Label className="text-sm font-medium text-muted-foreground">
-                승객
+                {t('search.guests', '승객')}
               </Label>
               <div className="relative">
                 <Users className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
@@ -197,12 +197,12 @@ export default function SearchForm() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1 Adult" data-testid="option-1-adult">성인 1명</SelectItem>
-                    <SelectItem value="2 Adults" data-testid="option-2-adults">성인 2명</SelectItem>
-                    <SelectItem value="2 Adults, 1 Child" data-testid="option-2-adults-1-child">성인 2명, 아동 1명</SelectItem>
-                    <SelectItem value="2 Adults, 2 Children" data-testid="option-2-adults-2-children">성인 2명, 아동 2명</SelectItem>
-                    <SelectItem value="3 Adults" data-testid="option-3-adults">성인 3명</SelectItem>
-                    <SelectItem value="4 Adults" data-testid="option-4-adults">성인 4명</SelectItem>
+                    <SelectItem value="1 Adult" data-testid="option-1-adult">{t('search.1-adult', '성인 1명')}</SelectItem>
+                    <SelectItem value="2 Adults" data-testid="option-2-adults">{t('search.2-adults', '성인 2명')}</SelectItem>
+                    <SelectItem value="2 Adults, 1 Child" data-testid="option-2-adults-1-child">{t('search.2-adults-1-child', '성인 2명, 아동 1명')}</SelectItem>
+                    <SelectItem value="2 Adults, 2 Children" data-testid="option-2-adults-2-children">{t('search.2-adults-2-children', '성인 2명, 아동 2명')}</SelectItem>
+                    <SelectItem value="3 Adults" data-testid="option-3-adults">{t('search.3-adults', '성인 3명')}</SelectItem>
+                    <SelectItem value="4 Adults" data-testid="option-4-adults">{t('search.4-adults', '성인 4명')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -211,21 +211,21 @@ export default function SearchForm() {
             {/* Duration Filter */}
             <div className="space-y-2">
               <Label className="text-sm font-medium text-muted-foreground">
-                여행 기간
+                {t('search.trip-duration', '여행 기간')}
               </Label>
               <Select 
                 value={formData.duration} 
                 onValueChange={(value) => setFormData(prev => ({ ...prev, duration: value }))}
               >
                 <SelectTrigger data-testid="select-duration">
-                  <SelectValue placeholder="기간 선택" />
+                  <SelectValue placeholder={t('search.select-duration', '기간 선택')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all" data-testid="option-any-duration">모든 기간</SelectItem>
-                  <SelectItem value="3-5" data-testid="option-short">3-5박</SelectItem>
-                  <SelectItem value="6-9" data-testid="option-medium">6-9박</SelectItem>
-                  <SelectItem value="10-14" data-testid="option-long">10-14박</SelectItem>
-                  <SelectItem value="15+" data-testid="option-extended">15박 이상</SelectItem>
+                  <SelectItem value="all" data-testid="option-any-duration">{t('search.all-durations', '모든 기간')}</SelectItem>
+                  <SelectItem value="3-5" data-testid="option-short">{t('search.3-5-nights', '3-5박')}</SelectItem>
+                  <SelectItem value="6-9" data-testid="option-medium">{t('search.6-9-nights', '6-9박')}</SelectItem>
+                  <SelectItem value="10-14" data-testid="option-long">{t('search.10-14-nights', '10-14박')}</SelectItem>
+                  <SelectItem value="15+" data-testid="option-extended">{t('search.15-plus-nights', '15박 이상')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -233,21 +233,21 @@ export default function SearchForm() {
             {/* Price Range Filter */}
             <div className="space-y-2">
               <Label className="text-sm font-medium text-muted-foreground">
-                가격 범위
+                {t('search.price-range', '가격 범위')}
               </Label>
               <Select 
                 value={formData.priceRange} 
                 onValueChange={(value) => setFormData(prev => ({ ...prev, priceRange: value }))}
               >
                 <SelectTrigger data-testid="select-price-range">
-                  <SelectValue placeholder="가격 선택" />
+                  <SelectValue placeholder={t('search.select-price', '가격 선택')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all" data-testid="option-any-price">모든 가격</SelectItem>
-                  <SelectItem value="under-500000" data-testid="option-budget">50만원 미만</SelectItem>
-                  <SelectItem value="500000-1000000" data-testid="option-mid">50-100만원</SelectItem>
-                  <SelectItem value="1000000-2000000" data-testid="option-premium">100-200만원</SelectItem>
-                  <SelectItem value="over-2000000" data-testid="option-luxury">200만원 이상</SelectItem>
+                  <SelectItem value="all" data-testid="option-any-price">{t('search.all-prices', '모든 가격')}</SelectItem>
+                  <SelectItem value="under-500000" data-testid="option-budget">{t('search.under-500k', '50만원 미만')}</SelectItem>
+                  <SelectItem value="500000-1000000" data-testid="option-mid">{t('search.500k-1m', '50-100만원')}</SelectItem>
+                  <SelectItem value="1000000-2000000" data-testid="option-premium">{t('search.1m-2m', '100-200만원')}</SelectItem>
+                  <SelectItem value="over-2000000" data-testid="option-luxury">{t('search.over-2m', '200만원 이상')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
