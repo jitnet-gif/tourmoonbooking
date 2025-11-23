@@ -235,8 +235,21 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
 export function useCruiseTranslations() {
   const { currentLanguage } = useI18n();
 
+  // Ship names that should always show English + Korean pronunciation
+  const shipNames = ['Harmony of the Seas', 'Wonder of the Seas', 'Icon of the Seas', 'Mariner of the Seas', 'Oasis of the Seas', 'Symphony of the Seas'];
+
   const translateCruiseData = (text: string | undefined): string => {
     if (!text) return '';
+    
+    // For ship names: Always show English, add Korean pronunciation for Korean language
+    if (shipNames.includes(text)) {
+      if (currentLanguage === 'ko') {
+        const langTranslations = cruiseTranslations[currentLanguage] || cruiseTranslations['en'];
+        const koreanName = langTranslations[text] || text;
+        return `${text} (${koreanName})`;
+      }
+      return text;
+    }
     
     // Get translations for current language
     const langTranslations = cruiseTranslations[currentLanguage] || cruiseTranslations['en'];
