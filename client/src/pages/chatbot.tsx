@@ -47,10 +47,11 @@ export default function ChatbotPage() {
 
   // Check URL params for auto-show QA
   useEffect(() => {
-    if (location.includes('type=qa')) {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('type') === 'qa') {
       setShowQA(true);
     }
-  }, [location]);
+  }, []);
 
   const { isLoading: isLoadingHistory } = useQuery<ChatMessage[]>({
     queryKey: ['/api/chat/history'],
