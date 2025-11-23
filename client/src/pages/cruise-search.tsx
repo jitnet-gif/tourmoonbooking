@@ -18,7 +18,7 @@ import { useI18n } from "@/hooks/useI18n";
 export default function CruiseSearch() {
   const [location] = useLocation();
   const { translateCruiseData } = useCruiseTranslations();
-  const { currentLanguage, currentCurrency } = useI18n();
+  const { t, currentLanguage, currentCurrency } = useI18n();
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
   
   const [searchParams, setSearchParams] = useState({
