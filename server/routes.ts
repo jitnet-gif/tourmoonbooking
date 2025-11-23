@@ -13,6 +13,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { upload, processCruiseFile } from "./cruiseImport";
+import OpenAI from "openai";
 
 // Extend session interface to include admin auth
 declare module 'express-session' {
@@ -1119,8 +1120,7 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
         return res.status(400).json({ message: "OpenAI API key not configured" });
       }
 
-      const openai = require('openai');
-      const client = new openai.OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
       const cruiseQAPrompt = `Generate exactly 100 of the BEST, most practical and frequently asked cruise-related Q&A in Korean for a professional chatbot knowledge base. Focus on real customer questions that cruise companies frequently encounter.
 
@@ -1225,8 +1225,7 @@ Return ONLY the JSON array with exactly 100 items.`;
         return res.status(400).json({ message: "OpenAI API key not configured" });
       }
 
-      const openai = require('openai');
-      const client = new openai.OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
       // Get existing Q&A to avoid duplicates
       const existingQAs = await storage.getChatbotQA();
