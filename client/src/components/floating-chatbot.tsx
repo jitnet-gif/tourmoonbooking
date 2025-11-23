@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { MessageCircle, X, Home } from 'lucide-react';
+import { MessageCircle, X, Home, HelpCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function FloatingChatbot() {
@@ -31,6 +31,16 @@ export default function FloatingChatbot() {
               <Home className="w-5 h-5" />
             </Button>
 
+            {/* Question Type Button */}
+            <Button
+              onClick={() => navigate('/chatbot?type=qa')}
+              className="rounded-full h-12 w-12 p-0 shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-300 bg-orange-500 hover:bg-orange-600 text-white"
+              data-testid="button-floating-qa"
+              title="Question types"
+            >
+              <HelpCircle className="w-5 h-5" />
+            </Button>
+
             {/* Main Chat Button */}
             <Button
               onClick={() => navigate('/chatbot')}
@@ -42,7 +52,7 @@ export default function FloatingChatbot() {
             </Button>
 
             {/* Tooltip */}
-            <div className="absolute right-24 top-1/2 transform -translate-y-1/2 bg-foreground text-background px-3 py-1 rounded-md text-xs whitespace-nowrap opacity-0 hover:opacity-100 transition-opacity pointer-events-none">
+            <div className="absolute right-32 top-1/2 transform -translate-y-1/2 bg-foreground text-background px-3 py-1 rounded-md text-xs whitespace-nowrap opacity-0 hover:opacity-100 transition-opacity pointer-events-none">
               24/7 크루즈 상담
             </div>
           </div>
@@ -59,6 +69,15 @@ export default function FloatingChatbot() {
             title="Go to home"
           >
             <Home className="w-5 h-5" />
+          </Button>
+
+          <Button
+            onClick={() => navigate('/chatbot?type=qa')}
+            className="rounded-full h-12 w-12 p-0 shadow-lg hover:shadow-xl bg-orange-500 hover:bg-orange-600 text-white flex items-center justify-center"
+            data-testid="button-floating-qa-hidden"
+            title="Question types"
+          >
+            <HelpCircle className="w-5 h-5" />
           </Button>
           
           <button
