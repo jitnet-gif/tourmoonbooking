@@ -154,7 +154,7 @@ export default function AdminDashboard() {
               <Shield className="w-8 h-8 text-primary" />
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">
-                  투어문 어드민
+                  크루즈마켓 어드민
                 </h1>
                 <p className="text-sm text-gray-500">
                   크루즈 관리 시스템

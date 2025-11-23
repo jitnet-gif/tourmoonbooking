@@ -72,7 +72,7 @@ export default function HeroCarousel() {
             여행을 시작하세요
           </h1>
           <p className="text-xl mb-8 opacity-90" data-testid="text-hero-subtitle">
-            투어문과 함께 세상을 항해하세요
+            크루즈마켓과 함께 세상을 항해하세요
           </p>
           
           <SearchForm />

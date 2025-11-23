@@ -34,8 +34,8 @@ export default function Header() {
             <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
               <Moon className="text-white text-sm" />
             </div>
-            <span className="text-xl font-bold text-primary">투어문</span>
-            <span className="text-sm text-muted-foreground">(TourMoon)</span>
+            <span className="text-xl font-bold text-primary">크루즈마켓</span>
+            <span className="text-sm text-muted-foreground">(CruiseMarket)</span>
           </a>
           
           {/* Desktop Navigation */}

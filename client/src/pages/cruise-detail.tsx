@@ -78,13 +78,13 @@ export default function CruiseDetail() {
     }
 
     const cabin = cruise.cabinCategories.find((c: any) => c.id === selectedCabin);
-    const totalPrice = parseFloat(cabin.price) * bookingData.adults + (parseFloat(cabin.price) * 0.7 * bookingData.children);
+    const totalPrice = Math.round((parseFloat(cabin.price) * bookingData.adults + (parseFloat(cabin.price) * 0.7 * bookingData.children)) * 100) / 100;
 
     bookingMutation.mutate({
       sailingId: cruise.id,
       cabinCategoryId: selectedCabin,
-      totalPrice,
-      currency: cruise.currency,
+      totalPrice: totalPrice.toString(),
+      currency: cruise.currency || 'USD',
       adults: bookingData.adults,
       children: bookingData.children,
       infants: bookingData.infants,

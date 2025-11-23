@@ -12,11 +12,11 @@ export default function Footer() {
                 <Moon className="text-primary text-sm" />
               </div>
               <span className="text-xl font-bold" data-testid="text-footer-brand">
-                투어문 (TourMoon)
+                크루즈마켓 (CruiseMarket)
               </span>
             </div>
             <p className="text-primary-foreground/80 mb-4" data-testid="text-footer-tagline">
-              투어문과 함께 세상을 항해하세요
+              크루즈마켓과 함께 세상을 항해하세요
             </p>
             <p className="text-sm text-primary-foreground/60" data-testid="text-footer-description">
               럭셔리 크루즈선을 타고 세상의 가장 아름다운 목적지를 경험해보세요.

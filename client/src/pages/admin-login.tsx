@@ -59,7 +59,7 @@ export default function AdminLogin() {
             </div>
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            투어문 어드민
+            크루즈마켓 어드민
           </h1>
           <p className="text-gray-600">
             관리자 로그인이 필요합니다
