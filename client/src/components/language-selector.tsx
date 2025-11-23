@@ -69,8 +69,6 @@ export default function LanguageSelector() {
             className="flex items-center space-x-2 cursor-pointer"
             onClick={() => {
               setLanguage(language.code);
-              localStorage.setItem('preferred-language', language.code);
-              window.location.reload();
             }}
             data-testid={`option-language-${language.code}`}
           >
