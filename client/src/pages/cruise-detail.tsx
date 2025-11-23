@@ -203,7 +203,7 @@ export default function CruiseDetail() {
                   <CardContent className="p-6">
                     <h3 className="text-xl font-semibold mb-4">{t('detail.overview', 'Cruise Overview')}</h3>
                     <p className="text-muted-foreground mb-6" data-testid="text-description">
-                      {cruise.description}
+                      {translateCruiseData(cruise.description)}
                     </p>
                     
                     {cruise.highlights && cruise.highlights.length > 0 && (
@@ -249,7 +249,7 @@ export default function CruiseDetail() {
                               {day.day}
                             </div>
                             <div>
-                              <h4 className="font-semibold">{day.isSeaDay ? t('detail.sea-day', 'Sea Day') : day.destination}</h4>
+                              <h4 className="font-semibold">{day.isSeaDay ? t('detail.sea-day', 'Sea Day') : translateCruiseData(day.destination)}</h4>
                               {day.arrivalTime && day.departureTime && (
                                 <p className="text-sm text-muted-foreground">
                                   {day.arrivalTime} - {day.departureTime}
@@ -261,7 +261,7 @@ export default function CruiseDetail() {
                             <ul className="text-sm text-muted-foreground space-y-1 ml-10">
                               {day.activities.map((activity: string, actIndex: number) => (
                                 <li key={actIndex} data-testid={`activity-${day.day}-${actIndex}`}>
-                                  • {activity}
+                                  • {translateCruiseData(activity)}
                                 </li>
                               ))}
                             </ul>
@@ -309,7 +309,7 @@ export default function CruiseDetail() {
                     </div>
                     
                     <p className="text-muted-foreground mb-6" data-testid="text-ship-description">
-                      {cruise.shipDetails.description}
+                      {translateCruiseData(cruise.shipDetails.description)}
                     </p>
                     
                     {cruise.shipDetails.amenities && cruise.shipDetails.amenities.length > 0 && (
@@ -329,7 +329,7 @@ export default function CruiseDetail() {
                                   <Star className="w-3 h-3 text-primary" />
                                 )}
                               </div>
-                              <span className="text-sm">{amenity}</span>
+                              <span className="text-sm">{translateCruiseData(amenity)}</span>
                             </div>
                           ))}
                         </div>
@@ -352,7 +352,7 @@ export default function CruiseDetail() {
                               {cabin.name}
                             </h4>
                             <p className="text-muted-foreground text-sm" data-testid={`text-cabin-description-${cabin.id}`}>
-                              {cabin.description}
+                              {translateCruiseData(cabin.description)}
                             </p>
                             <div className="flex items-center space-x-4 mt-2 text-sm">
                               <div className="flex items-center space-x-1">
@@ -378,7 +378,7 @@ export default function CruiseDetail() {
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                               {cabin.amenities.map((amenity: string, index: number) => (
                                 <div key={index} className="text-sm text-muted-foreground" data-testid={`cabin-amenity-${cabin.id}-${index}`}>
-                                  • {amenity}
+                                  • {translateCruiseData(amenity)}
                                 </div>
                               ))}
                             </div>
@@ -425,7 +425,7 @@ export default function CruiseDetail() {
                   <div>
                     <div className="font-medium">{t('detail.departure-port', 'Departure Port')}</div>
                     <div className="text-muted-foreground" data-testid="text-departure-port">
-                      {cruise.departurePort}
+                      {translateCruiseData(cruise.departurePort)}
                     </div>
                   </div>
                 </div>
