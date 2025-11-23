@@ -1122,6 +1122,18 @@ export function useCruiseTranslations() {
   // Ship names that should always show English + Korean pronunciation
   const shipNames = ['Harmony of the Seas', 'Wonder of the Seas', 'Icon of the Seas', 'Mariner of the Seas', 'Oasis of the Seas', 'Symphony of the Seas'];
 
+  // Translate any UI text - handles both Korean->Other and Other->Korean
+  // This MUST come before translateCruiseData so it's available in closures
+  const translateUI = (koreanText: string, englishText: string = koreanText): string => {
+    // If current language is English or other non-Korean, return English text
+    if (currentLanguage !== 'ko') {
+      return englishText;
+    }
+    
+    // For Korean, return Korean text
+    return koreanText;
+  };
+
   const translateCruiseData = (text: string | undefined): string => {
     if (!text) return '';
     
@@ -1166,17 +1178,6 @@ export function useCruiseTranslations() {
       region: translateCruiseData(cruise.region),
       cruiseLine: cruise.cruiseLine ? { ...cruise.cruiseLine, name: translateCruiseData(cruise.cruiseLine.name) } : cruise.cruiseLine,
     };
-  };
-
-  // Translate any UI text - handles both Korean->Other and Other->Korean
-  const translateUI = (koreanText: string, englishText: string = koreanText): string => {
-    // If current language is English or other non-Korean, return English text
-    if (currentLanguage !== 'ko') {
-      return englishText;
-    }
-    
-    // For Korean, return Korean text
-    return koreanText;
   };
 
   return { translateCruiseData, translateCruise, translateUI };
