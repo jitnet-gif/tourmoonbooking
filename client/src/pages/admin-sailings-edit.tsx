@@ -121,7 +121,7 @@ export default function AdminSailingsEdit() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/sailings"] });
-      toast({ description: "출항 일정이 수정되었습니다." });
+      toast({ description: "크루즈 상품 및 일정이 수정되었습니다." });
       setLocation("/admin/sailings");
     },
     onError: () => {
@@ -156,7 +156,7 @@ export default function AdminSailingsEdit() {
             </Button>
             <div className="flex items-center gap-2">
               <Anchor className="w-6 h-6 text-primary" />
-              <h1 className="text-2xl font-bold">출항 일정 수정</h1>
+              <h1 className="text-2xl font-bold">크루즈 상품 및 일정 수정</h1>
             </div>
           </div>
         </div>

@@ -117,21 +117,21 @@ export default function AdminDashboard() {
     },
     {
       id: "itineraries",
-      title: "여행 일정 관리",
-      description: "크루즈 여행 일정 및 코스 관리",
+      title: "여행 코스 관리",
+      description: "크루즈 여행 코스 및 이동경로 관리",
       icon: Calendar,
       color: "bg-purple-500",
       route: "/admin/itineraries",
-      stats: "18개 일정"
+      stats: "18개 코스"
     },
     {
       id: "sailings",
-      title: "출항 일정 관리",
-      description: "크루즈 출항 날짜 및 가격 관리",
+      title: "크루즈 상품 및 일정 관리",
+      description: "크루즈 상품 및 출항 날짜, 가격 관리",
       icon: BarChart3,
       color: "bg-orange-500",
       route: "/admin/sailings",
-      stats: "42개 출항"
+      stats: "42개 상품"
     },
     {
       id: "bookings",
@@ -323,7 +323,7 @@ export default function AdminDashboard() {
               data-testid="button-quick-add-sailing"
             >
               <Plus className="w-5 h-5 mr-2" />
-              새 출항 일정
+              새 크루즈 상품
             </Button>
             
             <Button 

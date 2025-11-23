@@ -63,7 +63,7 @@ export default function AdminSailings() {
     },
     onSuccess: (sailingId) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/sailings"] });
-      toast({ description: "출항 일정이 삭제되었습니다." });
+      toast({ description: "크루즈 상품이 삭제되었습니다." });
     },
     onError: () => {
       toast({ description: "삭제 실패", variant: "destructive" });
@@ -103,7 +103,7 @@ export default function AdminSailings() {
             </Button>
             <div className="flex items-center gap-2">
               <Anchor className="w-6 h-6 text-primary" />
-              <h1 className="text-2xl font-bold">출항 일정 관리</h1>
+              <h1 className="text-2xl font-bold">크루즈 상품 및 일정 관리</h1>
             </div>
           </div>
         </div>

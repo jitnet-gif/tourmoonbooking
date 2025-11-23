@@ -44,7 +44,7 @@ export default function AdminItineraries() {
             </Button>
             <div className="flex items-center gap-2">
               <Calendar className="w-6 h-6 text-primary" />
-              <h1 className="text-2xl font-bold">여행 일정 관리</h1>
+              <h1 className="text-2xl font-bold">여행 코스 관리</h1>
             </div>
           </div>
         </div>
@@ -89,7 +89,7 @@ export default function AdminItineraries() {
           <Card>
             <CardContent className="py-12 text-center">
               <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">등록된 여행 일정이 없습니다.</p>
+              <p className="text-muted-foreground">등록된 여행 코스가 없습니다.</p>
             </CardContent>
           </Card>
         )}
