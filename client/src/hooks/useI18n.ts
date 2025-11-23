@@ -272,12 +272,15 @@ export function useI18n() {
     const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
     
     try {
+      // Format with Intl.NumberFormat which automatically adds thousand separators (commas)
       return new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: currencyCode,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
       }).format(numAmount);
     } catch (error) {
-      // Fallback for unsupported currencies
+      // Fallback for unsupported currencies with comma formatting
       const symbols: Record<string, string> = {
         USD: '$',
         EUR: '€',
@@ -318,7 +321,13 @@ export function useI18n() {
         EGP: '£',
       };
       
-      return `${symbols[currencyCode] || currencyCode} ${numAmount.toLocaleString()}`;
+      // Format number with comma separators for thousands
+      const formattedNumber = numAmount.toLocaleString('en-US', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      });
+      
+      return `${symbols[currencyCode] || currencyCode} ${formattedNumber}`;
     }
   };
 
