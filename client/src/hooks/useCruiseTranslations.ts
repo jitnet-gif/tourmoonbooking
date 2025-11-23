@@ -184,6 +184,35 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     '피트니스 센터': 'Fitness Center',
     '키즈클럽': 'Kids Club',
     
+    // Duration tags (Korean to English)
+    '3박': '3-Night',
+    '4박': '4-Night',
+    '5박': '5-Night',
+    '6박': '6-Night',
+    '7박': '7-Night',
+    '8박': '8-Night',
+    '10박': '10-Night',
+    '14박': '14-Night',
+    
+    // Year tags (Korean to English)
+    '2024년도': '2024',
+    '2025년도': '2025',
+    '2026년도': '2026',
+    '2027년도': '2027',
+    
+    // Season tags (Korean to English)
+    '봄': 'Spring',
+    '여름': 'Summer',
+    '가을': 'Autumn',
+    '겨울': 'Winter',
+    
+    // Special tags (Korean to English)
+    '특가': 'Special Offer',
+    '선호도': 'Popular',
+    '신규': 'New',
+    '한정': 'Limited',
+    '조기예약': 'Early Booking',
+    
     // English tags (self-mapping to prevent reverse translation)
     'Local Culture Experience': 'Local Culture Experience',
     'Unique Food Culture Exploration': 'Unique Food Culture Exploration',
@@ -209,6 +238,27 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     'Swimming Pool': 'Swimming Pool',
     'Fitness Center': 'Fitness Center',
     'Kids Club': 'Kids Club',
+    '3-Night': '3-Night',
+    '4-Night': '4-Night',
+    '5-Night': '5-Night',
+    '6-Night': '6-Night',
+    '7-Night': '7-Night',
+    '8-Night': '8-Night',
+    '10-Night': '10-Night',
+    '14-Night': '14-Night',
+    '2024': '2024',
+    '2025': '2025',
+    '2026': '2026',
+    '2027': '2027',
+    'Spring': 'Spring',
+    'Summer': 'Summer',
+    'Autumn': 'Autumn',
+    'Winter': 'Winter',
+    'Special Offer': 'Special Offer',
+    'Popular': 'Popular',
+    'New': 'New',
+    'Limited': 'Limited',
+    'Early Booking': 'Early Booking',
     
     // Ports & Cities (English self-mapping to prevent reverse translation)
     'Budapest': 'Budapest',

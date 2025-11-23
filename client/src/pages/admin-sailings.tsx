@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Anchor, Ship } from "lucide-react";
 import { format } from "date-fns";
+import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 
 interface Sailing {
   id: string;
@@ -41,6 +42,7 @@ export default function AdminSailings() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { isAdmin, isLoading } = useAdmin();
+  const { translateCruiseData } = useCruiseTranslations();
 
   const { data: sailings = [] } = useQuery<Sailing[]>({
     queryKey: ["/api/admin/sailings"],
@@ -167,7 +169,7 @@ export default function AdminSailings() {
                         className="text-xs"
                         data-testid={`tag-${sailing.id}-${index}`}
                       >
-                        #{tag}
+                        #{translateCruiseData(tag) || tag}
                       </Badge>
                     ))}
                     {sailing.itinerary.tags.length > 3 && (
