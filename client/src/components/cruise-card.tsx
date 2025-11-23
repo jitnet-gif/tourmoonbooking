@@ -155,7 +155,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
             }`} 
             data-testid={`badge-slots-${cruise.id}`}
           >
-            {availableSlots <= 50 ? '⚡' : availableSlots <= 100 ? '⚠️' : '✅'} {translateUI('남은 자리', 'Remaining Slots')} {availableSlots}{translateUI('석', 'seats')}
+            {availableSlots <= 50 ? '⚡' : availableSlots <= 100 ? '⚠️' : '✅'} {currentLanguage === 'ko' ? '남은 자리' : 'Remaining Slots'} {availableSlots} {currentLanguage === 'ko' ? '석' : 'seats'}
           </Badge>
         </div>
       </div>
@@ -179,7 +179,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
           <div className="flex items-center space-x-1 text-sm text-muted-foreground mb-3">
             <MapPin className="w-4 h-4" />
             <span data-testid={`text-departure-port-${cruise.id}`}>
-              {translateCruiseData(departurePort)} {translateUI('에서 출발', 'Departs')}
+              {translateCruiseData(departurePort)} {currentLanguage === 'ko' ? '에서 출발' : 'Departs'}
             </span>
           </div>
           
@@ -193,7 +193,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
             <div className="flex items-center space-x-1">
               <Clock className="w-4 h-4" />
               <span data-testid={`text-duration-${cruise.id}`}>
-                {duration}{translateUI('박', 'nights')}
+                {duration} {currentLanguage === 'ko' ? '박' : 'nights'}
               </span>
             </div>
           </div>
@@ -209,17 +209,17 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
           <div className="flex items-center space-x-1 text-sm text-secondary">
             <Coins className="w-4 h-4" />
             <span data-testid={`text-points-${cruise.id}`}>
-              +{Math.floor(parseFloat(basePrice) / 10)} {translateUI('포인트 적립', 'points earned')}
+              +{Math.floor(parseFloat(basePrice) / 10)} {currentLanguage === 'ko' ? '포인트 적립' : 'points earned'}
             </span>
           </div>
           <div className="text-right">
             <div className="text-2xl font-bold text-primary" data-testid={`text-price-${cruise.id}`}>
               {formatCurrency(basePrice, currentCurrency)}
             </div>
-            <div className="text-xs text-muted-foreground">{translateUI('1인당', 'per person')}</div>
+            <div className="text-xs text-muted-foreground">{currentLanguage === 'ko' ? '1인당' : 'per person'}</div>
             {duration > 0 && (
               <div className="text-xs text-secondary mt-1" data-testid={`text-price-per-day-${cruise.id}`}>
-                {formatCurrency((parseFloat(basePrice) / duration).toString(), currentCurrency)} / {translateUI('일', 'day')}
+                {formatCurrency((parseFloat(basePrice) / duration).toString(), currentCurrency)} / {currentLanguage === 'ko' ? '일' : 'day'}
               </div>
             )}
           </div>
@@ -240,7 +240,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
             ))}
             {tags.length > 3 && (
               <Badge variant="secondary" className="text-xs" data-testid={`tag-more-${cruise.id}`}>
-                +{tags.length - 3}{translateUI('개 더', 'more')}
+                +{tags.length - 3} {currentLanguage === 'ko' ? '개 더' : 'more'}
               </Badge>
             )}
           </div>
@@ -256,7 +256,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
             }}
             data-testid={`button-view-details-${cruise.id}`}
           >
-            {translateUI('자세히 보기 및 예약', 'View Details & Book')}
+            {currentLanguage === 'ko' ? '자세히 보기 및 예약' : 'View Details & Book'}
           </Button>
         </div>
       </CardContent>
