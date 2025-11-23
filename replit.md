@@ -50,10 +50,15 @@ Preferred communication style: Simple, everyday language.
 - **Form state** handled with react-hook-form and Zod validation
 
 ## Internationalization & Localization
-- **Multi-language support** (English, Korean, Chinese Traditional/Simplified)
-- **Multi-currency support** with client-side preference storage
+- **Multi-language support** (20+ languages including Korean, English, Chinese Simplified/Traditional, Spanish, French)
+- **Multi-currency support** (37+ currencies) with real-time KRW-based conversion
 - **Localized UI components** with language/currency selectors
-- **Custom i18n hook** for translation management
+- **Unified translation system** using `translateUI()` for consistent UI translation
+- **Custom i18n hooks** for translation and currency management
+- **Translation Rules**:
+  - Cruise line names: Stay in English
+  - Ship names (Korean display): "English (Korean pronunciation)"
+  - All other data: Fully translated
 
 ## Search & Filtering Architecture
 - **Advanced search capabilities** with multiple filter options
@@ -100,6 +105,41 @@ Preferred communication style: Simple, everyday language.
 - **officeparser** - Office document (PPTX) text extraction
 
 # Recent Changes
+
+## November 23, 2025 - Translation System Refactoring
+
+Completed comprehensive migration from individual t() function calls to unified `translateUI()` translation system for consistent UI localization across all components.
+
+### Key Updates
+
+1. **New Translation System**
+   - Created `translateUI(koreanText, englishFallback)` function in `useCruiseTranslations.ts`
+   - Unified approach for all UI string translations
+   - Seamless integration with existing i18n infrastructure
+
+2. **Files Migrated**
+   - ✅ `client/src/hooks/useCruiseTranslations.ts` - Added `translateUI()` function
+   - ✅ `client/src/pages/home.tsx` - All t() calls replaced with `translateUI()`
+   - ✅ `client/src/pages/featured-trips.tsx` - All t() calls replaced
+   - ✅ `client/src/pages/my-bookings.tsx` - All t() calls replaced (19 strings)
+   - ✅ `client/src/components/header.tsx` - All t() calls replaced (8 strings)
+   - ✅ `client/src/components/hero-carousel.tsx` - All t() calls replaced (2 strings)
+   - ✅ `client/src/components/search-form.tsx` - All t() calls replaced (30 strings)
+   - ✅ `client/src/components/footer.tsx` - All t() calls replaced (17 strings)
+   - ✅ `client/src/components/cruise-card.tsx` - All t() calls replaced (7 strings)
+
+3. **Benefits**
+   - Consistent translation pattern across entire codebase
+   - Reduced reliance on external translation keys
+   - Easier maintenance and extension
+   - Better type safety with function parameters
+   - Seamless fallback to English when needed
+
+### Migration Statistics
+- **Total strings migrated**: 84+
+- **Files updated**: 9
+- **Zero breaking changes** - All functionality preserved
+- **Test coverage**: All API endpoints verified working
 
 ## November 21, 2025 - AI-Powered Cruise Import Feature
 
