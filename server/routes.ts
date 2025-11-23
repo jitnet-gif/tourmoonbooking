@@ -13,7 +13,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { upload, processCruiseFile } from "./cruiseImport";
-import Anthropic from "@anthropic-ai/sdk";
+import { GoogleGenAI } from "@google/genai";
 
 // Extend session interface to include admin auth
 declare module 'express-session' {
@@ -1113,14 +1113,14 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
     }
   });
 
-  // Generate best 100 cruise Q&A using Claude with detailed prompts
+  // Generate best 100 cruise Q&A using Gemini with detailed prompts
   app.post('/api/admin/chatbot-qa/generate-best-100', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      if (!process.env.ANTHROPIC_API_KEY) {
-        return res.status(400).json({ message: "Anthropic API key not configured" });
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(400).json({ message: "Gemini API key not configured" });
       }
 
-      const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
       const cruiseQAPrompt = `Generate exactly 100 of the BEST, most practical and frequently asked cruise-related Q&A in Korean for a professional chatbot knowledge base. Focus on real customer questions that cruise companies frequently encounter.
 
@@ -1160,25 +1160,19 @@ Priority: booking/schedule policies = 9-10, other policies = 6-8, amenities/gene
 
 Return ONLY the JSON array with exactly 100 items.`;
 
-      const claudeResponse = await client.messages.create({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 8000,
-        messages: [
-          {
-            role: 'user',
-            content: cruiseQAPrompt
-          }
-        ]
+      const geminiResponse = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: cruiseQAPrompt,
       });
 
       let qaList = [];
       try {
-        const claudeContent = claudeResponse.content[0].type === 'text' ? claudeResponse.content[0].text : '';
-        const jsonMatch = claudeContent?.match(/\[[\s\S]*\]/);
+        const geminiContent = geminiResponse.text || '';
+        const jsonMatch = geminiContent?.match(/\[[\s\S]*\]/);
         if (jsonMatch) {
           qaList = JSON.parse(jsonMatch[0]);
         } else {
-          console.error("No JSON array found in response:", claudeContent);
+          console.error("No JSON array found in response:", geminiContent);
         }
       } catch (parseError) {
         console.error("JSON parsing error:", parseError);
@@ -1220,11 +1214,11 @@ Return ONLY the JSON array with exactly 100 items.`;
   // Generate top 50 Q&A from recent cruise passengers (avoiding duplicates)
   app.post('/api/admin/chatbot-qa/generate-sample', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      if (!process.env.ANTHROPIC_API_KEY) {
-        return res.status(400).json({ message: "Anthropic API key not configured" });
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(400).json({ message: "Gemini API key not configured" });
       }
 
-      const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
       // Get existing Q&A to avoid duplicates
       const existingQAs = await storage.getChatbotQA();
@@ -1257,25 +1251,19 @@ Categories and focus areas:
 Focus on the MOST ASKED questions from actual passengers.
 Return ONLY the JSON array with exactly 50 items.`;
 
-      const claudeResponse = await client.messages.create({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 4000,
-        messages: [
-          {
-            role: 'user',
-            content: cruiseQAPrompt
-          }
-        ]
+      const geminiResponse = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: cruiseQAPrompt,
       });
 
       let qaList = [];
       try {
-        const claudeContent = claudeResponse.content[0].type === 'text' ? claudeResponse.content[0].text : '';
-        const jsonMatch = claudeContent?.match(/\[[\s\S]*\]/);
+        const geminiContent = geminiResponse.text || '';
+        const jsonMatch = geminiContent?.match(/\[[\s\S]*\]/);
         if (jsonMatch) {
           qaList = JSON.parse(jsonMatch[0]);
         } else {
-          console.error("No JSON array found in response:", claudeContent);
+          console.error("No JSON array found in response:", geminiContent);
         }
       } catch (parseError) {
         console.error("JSON parsing error:", parseError);
