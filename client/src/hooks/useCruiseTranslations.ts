@@ -13,6 +13,7 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     '繁體中文皇家': 'Royal Caribbean',
     'Carnival Cruise Line': 'Carnival Cruise Line',
     '카니발': 'Carnival Cruise Line',
+    '카니발 크루즈': 'Carnival Cruise Line',
     '카니발 크루즈 라인': 'Carnival Cruise Line',
     'Disney Cruise Line': 'Disney Cruise Line',
     '디즈니 크루즈 라인': 'Disney Cruise Line',
