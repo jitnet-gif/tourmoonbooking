@@ -5,9 +5,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import CruiseCard from "./cruise-card";
 import { Calendar, Ship } from "lucide-react";
 import { useI18n } from "@/hooks/useI18n";
+import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 
 export default function FeaturedTrips() {
-  const { t, currentLanguage, currentCurrency } = useI18n();
+  const { currentLanguage, currentCurrency } = useI18n();
+  const { translateUI } = useCruiseTranslations();
   const { data: featuredCruises, isLoading } = useQuery({
     queryKey: ["/api/cruises/featured"],
   });
@@ -21,7 +23,7 @@ export default function FeaturedTrips() {
     <section className="py-16 bg-background" data-testid="featured-trips">
       <div key={`${currentLanguage}-${currentCurrency}`} className="max-w-7xl mx-auto px-4">
         <h2 className="text-3xl font-bold text-center mb-12" data-testid="text-featured-trips-title">
-          {t('home.featured-cruises', '추천 크루즈')}
+          {translateUI('추천 크루즈', 'Featured Cruises')}
         </h2>
         
         {isLoading ? (
@@ -61,7 +63,7 @@ export default function FeaturedTrips() {
                 className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3 rounded-lg font-medium transition-colors"
                 data-testid="button-view-all-featured"
               >
-                <a href="/search?isSpecialOffer=true">{t('home.view-all-featured', '모든 추천 크루즈 보기')}</a>
+                <a href="/search?isSpecialOffer=true">{translateUI('모든 추천 크루즈 보기', 'View All Featured Cruises')}</a>
               </Button>
             </div>
           </>
@@ -69,12 +71,12 @@ export default function FeaturedTrips() {
           <Card>
             <CardContent className="py-12 text-center">
               <Ship className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2">{t('home.no-featured-cruises', '추천 크루즈가 없습니다')}</h3>
+              <h3 className="text-lg font-semibold mb-2">{translateUI('추천 크루즈가 없습니다', 'No Featured Cruises Available')}</h3>
               <p className="text-muted-foreground mb-4">
-                {t('home.coming-soon', '잠시 후 흥미진진한 크루즈 할인 및 특가 상품을 확인해주세요')}
+                {translateUI('잠시 후 흥미진진한 크루즈 할인 및 특가 상품을 확인해주세요', 'Check back soon for exciting cruise discounts and special offers')}
               </p>
               <Button asChild data-testid="button-browse-all-cruises">
-                <a href="/search">{t('home.browse-all-cruises', '모든 크루즈 둘러보기')}</a>
+                <a href="/search">{translateUI('모든 크루즈 둘러보기', 'Browse All Cruises')}</a>
               </Button>
             </CardContent>
           </Card>

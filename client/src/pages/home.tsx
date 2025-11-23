@@ -13,7 +13,7 @@ import { CalendarDays, Ship, MapPin } from "lucide-react";
 export default function Home() {
   const { user } = useAuth();
   const { t, formatCurrency, currentLanguage, currentCurrency } = useI18n();
-  const { translateCruiseData } = useCruiseTranslations();
+  const { translateCruiseData, translateUI } = useCruiseTranslations();
   
   const { data: userBookings, isLoading: bookingsLoading } = useQuery({
     queryKey: ["/api/bookings"],
@@ -35,10 +35,10 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center">
             <h1 className="text-3xl font-bold mb-2">
-              {t('home.welcome', '다시 돌아오신 것을 환영합니다')}, {user?.firstName || t('home.traveler', '여행자')}님!
+              {translateUI('다시 돌아오신 것을 환영합니다', 'Welcome Back')}, {user?.firstName || translateUI('여행자', 'Traveler')}님!
             </h1>
             <p className="text-muted-foreground">
-              {t('home.ready', '다음 크루즈 모험을 준비하셨나요?')}
+              {translateUI('다음 크루즈 모험을 준비하셨나요?', 'Ready for Your Next Cruise Adventure?')}
             </p>
           </div>
         </div>
@@ -49,9 +49,9 @@ export default function Home() {
         <section className="py-12">
           <div className="max-w-7xl mx-auto px-4">
             <div className="flex items-center justify-between mb-8">
-              <h2 className="text-2xl font-bold">{t('nav.my-bookings', '내 예약')}</h2>
+              <h2 className="text-2xl font-bold">{translateUI('내 예약', 'My Bookings')}</h2>
               <Button variant="outline" asChild>
-                <a href="/search">{t('home.book-cruise', '새 크루즈 예약')}</a>
+                <a href="/search">{translateUI('새 크루즈 예약', 'Book New Cruise')}</a>
               </Button>
             </div>
 
@@ -117,12 +117,12 @@ export default function Home() {
               <Card>
                 <CardContent className="py-12 text-center">
                   <Ship className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">{t('home.no-bookings', '아직 예약이 없습니다')}</h3>
+                  <h3 className="text-lg font-semibold mb-2">{translateUI('아직 예약이 없습니다', 'No Bookings Yet')}</h3>
                   <p className="text-muted-foreground mb-4">
-                    {t('home.start-planning', '꿈의 크루즈 휴가 계획을 시작해보세요')}
+                    {translateUI('꿈의 크루즈 휴가 계획을 시작해보세요', 'Start Planning Your Dream Cruise Vacation')}
                   </p>
                   <Button asChild>
-                    <a href="/search">{t('home.browse-cruises', '크루즈 둘러보기')}</a>
+                    <a href="/search">{translateUI('크루즈 둘러보기', 'Browse Cruises')}</a>
                   </Button>
                 </CardContent>
               </Card>
@@ -130,7 +130,7 @@ export default function Home() {
 
             {userBookings && userBookings.length > 3 && (
               <div className="text-center mt-8">
-                <Button variant="outline">{t('home.view-all', '모든 예약 보기')}</Button>
+                <Button variant="outline">{translateUI('모든 예약 보기', 'View All Bookings')}</Button>
               </div>
             )}
           </div>

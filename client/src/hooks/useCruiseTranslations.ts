@@ -1168,5 +1168,11 @@ export function useCruiseTranslations() {
     };
   };
 
-  return { translateCruiseData, translateCruise };
+  // Translate any UI text key by current language
+  const translateUI = (key: string, fallback: string = key): string => {
+    const langTranslations = cruiseTranslations[currentLanguage] || cruiseTranslations['en'];
+    return langTranslations[key] || fallback;
+  };
+
+  return { translateCruiseData, translateCruise, translateUI };
 }
