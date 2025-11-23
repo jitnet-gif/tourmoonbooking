@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Send, MessageCircle, Home, Plane } from 'lucide-react';
+import { Send, MessageCircle, Home, Plane, Calendar } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useCruiseTranslations } from '@/hooks/useCruiseTranslations';
 
@@ -160,17 +160,26 @@ export default function ChatbotPage() {
                       msg.role === 'user'
                         ? 'bg-primary text-white rounded-br-none'
                         : 'bg-muted text-foreground rounded-bl-none'
-                    } ${msg.role === 'assistant' && msg.category === 'schedule' ? 'cursor-pointer hover:shadow-md hover:bg-muted/80 transition-all' : ''}`}
-                    onClick={() => {
-                      if (msg.role === 'assistant' && msg.category === 'schedule') {
-                        navigate('/my-bookings');
-                      }
-                    }}
+                    }`}
                   >
-                    <p className="text-sm">{msg.content}</p>
-                    <span className="text-xs opacity-70">
-                      {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </span>
+                    <div className="flex items-start gap-2">
+                      <div className="flex-1">
+                        <p className="text-sm">{msg.content}</p>
+                        <span className="text-xs opacity-70">
+                          {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      </div>
+                      {msg.role === 'assistant' && msg.category === 'schedule' && (
+                        <button
+                          onClick={() => navigate('/my-bookings')}
+                          className="flex-shrink-0 p-1 hover:bg-primary/20 rounded transition-colors"
+                          title="예약으로 이동"
+                          data-testid={`button-schedule-booking-${index}`}
+                        >
+                          <Calendar className="w-4 h-4 text-primary" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}
