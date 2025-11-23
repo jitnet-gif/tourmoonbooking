@@ -265,6 +265,35 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     '한정': 'Limited',
     '조기예약': 'Early Booking',
     
+    // Travel group tags (Korean to English)
+    '가족여행': 'Family Trip',
+    '가족': 'Family',
+    '연인': 'Couple',
+    '커플': 'Couple',
+    '친구': 'Friends',
+    '단체': 'Group',
+    '신혼': 'Honeymoon',
+    '신혼부부': 'Honeymoon',
+    '아이': 'Kids',
+    '어린이': 'Kids',
+    '유아': 'Toddlers',
+    
+    // Age group tags (Korean to English)
+    '10대': 'Teens',
+    '20대': '20s',
+    '30대': '30s',
+    '40대': '40s',
+    '50대': '50s',
+    '60대': '60s',
+    '시니어': 'Seniors',
+    '고령': 'Seniors',
+    
+    // Gender/Preference tags (Korean to English)
+    '남성': 'Men',
+    '여성': 'Women',
+    '남녀혼성': 'Mixed',
+    '소수자': 'LGBTQ+',
+    
     // English tags (self-mapping to prevent reverse translation)
     'Local Culture Experience': 'Local Culture Experience',
     'Unique Food Culture Exploration': 'Unique Food Culture Exploration',
@@ -311,6 +340,25 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     'New': 'New',
     'Limited': 'Limited',
     'Early Booking': 'Early Booking',
+    'Family Trip': 'Family Trip',
+    'Family': 'Family',
+    'Couple': 'Couple',
+    'Friends': 'Friends',
+    'Group': 'Group',
+    'Honeymoon': 'Honeymoon',
+    'Kids': 'Kids',
+    'Toddlers': 'Toddlers',
+    'Teens': 'Teens',
+    '20s': '20s',
+    '30s': '30s',
+    '40s': '40s',
+    '50s': '50s',
+    '60s': '60s',
+    'Seniors': 'Seniors',
+    'Men': 'Men',
+    'Women': 'Women',
+    'Mixed': 'Mixed',
+    'LGBTQ+': 'LGBTQ+',
     
     // Ports & Cities (English self-mapping to prevent reverse translation)
     'Budapest': 'Budapest',
