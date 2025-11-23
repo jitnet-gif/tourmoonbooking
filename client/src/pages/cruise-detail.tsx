@@ -213,7 +213,7 @@ export default function CruiseDetail() {
                           {cruise.highlights.map((highlight: string, index: number) => (
                             <li key={index} className="flex items-start space-x-2" data-testid={`highlight-${index}`}>
                               <Star className="w-4 h-4 text-yellow-500 mt-0.5 flex-shrink-0" />
-                              <span className="text-sm">{highlight}</span>
+                              <span className="text-sm">{translateCruiseData(highlight)}</span>
                             </li>
                           ))}
                         </ul>
@@ -227,7 +227,7 @@ export default function CruiseDetail() {
                           {cruise.inclusions.map((inclusion: string, index: number) => (
                             <li key={index} className="flex items-center space-x-2" data-testid={`inclusion-${index}`}>
                               <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                              <span className="text-sm">{inclusion}</span>
+                              <span className="text-sm">{translateCruiseData(inclusion)}</span>
                             </li>
                           ))}
                         </ul>
