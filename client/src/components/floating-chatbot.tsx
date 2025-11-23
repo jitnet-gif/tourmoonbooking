@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { MessageCircle, X } from 'lucide-react';
+import { MessageCircle, X, Home } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function FloatingChatbot() {
@@ -20,16 +20,16 @@ export default function FloatingChatbot() {
           className="fixed right-6 top-1/2 transform -translate-y-1/2 z-50 animate-in fade-in slide-in-from-right duration-300"
           data-testid="floating-chatbot-container"
         >
-          <div className="flex flex-col items-center gap-2">
-            {/* Close button */}
-            <button
-              onClick={() => setIsVisible(false)}
-              className="w-8 h-8 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100"
-              data-testid="button-close-chatbot"
-              aria-label="Close chatbot"
+          <div className="flex flex-row items-center gap-3">
+            {/* Home Button */}
+            <Button
+              onClick={() => navigate('/')}
+              className="rounded-full h-12 w-12 p-0 shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-300 bg-slate-500 hover:bg-slate-600 text-white"
+              data-testid="button-floating-home"
+              title="Go to home"
             >
-              <X className="w-4 h-4" />
-            </button>
+              <Home className="w-5 h-5" />
+            </Button>
 
             {/* Main Chat Button */}
             <Button
@@ -42,23 +42,34 @@ export default function FloatingChatbot() {
             </Button>
 
             {/* Tooltip */}
-            <div className="absolute right-16 top-1/2 transform -translate-y-1/2 bg-foreground text-background px-3 py-1 rounded-md text-xs whitespace-nowrap opacity-0 hover:opacity-100 transition-opacity pointer-events-none group-hover:opacity-100">
+            <div className="absolute right-24 top-1/2 transform -translate-y-1/2 bg-foreground text-background px-3 py-1 rounded-md text-xs whitespace-nowrap opacity-0 hover:opacity-100 transition-opacity pointer-events-none">
               24/7 크루즈 상담
             </div>
           </div>
         </div>
       )}
 
-      {/* Show button when hidden */}
+      {/* Show buttons when hidden */}
       {!isVisible && (
-        <button
-          onClick={() => setIsVisible(true)}
-          className="fixed right-6 top-1/2 transform -translate-y-1/2 z-50 w-12 h-12 rounded-full bg-gradient-to-r from-primary to-secondary shadow-lg hover:shadow-xl flex items-center justify-center animate-pulse hover:animate-none transition-all duration-300"
-          data-testid="button-show-chatbot"
-          title="Open chatbot"
-        >
-          <MessageCircle className="w-5 h-5 text-white" />
-        </button>
+        <div className="fixed right-6 top-1/2 transform -translate-y-1/2 z-50 flex flex-row items-center gap-3 animate-in fade-in slide-in-from-right duration-300">
+          <Button
+            onClick={() => navigate('/')}
+            className="rounded-full h-12 w-12 p-0 shadow-lg hover:shadow-xl bg-slate-500 hover:bg-slate-600 text-white flex items-center justify-center"
+            data-testid="button-floating-home-hidden"
+            title="Go to home"
+          >
+            <Home className="w-5 h-5" />
+          </Button>
+          
+          <button
+            onClick={() => setIsVisible(true)}
+            className="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-secondary shadow-lg hover:shadow-xl flex items-center justify-center animate-pulse hover:animate-none transition-all duration-300"
+            data-testid="button-show-chatbot"
+            title="Open chatbot"
+          >
+            <MessageCircle className="w-5 h-5 text-white" />
+          </button>
+        </div>
       )}
     </>
   );
