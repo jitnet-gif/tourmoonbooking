@@ -76,7 +76,11 @@ export default function CurrencySelector() {
           <DropdownMenuItem
             key={currency.code}
             className="flex items-center justify-between cursor-pointer"
-            onClick={() => setCurrency(currency.code)}
+            onClick={() => {
+              setCurrency(currency.code);
+              localStorage.setItem('preferred-currency', currency.code);
+              window.location.reload();
+            }}
             data-testid={`option-currency-${currency.code}`}
           >
             <span className={currentCurrency === currency.code ? 'font-medium' : ''}>
