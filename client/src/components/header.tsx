@@ -16,7 +16,7 @@ import LanguageSelector from "./language-selector";
 import CurrencySelector from "./currency-selector";
 
 export default function Header() {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user } = useAuth() as any;
   const { currentLanguage, currentCurrency } = useI18n();
   const { translateUI } = useCruiseTranslations();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
