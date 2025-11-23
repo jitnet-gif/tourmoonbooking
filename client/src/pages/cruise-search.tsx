@@ -12,9 +12,11 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Calendar, Filter, SlidersHorizontal } from "lucide-react";
 import type { CruiseSailing, CruiseLine } from "@shared/schema";
+import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 
 export default function CruiseSearch() {
   const [location] = useLocation();
+  const { translateCruiseData } = useCruiseTranslations();
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
   
   const [searchParams, setSearchParams] = useState({

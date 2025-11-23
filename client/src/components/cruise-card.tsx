@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, MapPin, Clock, Coins, Ship, Users, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
+import { useI18n } from "@/hooks/useI18n";
 
 interface CruiseCardProps {
   cruise: any;
@@ -11,12 +13,14 @@ interface CruiseCardProps {
 
 export default function CruiseCard({ cruise, featured = false }: CruiseCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const { translateCruiseData } = useCruiseTranslations();
+  const { formatCurrency } = useI18n();
   
-  // Map cruise data to component expectations
-  const cruiseName = cruise.name || 'Cruise';
+  // Map cruise data to component expectations with translations
+  const cruiseName = translateCruiseData(cruise.name) || 'Cruise';
   const cruiseDescription = cruise.description || '';
-  const cruiseLine = cruise.cruiseLine || 'Unknown Cruise Line';
-  const shipName = cruise.shipName || 'Unknown Ship';
+  const cruiseLine = translateCruiseData(cruise.cruiseLine?.name || cruise.cruiseLine) || 'Unknown Cruise Line';
+  const shipName = translateCruiseData(cruise.ship?.name || cruise.shipName) || 'Unknown Ship';
   const duration = cruise.duration || 0;
   const departurePort = cruise.departurePort || 'Unknown Port';
   const departureDate = cruise.departureDate || new Date().toISOString();
@@ -190,7 +194,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
           </div>
           <div className="text-right">
             <div className="text-2xl font-bold text-primary" data-testid={`text-price-${cruise.id}`}>
-              {currency} {basePrice}
+              {formatCurrency(basePrice)}
             </div>
             <div className="text-xs text-muted-foreground">1인당</div>
           </div>

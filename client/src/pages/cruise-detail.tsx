@@ -16,11 +16,15 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar, MapPin, Ship, Users, Clock, Star, Anchor, Utensils, Wifi, Car } from "lucide-react";
+import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
+import { useI18n } from "@/hooks/useI18n";
 
 export default function CruiseDetail() {
   const { id } = useParams();
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
+  const { translateCruiseData } = useCruiseTranslations();
+  const { formatCurrency } = useI18n();
   
   const [selectedCabin, setSelectedCabin] = useState('');
   const [bookingData, setBookingData] = useState({
@@ -165,12 +169,12 @@ export default function CruiseDetail() {
                 </Badge>
               </div>
               <h1 className="text-3xl md:text-4xl font-bold mb-2" data-testid="text-cruise-name">
-                {cruise.name}
+                {translateCruiseData(cruise.name)}
               </h1>
               <div className="flex items-center space-x-4 text-lg">
                 <div className="flex items-center space-x-1">
                   <Ship className="w-5 h-5" />
-                  <span data-testid="text-cruise-line">{cruise.cruiseLine} - {cruise.shipName}</span>
+                  <span data-testid="text-cruise-line">{translateCruiseData(cruise.cruiseLine)} - {translateCruiseData(cruise.shipName)}</span>
                 </div>
                 <div className="flex items-center space-x-1">
                   <Clock className="w-5 h-5" />
@@ -272,7 +276,7 @@ export default function CruiseDetail() {
               <TabsContent value="ship" className="mt-6">
                 <Card>
                   <CardContent className="p-6">
-                    <h3 className="text-xl font-semibold mb-4">About {cruise.shipName}</h3>
+                    <h3 className="text-xl font-semibold mb-4">About {translateCruiseData(cruise.shipName)}</h3>
                     
                     {cruise.shipDetails.images && cruise.shipDetails.images.length > 0 && (
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
@@ -280,7 +284,7 @@ export default function CruiseDetail() {
                           <img
                             key={index}
                             src={image}
-                            alt={`${cruise.shipName} ${index + 1}`}
+                            alt={`${translateCruiseData(cruise.shipName)} ${index + 1}`}
                             className="w-full h-32 object-cover rounded-lg"
                             data-testid={`ship-image-${index}`}
                           />
@@ -362,7 +366,7 @@ export default function CruiseDetail() {
                           </div>
                           <div className="text-right">
                             <div className="text-2xl font-bold" data-testid={`text-cabin-price-${cabin.id}`}>
-                              ${cabin.price}
+                              {formatCurrency(cabin.price)}
                             </div>
                             <div className="text-sm text-muted-foreground">per person</div>
                           </div>
@@ -431,7 +435,7 @@ export default function CruiseDetail() {
                     <span className="text-lg font-semibold">From</span>
                     <div className="text-right">
                       <div className="text-2xl font-bold text-primary" data-testid="text-base-price">
-                        ${cruise.basePrice}
+                        {formatCurrency(cruise.basePrice)}
                       </div>
                       <div className="text-sm text-muted-foreground">per person</div>
                       {cruise.isSpecialOffer && cruise.discountPercentage > 0 && (
@@ -467,7 +471,7 @@ export default function CruiseDetail() {
                             <SelectContent>
                               {cruise.cabinCategories.map((cabin: any) => (
                                 <SelectItem key={cabin.id} value={cabin.id} data-testid={`option-booking-cabin-${cabin.id}`}>
-                                  {cabin.name} - ${cabin.price} per person
+                                  {cabin.name} - {formatCurrency(cabin.price)} per person
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -524,8 +528,8 @@ export default function CruiseDetail() {
                             <div className="flex justify-between items-center">
                               <span className="font-medium">Total Price:</span>
                               <span className="text-xl font-bold" data-testid="text-booking-total">
-                                ${((parseFloat(cruise.cabinCategories.find((c: any) => c.id === selectedCabin)?.price || '0') * bookingData.adults) + 
-                                   (parseFloat(cruise.cabinCategories.find((c: any) => c.id === selectedCabin)?.price || '0') * 0.7 * bookingData.children)).toFixed(2)}
+                                {formatCurrency(((parseFloat(cruise.cabinCategories.find((c: any) => c.id === selectedCabin)?.price || '0') * bookingData.adults) + 
+                                   (parseFloat(cruise.cabinCategories.find((c: any) => c.id === selectedCabin)?.price || '0') * 0.7 * bookingData.children)).toFixed(2))}
                               </span>
                             </div>
                           </div>
