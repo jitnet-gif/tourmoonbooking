@@ -21,6 +21,7 @@ import AdminSailings from "@/pages/admin-sailings";
 import AdminSailingsEdit from "@/pages/admin-sailings-edit";
 import AdminBookings from "@/pages/admin-bookings";
 import AdminBloggers from "@/pages/admin-bloggers";
+import AdminChatbotQA from "@/pages/admin-chatbot-qa";
 import MyBookings from "@/pages/my-bookings";
 import Chatbot from "@/pages/chatbot";
 
@@ -55,6 +56,7 @@ function Router() {
       <Route path="/admin/sailings/:id/edit" component={AdminSailingsEdit} />
       <Route path="/admin/bookings" component={AdminBookings} />
       <Route path="/admin/bloggers" component={AdminBloggers} />
+      <Route path="/admin/chatbot-qa" component={AdminChatbotQA} />
       <Route component={NotFound} />
     </Switch>
   );

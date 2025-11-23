@@ -739,6 +739,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         content: message,
       });
 
+      // Check for cruise schedule queries
+      let cruiseInfo = '';
+      if (message.toLowerCase().includes('일정') || message.toLowerCase().includes('schedule') || 
+          message.toLowerCase().includes('departure') || message.toLowerCase().includes('출발')) {
+        
+        // Search for relevant sailings
+        const cruises = await storage.searchCruises({ limit: 5 });
+        if (cruises.length > 0) {
+          cruiseInfo = '\n\n현재 가능한 크루즈:\n' + 
+            cruises.slice(0, 3).map(c => 
+              `• ${c.name} (${c.cruiseLine}): ${c.departureDate} ~ ${c.returnDate}, ${c.basePrice}$`
+            ).join('\n');
+        }
+      }
+
+      // Search Q&A knowledge base
+      const qaMatches = await storage.searchChatbotQA(message);
+      let qaAnswer = '';
+      if (qaMatches.length > 0) {
+        qaAnswer = `\n\n관련 정보:\n${qaMatches[0].answer}`;
+      }
+
       // Get chat history for context
       const history = await storage.getUserChatHistory(userId, 10);
 
@@ -754,12 +776,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const openai = require('openai');
         const client = new openai.OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
+        const systemPrompt = `You are a helpful cruise travel assistant. Provide expert advice about cruise destinations, booking, itineraries, and travel tips. Be friendly, professional, and knowledgeable about cruises.
+${cruiseInfo ? 'Available cruises: ' + cruiseInfo : ''}
+${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
+
         const response = await client.chat.completions.create({
           model: 'gpt-3.5-turbo',
           messages: [
             {
               role: 'system',
-              content: 'You are a helpful cruise travel assistant. Provide expert advice about cruise destinations, booking, itineraries, and travel tips. Be friendly, professional, and knowledgeable about cruises.',
+              content: systemPrompt,
             },
             ...conversationHistory,
             { role: 'user', content: message },
@@ -771,7 +797,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         aiResponse = response.choices[0]?.message?.content || 'Thank you for your question!';
       } catch (aiError) {
         console.error('OpenAI error:', aiError);
-        aiResponse = 'Thank you for your question about cruises! How can I help you find the perfect cruise experience?';
+        aiResponse = `Thank you for your question about cruises! ${qaAnswer}${cruiseInfo}`;
       }
 
       // Save assistant response
@@ -796,6 +822,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching chat history:", error);
       res.status(500).json({ message: "Failed to fetch chat history" });
+    }
+  });
+
+  // Chatbot Q&A routes (admin)
+  app.post('/api/admin/chatbot-qa', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const qa = await storage.createChatbotQA(req.body);
+      res.status(201).json(qa);
+    } catch (error) {
+      console.error("Error creating Q&A:", error);
+      res.status(500).json({ message: "Failed to create Q&A" });
+    }
+  });
+
+  app.get('/api/admin/chatbot-qa', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const qaList = await storage.getChatbotQA();
+      res.json(qaList);
+    } catch (error) {
+      console.error("Error fetching Q&A:", error);
+      res.status(500).json({ message: "Failed to fetch Q&A" });
+    }
+  });
+
+  app.patch('/api/admin/chatbot-qa/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const qa = await storage.updateChatbotQA(req.params.id, req.body);
+      res.json(qa);
+    } catch (error) {
+      console.error("Error updating Q&A:", error);
+      res.status(500).json({ message: "Failed to update Q&A" });
+    }
+  });
+
+  app.delete('/api/admin/chatbot-qa/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      await storage.deleteChatbotQA(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting Q&A:", error);
+      res.status(500).json({ message: "Failed to delete Q&A" });
     }
   });
 

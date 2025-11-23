@@ -12,6 +12,7 @@ import {
   bloggers,
   blogs,
   chatMessages,
+  chatbotQA,
   type User,
   type UpsertUser,
   type CruiseLine,
@@ -34,6 +35,8 @@ import {
   type InsertBlogger,
   type InsertBlog,
   type InsertChatMessage,
+  type ChatbotQA,
+  type InsertChatbotQA,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, and, or, gte, lte, desc, asc, like, inArray } from "drizzle-orm";
@@ -103,6 +106,13 @@ export interface IStorage {
   // Chat message operations
   saveChatMessage(data: InsertChatMessage): Promise<ChatMessage>;
   getUserChatHistory(userId: string, limit?: number): Promise<ChatMessage[]>;
+
+  // Chatbot Q&A operations (admin)
+  createChatbotQA(data: InsertChatbotQA): Promise<ChatbotQA>;
+  updateChatbotQA(id: string, data: Partial<InsertChatbotQA>): Promise<ChatbotQA>;
+  deleteChatbotQA(id: string): Promise<void>;
+  getChatbotQA(): Promise<ChatbotQA[]>;
+  searchChatbotQA(query: string): Promise<ChatbotQA[]>;
 }
 
 export interface SearchCruisesParams {
@@ -865,6 +875,35 @@ export class DatabaseStorage implements IStorage {
 
   async getUserChatHistory(userId: string, limit: number = 50): Promise<ChatMessage[]> {
     return await db.select().from(chatMessages).where(eq(chatMessages.userId, userId)).orderBy(asc(chatMessages.createdAt)).limit(limit);
+  }
+
+  // Chatbot Q&A operations
+  async createChatbotQA(data: InsertChatbotQA): Promise<ChatbotQA> {
+    const [qa] = await db.insert(chatbotQA).values(data).returning();
+    return qa;
+  }
+
+  async updateChatbotQA(id: string, data: Partial<InsertChatbotQA>): Promise<ChatbotQA> {
+    const [qa] = await db.update(chatbotQA).set({ ...data, updatedAt: new Date() }).where(eq(chatbotQA.id, id)).returning();
+    return qa;
+  }
+
+  async deleteChatbotQA(id: string): Promise<void> {
+    await db.delete(chatbotQA).where(eq(chatbotQA.id, id));
+  }
+
+  async getChatbotQA(): Promise<ChatbotQA[]> {
+    return await db.select().from(chatbotQA).where(eq(chatbotQA.isActive, true)).orderBy(desc(chatbotQA.priority)).limit(50);
+  }
+
+  async searchChatbotQA(query: string): Promise<ChatbotQA[]> {
+    const lowerQuery = query.toLowerCase();
+    const results = await db.select().from(chatbotQA).where(eq(chatbotQA.isActive, true)).limit(10);
+    return results.filter(qa => 
+      qa.question.toLowerCase().includes(lowerQuery) || 
+      qa.answer.toLowerCase().includes(lowerQuery) ||
+      (qa.keywords && qa.keywords.some(kw => kw?.toLowerCase().includes(lowerQuery)))
+    );
   }
 }
 

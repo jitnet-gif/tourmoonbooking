@@ -327,6 +327,19 @@ export const chatMessages = pgTable("chat_messages", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Chatbot Q&A Knowledge Base (for admin)
+export const chatbotQA = pgTable("chatbot_qa", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  question: text("question").notNull(),
+  answer: text("answer").notNull(),
+  category: varchar("category").notNull(), // 'booking', 'schedule', 'amenities', 'general', etc
+  priority: integer("priority").default(0), // Higher priority = shown first
+  isActive: boolean("is_active").default(true),
+  keywords: text("keywords").array(), // For search matching
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Insert schemas
 export const insertBloggerSchema = createInsertSchema(bloggers).omit({
   id: true,
@@ -341,6 +354,12 @@ export const insertBlogSchema = createInsertSchema(blogs).omit({
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   id: true,
   createdAt: true,
+});
+
+export const insertChatbotQASchema = createInsertSchema(chatbotQA).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
 // Type exports
@@ -367,4 +386,6 @@ export type InsertBooking = z.infer<typeof insertBookingSchema>;
 export type InsertBlogger = z.infer<typeof insertBloggerSchema>;
 export type InsertBlog = z.infer<typeof insertBlogSchema>;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
+export type ChatbotQA = typeof chatbotQA.$inferSelect;
+export type InsertChatbotQA = z.infer<typeof insertChatbotQASchema>;
 export type ItineraryPort = typeof itineraryPorts.$inferSelect;
