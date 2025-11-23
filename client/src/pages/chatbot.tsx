@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Send, MessageCircle } from 'lucide-react';
+import { Send, MessageCircle, Home, Plane } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useCruiseTranslations } from '@/hooks/useCruiseTranslations';
 
@@ -35,6 +36,7 @@ const CATEGORIES = [
 ];
 
 export default function ChatbotPage() {
+  const [, navigate] = useLocation();
   const { toast } = useToast();
   const { translateUI } = useCruiseTranslations();
   const [message, setMessage] = useState('');
@@ -105,14 +107,25 @@ export default function ChatbotPage() {
                 <CardDescription>{translateUI('Ask anything about your cruise journey', '크루즈 여행에 대해 무엇이든 물어보세요')}</CardDescription>
               </div>
             </div>
-            <Button
-              variant={showQA ? 'default' : 'outline'}
-              onClick={() => setShowQA(!showQA)}
-              size="sm"
-              data-testid="button-toggle-qa"
-            >
-              {showQA ? '💬 Chat' : '📚 Q&A'}
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant={showQA ? 'default' : 'outline'}
+                onClick={() => setShowQA(!showQA)}
+                size="sm"
+                data-testid="button-toggle-qa"
+              >
+                {showQA ? '💬 Chat' : '📚 Q&A'}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => navigate('/')}
+                size="sm"
+                data-testid="button-home"
+                title="Go to home"
+              >
+                <Home className="w-4 h-4" />
+              </Button>
+            </div>
           </div>
         </CardHeader>
 
@@ -194,9 +207,27 @@ export default function ChatbotPage() {
                     )}
 
                     {!isLoadingQA && qaList.map((qa) => (
-                      <Card key={qa.id} className="p-4" data-testid={`qa-item-${qa.id}`}>
+                      <Card
+                        key={qa.id}
+                        className={`p-4 cursor-pointer transition-all hover:shadow-md ${
+                          selectedCategory === 'booking'
+                            ? 'hover:bg-primary/5 hover:border-primary'
+                            : ''
+                        }`}
+                        onClick={() => {
+                          if (selectedCategory === 'booking') {
+                            navigate('/cruise-search');
+                          }
+                        }}
+                        data-testid={`qa-item-${qa.id}`}
+                      >
                         <div className="space-y-2">
-                          <h4 className="font-semibold text-sm leading-tight">{qa.question}</h4>
+                          <div className="flex items-start justify-between gap-2">
+                            <h4 className="font-semibold text-sm leading-tight flex-1">{qa.question}</h4>
+                            {selectedCategory === 'booking' && (
+                              <Plane className="w-4 h-4 text-primary flex-shrink-0" />
+                            )}
+                          </div>
                           <p className="text-sm text-muted-foreground leading-relaxed">{qa.answer}</p>
                           {qa.keywords && qa.keywords.length > 0 && (
                             <div className="flex flex-wrap gap-1 pt-2">
