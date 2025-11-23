@@ -53,30 +53,57 @@ export function useI18n() {
   }, [currentCurrency]);
 
   const setLanguage = (language: string) => {
+    console.log('🌍 Setting language:', language, 'UserId:', userId);
     setCurrentLanguage(language);
+    localStorage.setItem('preferred-language', language);
     // Clear all query cache to force fresh fetch with new language
     queryClient.clear();
-    // Save to DB if authenticated
+    // Save to DB if authenticated - use localStorage to get latest currency
     if (userId) {
+      const savedCurrency = localStorage.getItem('preferred-currency') || DEFAULT_CURRENCY;
+      console.log('📤 Saving language to DB:', language, 'with currency:', savedCurrency);
       fetch('/api/auth/preferences', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language, currency: currentCurrency }),
-      }).catch(err => console.error('Failed to save language preference:', err));
+        body: JSON.stringify({ language, currency: savedCurrency }),
+      })
+        .then(res => {
+          console.log('✅ Language saved, status:', res.status);
+          return res.json();
+        })
+        .then(data => {
+          console.log('✅ Preferences updated:', data);
+        })
+        .catch(err => console.error('❌ Failed to save language preference:', err));
+    } else {
+      console.log('⚠️ Not authenticated, skipping DB save');
     }
   };
 
   const setCurrency = (currency: string) => {
     setCurrentCurrency(currency);
+    localStorage.setItem('preferred-currency', currency);
     // Clear all query cache to force fresh fetch with new currency
     queryClient.clear();
-    // Save to DB if authenticated
+    // Save to DB if authenticated - use localStorage to get latest language
     if (userId) {
+      const savedLanguage = localStorage.getItem('preferred-language') || DEFAULT_LANGUAGE;
+      console.log('💱 Saving currency to DB:', currency, 'with language:', savedLanguage);
       fetch('/api/auth/preferences', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language: currentLanguage, currency }),
-      }).catch(err => console.error('Failed to save currency preference:', err));
+        body: JSON.stringify({ language: savedLanguage, currency }),
+      })
+        .then(res => {
+          console.log('✅ Currency saved, status:', res.status);
+          return res.json();
+        })
+        .then(data => {
+          console.log('✅ Preferences updated:', data);
+        })
+        .catch(err => console.error('❌ Failed to save currency preference:', err));
+    } else {
+      console.log('⚠️ Not authenticated, skipping DB save');
     }
   };
 

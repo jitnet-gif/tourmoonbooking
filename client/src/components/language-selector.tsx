@@ -67,10 +67,13 @@ export default function LanguageSelector() {
           <DropdownMenuItem
             key={language.code}
             className="flex items-center space-x-2 cursor-pointer"
-            onClick={() => {
+            onClick={async () => {
+              console.log('🔄 Language selector clicked:', language.code);
               setLanguage(language.code);
-              // Force page reload to ensure all components update with new language
-              setTimeout(() => window.location.reload(), 100);
+              // Wait for state update and DB save, then reload
+              await new Promise(resolve => setTimeout(resolve, 500));
+              console.log('🔄 Reloading page...');
+              window.location.reload();
             }}
             data-testid={`option-language-${language.code}`}
           >
