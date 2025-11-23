@@ -2,6 +2,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/hooks/useI18n";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import Header from "@/components/header";
 import HeroCarousel from "@/components/hero-carousel";
 import FeaturedTrips from "@/components/featured-trips";
@@ -11,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { CalendarDays, Ship, MapPin } from "lucide-react";
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user } = useAuth() as any;
   const { t, formatCurrency, currentLanguage, currentCurrency } = useI18n();
   const { translateCruiseData, translateUI } = useCruiseTranslations();
   
@@ -77,7 +78,7 @@ export default function Home() {
             ) : userBookings && userBookings.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {userBookings.slice(0, 3).map((booking: any) => (
-                  <Card key={booking.id} className="hover:shadow-lg transition-shadow">
+                  <Card key={`${booking.id}-${currentLanguage}-${currentCurrency}`} className="hover:shadow-lg transition-shadow">
                     <CardHeader>
                       <CardTitle className="text-lg">{translateCruiseData(booking.cruise.name)}</CardTitle>
                       <div className="text-sm text-muted-foreground">

@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useI18n } from "./useI18n";
 
 // Cruise data translations for different languages
@@ -1426,51 +1427,55 @@ export function useCruiseTranslations() {
     return englishText;
   };
 
-  const translateCruiseData = (text: string | undefined): string => {
-    if (!text) return '';
-    
-    // For ship names: Always show English, add Korean pronunciation for Korean language
-    if (shipNames.includes(text)) {
-      if (currentLanguage === 'ko') {
-        const langTranslations = cruiseTranslations[currentLanguage] || cruiseTranslations['en'];
-        const koreanName = langTranslations[text] || text;
-        return `${text} (${koreanName})`;
+  const translateCruiseData = useMemo(() => {
+    return (text: string | undefined): string => {
+      if (!text) return '';
+      
+      // For ship names: Always show English, add Korean pronunciation for Korean language
+      if (shipNames.includes(text)) {
+        if (currentLanguage === 'ko') {
+          const langTranslations = cruiseTranslations[currentLanguage] || cruiseTranslations['en'];
+          const koreanName = langTranslations[text] || text;
+          return `${text} (${koreanName})`;
+        }
+        return text;
       }
+      
+      // Get translations for current language
+      const langTranslations = cruiseTranslations[currentLanguage] || cruiseTranslations['en'];
+      
+      // Try direct lookup first
+      if (langTranslations[text]) {
+        return langTranslations[text];
+      }
+      
+      // If not found and not English language, try reverse lookup
+      // (for cases where database stores English names but we need to translate them)
+      if (currentLanguage !== 'en') {
+        const enTranslations = cruiseTranslations['en'];
+        // Check if this text maps to a Korean key in English translations
+        const koreanKey = enTranslations[text];
+        if (koreanKey && langTranslations[koreanKey]) {
+          return langTranslations[koreanKey];
+        }
+      }
+      
+      // Return original text if no translation found
       return text;
-    }
-    
-    // Get translations for current language
-    const langTranslations = cruiseTranslations[currentLanguage] || cruiseTranslations['en'];
-    
-    // Try direct lookup first
-    if (langTranslations[text]) {
-      return langTranslations[text];
-    }
-    
-    // If not found and not English language, try reverse lookup
-    // (for cases where database stores English names but we need to translate them)
-    if (currentLanguage !== 'en') {
-      const enTranslations = cruiseTranslations['en'];
-      // Check if this text maps to a Korean key in English translations
-      const koreanKey = enTranslations[text];
-      if (koreanKey && langTranslations[koreanKey]) {
-        return langTranslations[koreanKey];
-      }
-    }
-    
-    // Return original text if no translation found
-    return text;
-  };
-
-  const translateCruise = (cruise: any) => {
-    return {
-      ...cruise,
-      name: translateCruiseData(cruise.name),
-      ship: cruise.ship ? { ...cruise.ship, name: translateCruiseData(cruise.ship.name) } : cruise.ship,
-      region: translateCruiseData(cruise.region),
-      cruiseLine: cruise.cruiseLine ? { ...cruise.cruiseLine, name: translateCruiseData(cruise.cruiseLine.name) } : cruise.cruiseLine,
     };
-  };
+  }, [currentLanguage]);
+
+  const translateCruise = useMemo(() => {
+    return (cruise: any) => {
+      return {
+        ...cruise,
+        name: translateCruiseData(cruise.name),
+        ship: cruise.ship ? { ...cruise.ship, name: translateCruiseData(cruise.ship.name) } : cruise.ship,
+        region: translateCruiseData(cruise.region),
+        cruiseLine: cruise.cruiseLine ? { ...cruise.cruiseLine, name: translateCruiseData(cruise.cruiseLine.name) } : cruise.cruiseLine,
+      };
+    };
+  }, [translateCruiseData]);
 
   return { translateCruiseData, translateCruise, translateUI };
 }
