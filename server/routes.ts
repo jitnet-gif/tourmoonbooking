@@ -742,17 +742,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get chat history for context
       const history = await storage.getUserChatHistory(userId, 10);
 
-      // Generate AI response (stub - to be implemented with OpenAI)
-      const aiResponse = `Thank you for your question about cruises! How can I help you find the perfect cruise experience?`;
+      // Build conversation history for OpenAI
+      const conversationHistory = history.map((msg) => ({
+        role: msg.role as 'user' | 'assistant',
+        content: msg.content,
+      }));
+
+      // Generate AI response using OpenAI
+      let aiResponse = '';
+      try {
+        const openai = require('openai');
+        const client = new openai.OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+        const response = await client.chat.completions.create({
+          model: 'gpt-3.5-turbo',
+          messages: [
+            {
+              role: 'system',
+              content: 'You are a helpful cruise travel assistant. Provide expert advice about cruise destinations, booking, itineraries, and travel tips. Be friendly, professional, and knowledgeable about cruises.',
+            },
+            ...conversationHistory,
+            { role: 'user', content: message },
+          ],
+          temperature: 0.7,
+          max_tokens: 500,
+        });
+
+        aiResponse = response.choices[0]?.message?.content || 'Thank you for your question!';
+      } catch (aiError) {
+        console.error('OpenAI error:', aiError);
+        aiResponse = 'Thank you for your question about cruises! How can I help you find the perfect cruise experience?';
+      }
 
       // Save assistant response
-      const response = await storage.saveChatMessage({
+      const assistantMessage = await storage.saveChatMessage({
         userId,
         role: 'assistant',
         content: aiResponse,
       });
 
-      res.json(response);
+      res.json(assistantMessage);
     } catch (error) {
       console.error("Error in chat:", error);
       res.status(500).json({ message: "Failed to process chat message" });

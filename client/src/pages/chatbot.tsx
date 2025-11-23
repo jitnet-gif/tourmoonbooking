@@ -25,14 +25,18 @@ export default function ChatbotPage() {
   const { isLoading: isLoadingHistory } = useQuery<ChatMessage[]>({
     queryKey: ['/api/chat/history'],
     queryFn: async () => {
-      const data: ChatMessage[] = await apiRequest('/api/chat/history', 'GET');
+      const res = await apiRequest('GET', '/api/chat/history');
+      const data: ChatMessage[] = await res.json();
       setMessages(data);
       return data;
     },
   });
 
   const chatMutation = useMutation<ChatMessage, Error, string>({
-    mutationFn: (msg: string) => apiRequest('/api/chat', 'POST', { message: msg }),
+    mutationFn: async (msg: string) => {
+      const res = await apiRequest('POST', '/api/chat', { message: msg });
+      return res.json();
+    },
     onSuccess: (response: ChatMessage) => {
       setMessages((prev) => [
         ...prev,

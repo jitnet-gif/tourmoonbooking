@@ -48,11 +48,17 @@ export default function AdminBloggersPage() {
 
   const { data: bloggers = [], isLoading } = useQuery<Blogger[]>({
     queryKey: ['/api/bloggers'],
-    queryFn: () => apiRequest('/api/bloggers', 'GET'),
+    queryFn: async () => {
+      const res = await apiRequest('GET', '/api/bloggers');
+      return res.json();
+    },
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: BloggerFormData) => apiRequest('/api/bloggers', 'POST', data),
+    mutationFn: async (data: BloggerFormData) => {
+      const res = await apiRequest('POST', '/api/bloggers', data);
+      return res.json();
+    },
     onSuccess: () => {
       toast({ title: 'Success', description: 'Blogger added successfully' });
       queryClient.invalidateQueries({ queryKey: ['/api/bloggers'] });
@@ -65,7 +71,11 @@ export default function AdminBloggersPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: BloggerFormData) => editingId ? apiRequest(`/api/bloggers/${editingId}`, 'PATCH', data) : Promise.reject(),
+    mutationFn: async (data: BloggerFormData) => {
+      if (!editingId) return Promise.reject('No blogger ID');
+      const res = await apiRequest('PATCH', `/api/bloggers/${editingId}`, data);
+      return res.json();
+    },
     onSuccess: () => {
       toast({ title: 'Success', description: 'Blogger updated successfully' });
       queryClient.invalidateQueries({ queryKey: ['/api/bloggers'] });
@@ -79,7 +89,10 @@ export default function AdminBloggersPage() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiRequest(`/api/bloggers/${id}`, 'DELETE'),
+    mutationFn: async (id: string) => {
+      const res = await apiRequest('DELETE', `/api/bloggers/${id}`);
+      return res.json();
+    },
     onSuccess: () => {
       toast({ title: 'Success', description: 'Blogger deleted successfully' });
       queryClient.invalidateQueries({ queryKey: ['/api/bloggers'] });
