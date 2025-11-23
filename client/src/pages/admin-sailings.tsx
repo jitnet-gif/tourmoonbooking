@@ -24,6 +24,8 @@ interface Sailing {
     duration: number;
     region: string;
     cruiseType: string;
+    tags?: string[];
+    highlights?: string[];
   };
   ship: {
     name: string;
@@ -154,6 +156,27 @@ export default function AdminSailings() {
                     <p className="text-amber-800 font-semibold">할인: {sailing.discountPercentage}%</p>
                   </div>
                 ) : null}
+
+                {/* Tags */}
+                {sailing.itinerary.tags && sailing.itinerary.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1 pt-2 border-t">
+                    {sailing.itinerary.tags.slice(0, 3).map((tag: string, index: number) => (
+                      <Badge 
+                        key={index} 
+                        variant="secondary" 
+                        className="text-xs"
+                        data-testid={`tag-${sailing.id}-${index}`}
+                      >
+                        #{tag}
+                      </Badge>
+                    ))}
+                    {sailing.itinerary.tags.length > 3 && (
+                      <Badge variant="secondary" className="text-xs">
+                        +{sailing.itinerary.tags.length - 3}
+                      </Badge>
+                    )}
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}

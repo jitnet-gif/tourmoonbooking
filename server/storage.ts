@@ -597,6 +597,8 @@ export class DatabaseStorage implements IStorage {
           region: cruiseItineraries.region,
           cruiseType: cruiseItineraries.cruiseType,
           description: cruiseItineraries.description,
+          tags: sql<string[]>`COALESCE(${cruiseItineraries.tags}, ARRAY[]::text[])`,
+          highlights: sql<string[]>`COALESCE(${cruiseItineraries.highlights}, ARRAY[]::text[])`,
         },
         // Ship details
         ship: {
