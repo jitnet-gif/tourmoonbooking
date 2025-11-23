@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import CruiseCard from "./cruise-card";
 import { Calendar, Ship } from "lucide-react";
+import { useI18n } from "@/hooks/useI18n";
 
 export default function FeaturedTrips() {
+  const { t, currentLanguage, currentCurrency } = useI18n();
   const { data: featuredCruises, isLoading } = useQuery({
     queryKey: ["/api/cruises/featured"],
   });
@@ -17,9 +19,9 @@ export default function FeaturedTrips() {
 
   return (
     <section className="py-16 bg-background" data-testid="featured-trips">
-      <div className="max-w-7xl mx-auto px-4">
+      <div key={`${currentLanguage}-${currentCurrency}`} className="max-w-7xl mx-auto px-4">
         <h2 className="text-3xl font-bold text-center mb-12" data-testid="text-featured-trips-title">
-          추천 크루즈
+          {t('home.featured-cruises', '추천 크루즈')}
         </h2>
         
         {isLoading ? (
@@ -59,7 +61,7 @@ export default function FeaturedTrips() {
                 className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3 rounded-lg font-medium transition-colors"
                 data-testid="button-view-all-featured"
               >
-                <a href="/search?isSpecialOffer=true">모든 추천 크루즈 보기</a>
+                <a href="/search?isSpecialOffer=true">{t('home.view-all-featured', '모든 추천 크루즈 보기')}</a>
               </Button>
             </div>
           </>

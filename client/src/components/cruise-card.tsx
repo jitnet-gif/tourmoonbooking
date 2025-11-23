@@ -14,7 +14,7 @@ interface CruiseCardProps {
 export default function CruiseCard({ cruise, featured = false }: CruiseCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const { translateCruiseData } = useCruiseTranslations();
-  const { formatCurrency } = useI18n();
+  const { formatCurrency, currentLanguage, currentCurrency, t } = useI18n();
   
   // Map cruise data to component expectations with translations
   const cruiseName = translateCruiseData(cruise.name) || 'Cruise';
@@ -41,6 +41,12 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
   const prevImage = () => {
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
+
+  const dateFormatter = new Intl.DateTimeFormat(currentLanguage === 'zh-CN' ? 'zh-Hans' : currentLanguage === 'zh-TW' ? 'zh-Hant' : currentLanguage, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  });
   
   return (
     <Card 
@@ -107,7 +113,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
         <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">
           {isSpecialOffer && (
             <Badge className="bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white font-bold px-3 py-1.5 text-sm shadow-lg animate-pulse hover:animate-none transform hover:scale-110 transition-all duration-300 border-2 border-white" data-testid={`badge-special-offer-${cruise.id}`}>
-              🔥 특가
+              🔥 {t('search.special-offer', '특가')}
             </Badge>
           )}
           {discountPercentage > 0 && (
@@ -117,7 +123,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
           )}
           {featured && (
             <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-bold px-3 py-1.5 text-sm shadow-lg transform hover:scale-110 transition-all duration-300 border-2 border-white animate-bounce hover:animate-none" data-testid={`badge-featured-${cruise.id}`}>
-              ⭐ 추천
+              ⭐ {t('search.featured', '추천')}
             </Badge>
           )}
         </div>
@@ -135,7 +141,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
             }`} 
             data-testid={`badge-slots-${cruise.id}`}
           >
-            {availableSlots <= 50 ? '⚡' : availableSlots <= 100 ? '⚠️' : '✅'} 남은 자리 {availableSlots}석
+            {availableSlots <= 50 ? '⚡' : availableSlots <= 100 ? '⚠️' : '✅'} {t('search.remaining-slots', '남은 자리')} {availableSlots}{t('search.seats', '석')}
           </Badge>
         </div>
       </div>
@@ -159,7 +165,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
           <div className="flex items-center space-x-1 text-sm text-muted-foreground mb-3">
             <MapPin className="w-4 h-4" />
             <span data-testid={`text-departure-port-${cruise.id}`}>
-              {departurePort}에서 출발
+              {translateCruiseData(departurePort)} {t('search.departs', '에서 출발')}
             </span>
           </div>
           
@@ -167,13 +173,13 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
             <div className="flex items-center space-x-1">
               <Calendar className="w-4 h-4" />
               <span data-testid={`text-departure-date-${cruise.id}`}>
-                {new Date(departureDate).toLocaleDateString()} - {new Date(returnDate).toLocaleDateString()}
+                {dateFormatter.format(new Date(departureDate))} - {dateFormatter.format(new Date(returnDate))}
               </span>
             </div>
             <div className="flex items-center space-x-1">
               <Clock className="w-4 h-4" />
               <span data-testid={`text-duration-${cruise.id}`}>
-                {duration}박
+                {duration}{t('search.nights', '박')}
               </span>
             </div>
           </div>
@@ -189,14 +195,14 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
           <div className="flex items-center space-x-1 text-sm text-secondary">
             <Coins className="w-4 h-4" />
             <span data-testid={`text-points-${cruise.id}`}>
-              +{Math.floor(parseFloat(basePrice) / 10)} 포인트 적립
+              +{Math.floor(parseFloat(basePrice) / 10)} {t('search.points', '포인트 적립')}
             </span>
           </div>
           <div className="text-right">
             <div className="text-2xl font-bold text-primary" data-testid={`text-price-${cruise.id}`}>
-              {formatCurrency(basePrice)}
+              {formatCurrency(basePrice, currentCurrency)}
             </div>
-            <div className="text-xs text-muted-foreground">1인당</div>
+            <div className="text-xs text-muted-foreground">{t('search.per-person', '1인당')}</div>
           </div>
         </div>
         
@@ -215,7 +221,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
             ))}
             {tags.length > 3 && (
               <Badge variant="secondary" className="text-xs" data-testid={`tag-more-${cruise.id}`}>
-                +{tags.length - 3}개 더
+                +{tags.length - 3}{t('search.more', '개 더')}
               </Badge>
             )}
           </div>
@@ -231,7 +237,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
             }}
             data-testid={`button-view-details-${cruise.id}`}
           >
-            자세히 보기 및 예약
+            {t('search.view-details', '자세히 보기 및 예약')}
           </Button>
         </div>
       </CardContent>
