@@ -163,7 +163,7 @@ export default function ChatbotPage() {
                     } ${msg.role === 'assistant' && msg.category === 'schedule' ? 'cursor-pointer hover:shadow-md hover:bg-muted/80 transition-all' : ''}`}
                     onClick={() => {
                       if (msg.role === 'assistant' && msg.category === 'schedule') {
-                        navigate('/cruise-search');
+                        navigate('/my-bookings');
                       }
                     }}
                   >
