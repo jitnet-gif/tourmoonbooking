@@ -1,5 +1,6 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/hooks/useI18n";
+import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/header";
 import HeroCarousel from "@/components/hero-carousel";
@@ -12,6 +13,7 @@ import { CalendarDays, Ship, MapPin } from "lucide-react";
 export default function Home() {
   const { user } = useAuth();
   const { t, formatCurrency } = useI18n();
+  const { translateCruiseData } = useCruiseTranslations();
   
   const { data: userBookings, isLoading: bookingsLoading } = useQuery({
     queryKey: ["/api/bookings"],
@@ -68,16 +70,16 @@ export default function Home() {
                 {userBookings.slice(0, 3).map((booking: any) => (
                   <Card key={booking.id} className="hover:shadow-lg transition-shadow">
                     <CardHeader>
-                      <CardTitle className="text-lg">{booking.cruise.name}</CardTitle>
+                      <CardTitle className="text-lg">{translateCruiseData(booking.cruise.name)}</CardTitle>
                       <div className="text-sm text-muted-foreground">
-                        예약번호 #{booking.bookingReference}
+                        {t('booking.reference', '예약번호')} #{booking.bookingReference}
                       </div>
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-3">
                         <div className="flex items-center space-x-2 text-sm">
                           <Ship className="w-4 h-4 text-primary" />
-                          <span>{booking.cruise.cruiseLine} - {booking.cruise.shipName}</span>
+                          <span>{booking.cruise.cruiseLine} - {translateCruiseData(booking.cruise.shipName)}</span>
                         </div>
                         <div className="flex items-center space-x-2 text-sm">
                           <CalendarDays className="w-4 h-4 text-primary" />
@@ -85,7 +87,7 @@ export default function Home() {
                         </div>
                         <div className="flex items-center space-x-2 text-sm">
                           <MapPin className="w-4 h-4 text-primary" />
-                          <span>{booking.cruise.departurePort}</span>
+                          <span>{translateCruiseData(booking.cruise.departurePort)}</span>
                         </div>
                         <div className="pt-2 border-t">
                           <div className="flex justify-between items-center">

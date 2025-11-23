@@ -6,6 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Anchor, Calendar, Users, DollarSign } from "lucide-react";
 import { format } from "date-fns";
 import { useI18n } from "@/hooks/useI18n";
+import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
+import Header from "@/components/header";
+import Footer from "@/components/footer";
 
 interface Booking {
   id: string;
@@ -34,7 +37,8 @@ interface Booking {
 
 export default function MyBookings() {
   const [, setLocation] = useLocation();
-  const { formatCurrency } = useI18n();
+  const { formatCurrency, t } = useI18n();
+  const { translateCruiseData } = useCruiseTranslations();
 
   const { data: bookings = [], isLoading } = useQuery<Booking[]>({
     queryKey: ["/api/bookings"],
@@ -45,7 +49,7 @@ export default function MyBookings() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">로딩 중...</p>
+          <p className="mt-4 text-muted-foreground">{t('booking.loading', '로딩 중...')}</p>
         </div>
       </div>
     );
@@ -53,8 +57,9 @@ export default function MyBookings() {
 
   return (
     <div className="min-h-screen bg-background">
+      <Header />
       {/* Header */}
-      <header className="bg-white border-b sticky top-0 z-40">
+      <header className="bg-white border-b sticky top-4 z-40">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -65,11 +70,11 @@ export default function MyBookings() {
                 data-testid="button-back"
               >
                 <ArrowLeft className="w-4 h-4" />
-                홈으로
+                {t('booking.back', '홈으로')}
               </Button>
               <div className="flex items-center gap-2">
                 <Anchor className="w-6 h-6 text-primary" />
-                <h1 className="text-2xl font-bold">내 예약</h1>
+                <h1 className="text-2xl font-bold">{t('nav.my-bookings', '내 예약')}</h1>
               </div>
             </div>
           </div>
@@ -82,14 +87,14 @@ export default function MyBookings() {
           <Card>
             <CardContent className="py-12 text-center">
               <Anchor className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground text-lg">예약 내역이 없습니다.</p>
-              <p className="text-sm text-muted-foreground mt-2">크루즈를 검색하고 예약해보세요.</p>
+              <p className="text-muted-foreground text-lg">{t('booking.no-bookings', '예약 내역이 없습니다.')}</p>
+              <p className="text-sm text-muted-foreground mt-2">{t('booking.no-search', '크루즈를 검색하고 예약해보세요.')}</p>
               <Button
                 onClick={() => setLocation("/search")}
                 className="mt-4"
                 data-testid="button-search-cruises"
               >
-                크루즈 검색하기
+                {t('booking.search-button', '크루즈 검색하기')}
               </Button>
             </CardContent>
           </Card>
@@ -101,17 +106,17 @@ export default function MyBookings() {
                   <div className="flex items-start justify-between">
                     <div>
                       <CardTitle className="text-lg">
-                        {booking.cruise?.name || "크루즈 정보"}
+                        {translateCruiseData(booking.cruise?.name) || t('booking.no-bookings', '예약 정보')}
                       </CardTitle>
                       <p className="text-sm text-muted-foreground mt-1">
-                        배: {booking.cruise?.ship?.name || "미정"}
+                        {t('booking.ship', '배')}: {translateCruiseData(booking.cruise?.ship?.name) || t('booking.pending', '미정')}
                       </p>
                     </div>
                     <Badge 
                       variant={booking.status === 'confirmed' ? 'default' : 'secondary'}
                       data-testid={`badge-status-${booking.id}`}
                     >
-                      {booking.status === 'confirmed' ? '확정됨' : '대기중'}
+                      {booking.status === 'confirmed' ? t('booking.confirmed', '확정됨') : t('booking.pending', '대기중')}
                     </Badge>
                   </div>
                 </CardHeader>
@@ -122,11 +127,11 @@ export default function MyBookings() {
                     <div className="flex gap-3">
                       <Calendar className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm text-muted-foreground">출발일</p>
+                        <p className="text-sm text-muted-foreground">{t('booking.departure', '출발일')}</p>
                         <p className="font-semibold">
                           {booking.sailing?.departureDate
-                            ? format(new Date(booking.sailing.departureDate), "yyyy년 MM월 dd일")
-                            : "미정"}
+                            ? format(new Date(booking.sailing.departureDate), "yyyy年 MM月 dd日")
+                            : t('booking.pending', '미정')}
                         </p>
                       </div>
                     </div>
@@ -135,11 +140,11 @@ export default function MyBookings() {
                     <div className="flex gap-3">
                       <Anchor className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm text-muted-foreground">귀항일</p>
+                        <p className="text-sm text-muted-foreground">{t('booking.return', '귀항일')}</p>
                         <p className="font-semibold">
                           {booking.sailing?.returnDate
-                            ? format(new Date(booking.sailing.returnDate), "yyyy년 MM월 dd일")
-                            : "미정"}
+                            ? format(new Date(booking.sailing.returnDate), "yyyy年 MM月 dd日")
+                            : t('booking.pending', '미정')}
                         </p>
                       </div>
                     </div>
