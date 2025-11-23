@@ -38,7 +38,7 @@ export default function AdminSailingsEdit() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { isAdmin, isLoading } = useAdmin();
-  const [isGeneratingImages, setIsGeneratingImages] = useState(false);
+  const [generatedImages, setGeneratedImages] = useState<string[]>([]);
 
   // Fetch sailing details
   const { data: sailings = [] } = useQuery<Sailing[]>({
@@ -60,11 +60,19 @@ export default function AdminSailingsEdit() {
       return res.json();
     },
     onSuccess: (data) => {
-      toast({ title: 'Success', description: `${data.images?.length || 0}개의 이미지가 생성되었습니다!` });
+      setGeneratedImages(data.images || []);
+      toast({ 
+        title: 'Success', 
+        description: `${data.images?.length || 0}개의 이미지가 생성되었습니다! ${data.message || ''}` 
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/sailings"] });
     },
-    onError: () => {
-      toast({ title: 'Error', description: 'Failed to generate images', variant: 'destructive' });
+    onError: (error: any) => {
+      toast({ 
+        title: 'Error', 
+        description: error?.message || 'Failed to generate images', 
+        variant: 'destructive' 
+      });
     }
   });
 
@@ -278,16 +286,24 @@ export default function AdminSailingsEdit() {
                       {Array.from({ length: 3 }).map((_, idx) => (
                         <div
                           key={idx}
-                          className="aspect-video bg-muted rounded overflow-hidden border-2 border-dashed border-muted-foreground/30"
+                          className="aspect-video bg-muted rounded overflow-hidden border-2 border-dashed border-muted-foreground/30 relative"
                           data-testid={`image-preview-${idx}`}
                         >
-                          <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
-                            {generateImagesMutation.isPending ? (
-                              <Loader2 className="w-4 h-4 animate-spin" />
-                            ) : (
-                              `이미지 ${idx + 1}`
-                            )}
-                          </div>
+                          {generatedImages[idx] ? (
+                            <img 
+                              src={generatedImages[idx]} 
+                              alt={`Generated image ${idx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
+                              {generateImagesMutation.isPending ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                `이미지 ${idx + 1}`
+                              )}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>

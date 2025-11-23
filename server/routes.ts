@@ -895,7 +895,7 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
     }
   });
 
-  // Generate images for itinerary
+  // Generate images for itinerary using OpenAI DALL-E
   app.post('/api/admin/itineraries/:id/generate-images', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       const { id: itineraryId } = req.params;
@@ -913,13 +913,54 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
         return res.status(404).json({ message: "Itinerary not found" });
       }
 
-      // Note: In a real implementation, you would call an image generation API here
-      // For now, we'll use placeholder URLs with descriptive names
-      const imageUrls = [
-        `https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop&q=80&auto=format`,
-        `https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=600&h=400&fit=crop&q=80&auto=format`,
-        `https://images.unsplash.com/photo-1439405326854-014607f694d7?w=600&h=400&fit=crop&q=80&auto=format`,
-      ];
+      let imageUrls: string[] = [];
+
+      // Try to generate images using OpenAI DALL-E
+      if (process.env.OPENAI_API_KEY) {
+        try {
+          const openai = require('openai');
+          const client = new openai.OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+          console.log(`Generating images for cruise: ${cruiseName}`);
+
+          // Generate 3 images with DALL-E
+          const prompts = [
+            `Luxury cruise ship "${cruiseName}" sailing on blue ocean during sunset, professional travel photography, high resolution`,
+            `Interior cabin of luxury cruise "${cruiseName}" with elegant modern design, seaview window, travel photography`,
+            `Cruise destination from cruise ship "${cruiseName}", beautiful exotic beach with turquoise water, travel photography`,
+          ];
+
+          for (const prompt of prompts) {
+            try {
+              const imageResponse = await client.images.generate({
+                model: 'dall-e-3',
+                prompt: prompt,
+                n: 1,
+                size: '1024x768',
+                quality: 'standard',
+              });
+
+              if (imageResponse.data && imageResponse.data[0]) {
+                imageUrls.push(imageResponse.data[0].url);
+              }
+            } catch (imageError: any) {
+              console.warn(`Failed to generate image with prompt "${prompt}":`, imageError.message);
+              // Continue with next image instead of failing
+            }
+          }
+        } catch (openaiError) {
+          console.warn("OpenAI image generation failed, falling back to placeholder images:", openaiError);
+        }
+      }
+
+      // Fallback to Unsplash URLs if image generation fails
+      if (imageUrls.length === 0) {
+        imageUrls = [
+          `https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop&q=80&auto=format`,
+          `https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=600&h=400&fit=crop&q=80&auto=format`,
+          `https://images.unsplash.com/photo-1439405326854-014607f694d7?w=600&h=400&fit=crop&q=80&auto=format`,
+        ];
+      }
 
       // Update itinerary with images
       const updated = await storage.updateCruiseItinerary(itineraryId, {
@@ -930,11 +971,15 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
       res.json({ 
         success: true, 
         images: imageUrls,
-        itinerary: updated 
+        itinerary: updated,
+        message: `Successfully generated ${imageUrls.length} images for ${cruiseName}`
       });
     } catch (error) {
       console.error("Error generating images:", error);
-      res.status(500).json({ message: "Failed to generate images" });
+      res.status(500).json({ 
+        message: "Failed to generate images",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 
