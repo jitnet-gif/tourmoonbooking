@@ -201,7 +201,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
         
         {/* Description */}
         <p className="text-sm text-muted-foreground mb-4 line-clamp-3" data-testid={`text-description-${cruise.id}`}>
-          {cruiseDescription}
+          {translateUI(cruiseDescription, cruiseDescription)}
         </p>
         
         {/* Price & Points */}
