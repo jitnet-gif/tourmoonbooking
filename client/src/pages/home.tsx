@@ -102,6 +102,18 @@ export default function Home() {
                           <span>{translateCruiseData(booking.cruise.departurePort)}</span>
                         </div>
                         <div className="pt-2 border-t space-y-3">
+                          {/* Price and Status */}
+                          <div className="flex justify-between items-center">
+                            <span className={`text-xs px-2 py-1 rounded-full ${
+                              booking.status === 'confirmed' ? 'bg-green-100 text-green-800' :
+                              booking.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                              'bg-red-100 text-red-800'
+                            }`}>
+                              {t(`booking.${booking.status}`, booking.status.charAt(0).toUpperCase() + booking.status.slice(1))}
+                            </span>
+                            <span className="font-semibold">{formatCurrency(booking.totalPrice, currentCurrency)}</span>
+                          </div>
+
                           {/* Payment Button for Pending Bookings */}
                           {booking.status === 'pending' && (
                             <Button 
@@ -114,18 +126,6 @@ export default function Home() {
                               {translateUI('결제하기', 'Pay Now')}
                             </Button>
                           )}
-                          
-                          {/* Price and Status */}
-                          <div className="flex justify-between items-center">
-                            <span className={`text-xs px-2 py-1 rounded-full ${
-                              booking.status === 'confirmed' ? 'bg-green-100 text-green-800' :
-                              booking.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                              'bg-red-100 text-red-800'
-                            }`}>
-                              {t(`booking.${booking.status}`, booking.status.charAt(0).toUpperCase() + booking.status.slice(1))}
-                            </span>
-                            <span className="font-semibold">{formatCurrency(booking.totalPrice, currentCurrency)}</span>
-                          </div>
                         </div>
                       </div>
                     </CardContent>
