@@ -22,6 +22,7 @@ import AdminSailingsEdit from "@/pages/admin-sailings-edit";
 import AdminBookings from "@/pages/admin-bookings";
 import AdminBloggers from "@/pages/admin-bloggers";
 import AdminChatbotQA from "@/pages/admin-chatbot-qa";
+import BloggerProfile from "@/pages/blogger-profile";
 import MyBookings from "@/pages/my-bookings";
 import Chatbot from "@/pages/chatbot";
 import Payment from "@/pages/payment";
@@ -42,6 +43,7 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/search" component={CruiseSearch} />
           <Route path="/cruise/:id" component={CruiseDetail} />
+          <Route path="/blogger/:id" component={BloggerProfile} />
           <Route path="/bookings" component={MyBookings} />
           <Route path="/chatbot" component={Chatbot} />
           <Route path="/payment" component={Payment} />

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useRoute } from 'wouter';
 import { apiRequest } from '@/lib/queryClient';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -32,11 +33,9 @@ interface Blog {
   createdAt: string;
 }
 
-interface BloggerProfilePageProps {
-  bloggerId: string;
-}
-
-export default function BloggerProfilePage({ bloggerId }: BloggerProfilePageProps) {
+export default function BloggerProfilePage() {
+  const [match, params] = useRoute('/blogger/:id');
+  const bloggerId = match ? params?.id : null;
   const { translateUI } = useCruiseTranslations();
 
   const { data: blogger, isLoading: bloggerLoading } = useQuery<Blogger>({
@@ -55,16 +54,16 @@ export default function BloggerProfilePage({ bloggerId }: BloggerProfilePageProp
     },
   });
 
-  if (bloggerLoading) {
-    return <div className="py-8 text-center">{translateUI('Loading...', '로딩 중...')}</div>;
+  if (!bloggerId || bloggerLoading) {
+    return <div className="py-8 text-center">{translateUI('로딩 중...', 'Loading...')}</div>;
   }
 
   if (!blogger) {
-    return <div className="py-8 text-center text-muted-foreground">{translateUI('Blogger not found', '블로거를 찾을 수 없습니다')}</div>;
+    return <div className="py-8 text-center text-muted-foreground">{translateUI('블로거를 찾을 수 없습니다', 'Blogger not found')}</div>;
   }
 
   return (
-    <div className="space-y-8 py-8">
+    <div className="space-y-8 py-8 max-w-4xl mx-auto px-4">
       {/* Blogger Profile */}
       <Card>
         <CardHeader>
