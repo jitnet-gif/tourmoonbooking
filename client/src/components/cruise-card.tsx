@@ -207,6 +207,11 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
               {formatCurrency(basePrice, currentCurrency)}
             </div>
             <div className="text-xs text-muted-foreground">{translateUI('1인당', 'per person')}</div>
+            {duration > 0 && (
+              <div className="text-xs text-secondary mt-1" data-testid={`text-price-per-day-${cruise.id}`}>
+                {formatCurrency((parseFloat(basePrice) / duration).toString(), currentCurrency)} / {translateUI('일', 'day')}
+              </div>
+            )}
           </div>
         </div>
         

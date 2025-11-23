@@ -305,7 +305,7 @@ export default function CruiseSearch() {
             {cruises.length > 0 ? (
               <div className="grid grid-cols-1 gap-6">
                 {cruises.map((cruise: any) => (
-                  <CruiseCard key={cruise.id} cruise={cruise} />
+                  <CruiseCard key={`${cruise.id}-${currentLanguage}-${currentCurrency}`} cruise={cruise} />
                 ))}
               </div>
             ) : !cruisesLoading && (

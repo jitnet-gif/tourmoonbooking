@@ -52,7 +52,7 @@ export default function FeaturedTrips() {
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {displayedCruises.map((cruise: any) => (
-                <CruiseCard key={cruise.id} cruise={cruise} featured />
+                <CruiseCard key={`${cruise.id}-${currentLanguage}-${currentCurrency}`} cruise={cruise} featured />
               ))}
             </div>
             
