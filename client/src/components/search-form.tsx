@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { useI18n } from "@/hooks/useI18n";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -8,14 +9,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Calendar, MapPin, Users, Ship, Droplets, Star, Search } from "lucide-react";
 
-const searchTabs = [
-  { id: 'ocean', label: '오션 크루즈', icon: Ship },
-  { id: 'river', label: '리버 크루즈', icon: Droplets },
-  { id: 'special', label: '특가 상품', icon: Star },
-];
-
 export default function SearchForm() {
   const [, setLocation] = useLocation();
+  const { t } = useI18n();
+  
+  const searchTabs = useMemo(() => [
+    { id: 'ocean', label: t('nav.ocean-cruise', '오션 크루즈'), icon: Ship },
+    { id: 'river', label: t('nav.river-cruise', '리버 크루즈'), icon: Droplets },
+    { id: 'special', label: t('nav.special-offers', '특가 상품'), icon: Star },
+  ], [t]);
   const [activeTab, setActiveTab] = useState('ocean');
   const [formData, setFormData] = useState({
     destination: '',
@@ -92,7 +94,7 @@ export default function SearchForm() {
             {/* Destination */}
             <div className="space-y-2">
               <Label className="text-sm font-medium text-muted-foreground">
-                목적지
+                {t('search.destination', '목적지')}
               </Label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
@@ -101,10 +103,10 @@ export default function SearchForm() {
                   onValueChange={(value) => setFormData(prev => ({ ...prev, region: value }))}
                 >
                   <SelectTrigger className="pl-10" data-testid="select-destination">
-                    <SelectValue placeholder="목적지 선택" />
+                    <SelectValue placeholder={t('search.select-destination', '목적지 선택')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="any" data-testid="option-any-destination">모든 목적지</SelectItem>
+                    <SelectItem value="any" data-testid="option-any-destination">{t('search.all-destinations', '모든 목적지')}</SelectItem>
                     {Array.isArray(regions) && regions.map((region: string) => (
                       <SelectItem key={region} value={region} data-testid={`option-region-${region}`}>
                         {region}
@@ -118,7 +120,7 @@ export default function SearchForm() {
             {/* Sailing Dates */}
             <div className="space-y-2">
               <Label className="text-sm font-medium text-muted-foreground">
-                출항일
+                {t('search.sailing-dates', '출항일')}
               </Label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />

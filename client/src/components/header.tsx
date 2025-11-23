@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/hooks/useI18n";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,15 +16,16 @@ import CurrencySelector from "./currency-selector";
 
 export default function Header() {
   const { isAuthenticated, user } = useAuth();
+  const { t } = useI18n();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navItems = [
-    { href: "/search?cruiseType=Ocean", label: "오션 크루즈" },
-    { href: "/search?cruiseType=River", label: "리버 크루즈" },
-    { href: "/search?isSpecialOffer=true", label: "특가 상품" },
-    { href: "/bookings", label: "내 예약" },
-    { href: "/blog", label: "블로그" },
-  ];
+  const navItems = useMemo(() => [
+    { href: "/search?cruiseType=Ocean", label: t('nav.ocean-cruise', '오션 크루즈') },
+    { href: "/search?cruiseType=River", label: t('nav.river-cruise', '리버 크루즈') },
+    { href: "/search?isSpecialOffer=true", label: t('nav.special-offers', '특가 상품') },
+    { href: "/bookings", label: t('nav.my-bookings', '내 예약') },
+    { href: "/blog", label: t('nav.blog', '블로그') },
+  ], [t]);
 
   return (
     <header className="bg-white shadow-sm border-b border-border sticky top-0 z-50" data-testid="header">
@@ -96,19 +98,19 @@ export default function Header() {
                   <DropdownMenuItem asChild>
                     <a href="/bookings" className="cursor-pointer" data-testid="link-my-bookings">
                       <BookOpen className="mr-2 h-4 w-4" />
-                      <span>내 예약</span>
+                      <span>{t('nav.my-bookings', '내 예약')}</span>
                     </a>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <a href="/profile" className="cursor-pointer" data-testid="link-profile">
                       <Settings className="mr-2 h-4 w-4" />
-                      <span>프로필</span>
+                      <span>{t('user.profile', '프로필')}</span>
                     </a>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <a href="/api/logout" className="cursor-pointer" data-testid="link-logout">
                       <LogOut className="mr-2 h-4 w-4" />
-                      <span>로그아웃</span>
+                      <span>{t('user.logout', '로그아웃')}</span>
                     </a>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -118,11 +120,11 @@ export default function Header() {
                 <Button variant="ghost" asChild data-testid="button-login">
                   <a href="/api/login" className="flex items-center space-x-1">
                     <User className="w-4 h-4" />
-                    <span>로그인</span>
+                    <span>{t('user.login', '로그인')}</span>
                   </a>
                 </Button>
                 <Button asChild data-testid="button-signup">
-                  <a href="/api/login">회원가입</a>
+                  <a href="/api/login">{t('user.signup', '회원가입')}</a>
                 </Button>
               </div>
             )}
@@ -167,10 +169,10 @@ export default function Header() {
                     {!isAuthenticated && (
                       <div className="space-y-2">
                         <Button variant="outline" asChild className="w-full" data-testid="button-mobile-login">
-                          <a href="/api/login">로그인</a>
+                          <a href="/api/login">{t('user.login', '로그인')}</a>
                         </Button>
                         <Button asChild className="w-full" data-testid="button-mobile-signup">
-                          <a href="/api/login">회원가입</a>
+                          <a href="/api/login">{t('user.signup', '회원가입')}</a>
                         </Button>
                       </div>
                     )}

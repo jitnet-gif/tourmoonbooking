@@ -34,7 +34,6 @@ const languages = [
   { code: 'no', name: 'Norsk', flag: '🇳🇴' },
   { code: 'da', name: 'Dansk', flag: '🇩🇰' },
   { code: 'nl', name: 'Nederlands', flag: '🇳🇱' },
-  { code: 'pl', name: 'Polski', flag: '🇵🇱' },
   { code: 'cs', name: 'Čeština', flag: '🇨🇿' },
   { code: 'hu', name: 'Magyar', flag: '🇭🇺' },
   { code: 'ro', name: 'Română', flag: '🇷🇴' },
