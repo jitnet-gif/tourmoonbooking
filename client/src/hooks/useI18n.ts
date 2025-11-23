@@ -34,6 +34,48 @@ export function useI18n() {
     setCurrentCurrency(currency);
   };
 
+  // Exchange rates relative to KRW (1 KRW = X foreign currency)
+  // Base: 1 KRW = rates[currency]
+  const exchangeRates: Record<string, number> = {
+    KRW: 1,
+    USD: 0.00073,
+    EUR: 0.00067,
+    GBP: 0.00058,
+    JPY: 0.11,
+    CNY: 0.0053,
+    HKD: 0.0057,
+    TWD: 0.023,
+    SGD: 0.00098,
+    IDR: 11.5,
+    VND: 18.5,
+    THB: 0.025,
+    PHP: 0.042,
+    MYR: 0.0031,
+    AUD: 0.0011,
+    CAD: 0.0010,
+    NZD: 0.0013,
+    CHF: 0.00065,
+    SEK: 0.0077,
+    NOK: 0.0078,
+    DKK: 0.0050,
+    AED: 0.0027,
+    SAR: 0.0027,
+    INR: 0.061,
+    BRL: 0.0043,
+    MXN: 0.013,
+    ZAR: 0.013,
+    TRY: 0.024,
+    RUB: 0.073,
+    PLN: 0.0029,
+    CZK: 0.017,
+    HUF: 0.28,
+    RON: 0.0032,
+    BGN: 0.0013,
+    HRK: 0.0050,
+    ILS: 0.0027,
+    EGP: 0.036,
+  };
+
   // Translation function - supports 30+ languages
   const t = (key: string, fallback?: string) => {
     const translations: Record<string, Record<string, string>> = {
@@ -267,17 +309,25 @@ export function useI18n() {
     return translations[currentLanguage]?.[key] || translations['en']?.[key] || fallback || key;
   };
 
-  const formatCurrency = (amount: number | string, currency?: string) => {
+  const formatCurrency = (amount: number | string, currency?: string, sourceBaseCurrency: string = 'KRW') => {
     const currencyCode = currency || currentCurrency;
-    const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+    let numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+    
+    // Convert from source base currency (KRW) to target currency
+    if (sourceBaseCurrency !== currencyCode) {
+      const sourceRate = exchangeRates[sourceBaseCurrency] || 1;
+      const targetRate = exchangeRates[currencyCode] || 1;
+      // Convert: KRW amount -> base unit -> target currency
+      numAmount = (numAmount / sourceRate) * targetRate;
+    }
     
     try {
       // Format with Intl.NumberFormat which automatically adds thousand separators (commas)
       return new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: currencyCode,
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: currencyCode === 'JPY' || currencyCode === 'KRW' ? 0 : 2,
+        maximumFractionDigits: currencyCode === 'JPY' || currencyCode === 'KRW' ? 0 : 2,
       }).format(numAmount);
     } catch (error) {
       // Fallback for unsupported currencies with comma formatting
@@ -323,8 +373,8 @@ export function useI18n() {
       
       // Format number with comma separators for thousands
       const formattedNumber = numAmount.toLocaleString('en-US', {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: currencyCode === 'JPY' || currencyCode === 'KRW' ? 0 : 2,
+        maximumFractionDigits: currencyCode === 'JPY' || currencyCode === 'KRW' ? 0 : 2,
       });
       
       return `${symbols[currencyCode] || currencyCode} ${formattedNumber}`;
