@@ -1022,6 +1022,24 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
     }
   });
 
+  // Get all Q&A knowledge base (public, for chatbot UI)
+  app.get('/api/chat/qa', isAuthenticated, async (req: any, res) => {
+    try {
+      const allQA = await storage.getChatbotQA();
+      const category = req.query.category as string | undefined;
+      
+      if (category) {
+        const filtered = allQA.filter((qa: any) => qa.category === category);
+        res.json(filtered);
+      } else {
+        res.json(allQA);
+      }
+    } catch (error) {
+      console.error("Error fetching Q&A knowledge base:", error);
+      res.status(500).json({ message: "Failed to fetch Q&A" });
+    }
+  });
+
   // Chatbot Q&A routes (admin)
   // Admin Booking Management
   app.get('/api/admin/bookings', isAuthenticated, isAdmin, async (req: any, res) => {

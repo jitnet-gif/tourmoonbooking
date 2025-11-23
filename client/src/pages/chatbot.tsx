@@ -4,6 +4,7 @@ import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Send, MessageCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useCruiseTranslations } from '@/hooks/useCruiseTranslations';
@@ -15,11 +16,31 @@ interface ChatMessage {
   createdAt: string;
 }
 
+interface QAItem {
+  id: string;
+  question: string;
+  answer: string;
+  category: string;
+  priority: number;
+  keywords?: string[];
+}
+
+const CATEGORIES = [
+  { value: 'booking', label: 'Booking (예약)', labelKo: '예약' },
+  { value: 'schedule', label: 'Schedule (일정)', labelKo: '일정' },
+  { value: 'amenities', label: 'Amenities (편의시설)', labelKo: '편의시설' },
+  { value: 'pricing', label: 'Pricing (가격)', labelKo: '가격' },
+  { value: 'general', label: 'General (일반)', labelKo: '일반' },
+  { value: 'policies', label: 'Policies (정책)', labelKo: '정책' },
+];
+
 export default function ChatbotPage() {
   const { toast } = useToast();
   const { translateUI } = useCruiseTranslations();
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState('booking');
+  const [showQA, setShowQA] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { isLoading: isLoadingHistory } = useQuery<ChatMessage[]>({
@@ -29,6 +50,14 @@ export default function ChatbotPage() {
       const data: ChatMessage[] = await res.json();
       setMessages(data);
       return data;
+    },
+  });
+
+  const { data: qaList = [], isLoading: isLoadingQA } = useQuery<QAItem[]>({
+    queryKey: ['/api/chat/qa', selectedCategory],
+    queryFn: async () => {
+      const res = await apiRequest('GET', `/api/chat/qa?category=${selectedCategory}`);
+      return res.json();
     },
   });
 
@@ -65,60 +94,130 @@ export default function ChatbotPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto py-8 px-4">
-      <Card className="h-[600px] flex flex-col">
+    <div className="max-w-4xl mx-auto py-8 px-4">
+      <Card className="h-full min-h-[700px] flex flex-col">
         <CardHeader className="border-b">
-          <div className="flex items-center gap-2">
-            <MessageCircle className="w-6 h-6 text-primary" />
-            <div>
-              <CardTitle>{translateUI('24/7 Cruise Consultation Bot', '24시간 크루즈 상담봇')}</CardTitle>
-              <CardDescription>{translateUI('Ask anything about your cruise journey', '크루즈 여행에 대해 무엇이든 물어보세요')}</CardDescription>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <MessageCircle className="w-6 h-6 text-primary" />
+              <div>
+                <CardTitle>{translateUI('24/7 Cruise Consultation Bot', '24시간 크루즈 상담봇')}</CardTitle>
+                <CardDescription>{translateUI('Ask anything about your cruise journey', '크루즈 여행에 대해 무엇이든 물어보세요')}</CardDescription>
+              </div>
             </div>
+            <Button
+              variant={showQA ? 'default' : 'outline'}
+              onClick={() => setShowQA(!showQA)}
+              size="sm"
+              data-testid="button-toggle-qa"
+            >
+              {showQA ? '💬 Chat' : '📚 Q&A'}
+            </Button>
           </div>
         </CardHeader>
 
-        <CardContent className="flex-1 overflow-y-auto py-4 space-y-4">
-          {messages.length === 0 && !isLoadingHistory && (
-            <div className="flex flex-col items-center justify-center h-full text-center">
-              <MessageCircle className="w-12 h-12 text-muted-foreground mb-2" />
-              <p className="text-muted-foreground">{translateUI('Start a conversation about cruise destinations, bookings, and more!', '크루즈 목적지, 예약 등에 대해 대화를 시작하세요!')}</p>
-            </div>
-          )}
-
-          {messages.map((msg, index) => (
-            <div
-              key={index}
-              className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              data-testid={`message-${index}`}
-            >
-              <div
-                className={`max-w-xs px-4 py-2 rounded-lg ${
-                  msg.role === 'user'
-                    ? 'bg-primary text-white rounded-br-none'
-                    : 'bg-muted text-foreground rounded-bl-none'
-                }`}
-              >
-                <p className="text-sm">{msg.content}</p>
-                <span className="text-xs opacity-70">
-                  {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </span>
-              </div>
-            </div>
-          ))}
-
-          {chatMutation.isPending && (
-            <div className="flex justify-start">
-              <div className="bg-muted px-4 py-2 rounded-lg rounded-bl-none">
-                <div className="flex gap-1">
-                  <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" />
-                  <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
-                  <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" style={{ animationDelay: '0.4s' }} />
+        <CardContent className="flex-1 overflow-y-auto py-4">
+          {!showQA ? (
+            // Chat view
+            <div className="space-y-4">
+              {messages.length === 0 && !isLoadingHistory && (
+                <div className="flex flex-col items-center justify-center h-full text-center">
+                  <MessageCircle className="w-12 h-12 text-muted-foreground mb-2" />
+                  <p className="text-muted-foreground">{translateUI('Start a conversation about cruise destinations, bookings, and more!', '크루즈 목적지, 예약 등에 대해 대화를 시작하세요!')}</p>
                 </div>
-              </div>
+              )}
+
+              {messages.map((msg, index) => (
+                <div
+                  key={index}
+                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  data-testid={`message-${index}`}
+                >
+                  <div
+                    className={`max-w-xs px-4 py-2 rounded-lg ${
+                      msg.role === 'user'
+                        ? 'bg-primary text-white rounded-br-none'
+                        : 'bg-muted text-foreground rounded-bl-none'
+                    }`}
+                  >
+                    <p className="text-sm">{msg.content}</p>
+                    <span className="text-xs opacity-70">
+                      {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                </div>
+              ))}
+
+              {chatMutation.isPending && (
+                <div className="flex justify-start">
+                  <div className="bg-muted px-4 py-2 rounded-lg rounded-bl-none">
+                    <div className="flex gap-1">
+                      <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" />
+                      <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
+                      <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" style={{ animationDelay: '0.4s' }} />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+          ) : (
+            // Q&A view with tabs
+            <div className="space-y-4">
+              <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
+                <TabsList className="grid w-full grid-cols-6 gap-1" data-testid="tabs-categories">
+                  {CATEGORIES.map((cat) => (
+                    <TabsTrigger
+                      key={cat.value}
+                      value={cat.value}
+                      className="text-xs sm:text-sm"
+                      data-testid={`tab-${cat.value}`}
+                    >
+                      {cat.labelKo}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+
+                {CATEGORIES.map((cat) => (
+                  <TabsContent key={cat.value} value={cat.value} className="space-y-4 mt-4">
+                    {isLoadingQA && (
+                      <div className="text-center py-8">
+                        <div className="inline-block w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                      </div>
+                    )}
+
+                    {!isLoadingQA && qaList.length === 0 && (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <p>{translateUI('No Q&A available for this category', '이 카테고리에 이용 가능한 Q&A가 없습니다')}</p>
+                      </div>
+                    )}
+
+                    {!isLoadingQA && qaList.map((qa) => (
+                      <Card key={qa.id} className="p-4" data-testid={`qa-item-${qa.id}`}>
+                        <div className="space-y-2">
+                          <h4 className="font-semibold text-sm leading-tight">{qa.question}</h4>
+                          <p className="text-sm text-muted-foreground leading-relaxed">{qa.answer}</p>
+                          {qa.keywords && qa.keywords.length > 0 && (
+                            <div className="flex flex-wrap gap-1 pt-2">
+                              {qa.keywords.map((kw, idx) => (
+                                <span
+                                  key={idx}
+                                  className="inline-block bg-secondary text-secondary-foreground text-xs px-2 py-1 rounded"
+                                >
+                                  {kw}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </Card>
+                    ))}
+                  </TabsContent>
+                ))}
+              </Tabs>
             </div>
           )}
-
-          <div ref={messagesEndRef} />
         </CardContent>
 
         <div className="border-t p-4">
