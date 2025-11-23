@@ -22,22 +22,25 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
   // Map cruise data to component expectations with translations
   // Use useMemo to recalculate when language changes
   const translatedData = useMemo(() => {
-    const cruiseLineNameEn = cruise.cruiseLine?.name || cruise.cruiseLine || 'Unknown Cruise Line';
-    const shipNameEn = cruise.ship?.name || cruise.shipName || 'Unknown Ship';
+    // Get English cruise line name (DB stores Korean, translate to English)
+    const cruiseLineRaw = cruise.cruiseLine?.name || cruise.cruiseLine || 'Unknown Cruise Line';
+    const cruiseLineEn = translateCruiseData(cruiseLineRaw) || cruiseLineRaw;
     
-    // Get Korean name from cruise ship mappings if available
-    const shipNameKo = cruise.ship?.name ? translateCruiseData(cruise.ship.name) : null;
+    // Get English ship name (DB stores Korean, translate to English)
+    const shipNameRaw = cruise.ship?.name || cruise.shipName || 'Unknown Ship';
+    const shipNameEn = translateCruiseData(shipNameRaw) || shipNameRaw;
     
     // Format ship name: English mode shows English only, Korean mode shows "English(Korean)"
     let displayShipName = shipNameEn;
-    if (currentLanguage === 'ko' && shipNameKo && shipNameKo !== shipNameEn) {
-      displayShipName = `${shipNameEn}(${shipNameKo})`;
+    if (currentLanguage === 'ko' && shipNameRaw !== shipNameEn) {
+      // In Korean mode, show English(Korean) format
+      displayShipName = `${shipNameEn}(${shipNameRaw})`;
     }
     
     return {
       cruiseName: translateCruiseData(cruise.name) || 'Cruise',
       cruiseDescription: translateCruiseData(cruise.description || ''),
-      cruiseLine: cruiseLineNameEn, // Always keep cruise line in English
+      cruiseLine: cruiseLineEn, // Always English (translate from DB Korean)
       shipName: displayShipName, // English or English(Korean) format
       departurePort: translateCruiseData(cruise.departurePort) || 'Unknown Port',
       translatedTags: (cruise.tags || []).map((tag: string) => translateCruiseData(tag) || tag),
