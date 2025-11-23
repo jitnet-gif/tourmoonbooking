@@ -78,6 +78,8 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
     day: '2-digit'
   });
   
+  const currentImage = images[currentImageIndex];
+  
   return (
     <Card 
       key={componentKey}
@@ -87,101 +89,94 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
       onClick={() => window.location.href = `/cruise/${cruise.id}`}
       data-testid={`cruise-card-${cruise.id}`}
     >
-      {/* Enhanced Cruise Image Slider */}
-      <div style={{ display: 'block', width: '100%', overflow: 'hidden', position: 'relative' }}>
-        <div style={{ display: 'block', position: 'relative', width: '100%', height: '192px', overflow: 'hidden', backgroundColor: '#e5e7eb' }}>
-          {images.map((image: string, index: number) => (
-            <img
-              key={index}
-              src={image}
-              alt={`${cruise.name} - 이미지 ${index + 1}`}
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                transform: index === currentImageIndex ? 'translateX(0)' : (index < currentImageIndex ? 'translateX(-100%)' : 'translateX(100%)'),
-                transition: 'transform 500ms ease-in-out'
-              }}
-              onError={(e) => { (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250'; }}
-              data-testid={`img-cruise-${cruise.id}-${index}`}
-            />
-          ))}
-          
-          {/* Navigation Arrows - only show if more than 1 image */}
-          {images.length > 1 && (
-            <>
-              <button
-                onClick={(e) => { e.stopPropagation(); prevImage(); }}
-                className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
-                data-testid={`button-prev-image-${cruise.id}`}
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                onClick={(e) => { e.stopPropagation(); nextImage(); }}
-                className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
-                data-testid={`button-next-image-${cruise.id}`}
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </>
-          )}
-          
-          {/* Image Indicators - only show if more than 1 image */}
-          {images.length > 1 && (
-            <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-1 z-20">
-              {images.map((_: string, index: number) => (
-                <button
-                  key={index}
-                  onClick={(e) => { e.stopPropagation(); setCurrentImageIndex(index); }}
-                  className={`w-2 h-2 rounded-full transition-colors duration-300 ${
-                    index === currentImageIndex ? 'bg-white' : 'bg-white/50'
-                  }`}
-                  data-testid={`indicator-${cruise.id}-${index}`}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-        
-        {/* Enhanced Overlay Badges */}
-        <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">
-          {isSpecialOffer && (
-            <Badge className="bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white font-bold px-3 py-1.5 text-sm shadow-lg animate-pulse hover:animate-none transform hover:scale-110 transition-all duration-300 border-2 border-white" data-testid={`badge-special-offer-${cruise.id}`}>
-              🔥 {translateUI('특가', 'Special Offer')}
-            </Badge>
-          )}
-          {discountPercentage > 0 && (
-            <Badge className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold px-3 py-1.5 text-sm shadow-lg animate-pulse hover:animate-none transform hover:scale-110 transition-all duration-300 border-2 border-white" data-testid={`badge-discount-${cruise.id}`}>
-              💯 {discountPercentage}% OFF
-            </Badge>
-          )}
-          {featured && (
-            <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-bold px-3 py-1.5 text-sm shadow-lg transform hover:scale-110 transition-all duration-300 border-2 border-white animate-bounce hover:animate-none" data-testid={`badge-featured-${cruise.id}`}>
-              ⭐ {translateUI('추천', 'Featured')}
-            </Badge>
-          )}
-        </div>
-        
-        {/* Enhanced Available Slots */}
-        <div className="absolute top-4 right-4 z-10">
-          <Badge 
-            variant="secondary" 
-            className={`font-bold px-3 py-1.5 text-sm shadow-lg border-2 border-white transform transition-all duration-300 ${
-              availableSlots <= 50 
-                ? 'bg-gradient-to-r from-red-500 to-pink-600 text-white animate-pulse hover:animate-none' 
-                : availableSlots <= 100
-                ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white'
-                : 'bg-gradient-to-r from-green-500 to-teal-500 text-white'
-            }`} 
-            data-testid={`badge-slots-${cruise.id}`}
+      {/* Simple Cruise Image */}
+      <img
+        src={currentImage}
+        alt={cruiseName}
+        style={{
+          display: 'block',
+          width: '100%',
+          height: '192px',
+          objectFit: 'cover',
+          backgroundColor: '#e5e7eb'
+        }}
+        onError={(e) => { (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250'; }}
+        data-testid={`img-cruise-${cruise.id}`}
+      />
+      
+      {/* Image Navigation - Only show if multiple images */}
+      {images.length > 1 && (
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, pointerEvents: 'none', height: '192px' }}>
+          <button
+            onClick={(e) => { e.stopPropagation(); e.preventDefault(); prevImage(); }}
+            style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'auto', background: 'rgba(0,0,0,0.5)', border: 'none', color: 'white', width: '32px', height: '32px', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}
+            data-testid={`button-prev-image-${cruise.id}`}
           >
-            {availableSlots <= 50 ? '⚡' : availableSlots <= 100 ? '⚠️' : '✅'} {translateUI('남은 자리', 'Remaining Slots')} {availableSlots} {translateUI('석', 'seats')}
-          </Badge>
+            ‹
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); e.preventDefault(); nextImage(); }}
+            style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'auto', background: 'rgba(0,0,0,0.5)', border: 'none', color: 'white', width: '32px', height: '32px', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}
+            data-testid={`button-next-image-${cruise.id}`}
+          >
+            ›
+          </button>
+          
+          {/* Image Indicators */}
+          <div style={{ position: 'absolute', bottom: '8px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '6px', zIndex: 10 }}>
+            {images.map((_: string, index: number) => (
+              <button
+                key={index}
+                onClick={(e) => { e.stopPropagation(); e.preventDefault(); setCurrentImageIndex(index); }}
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  backgroundColor: index === currentImageIndex ? 'white' : 'rgba(255,255,255,0.5)',
+                  border: 'none',
+                  cursor: 'pointer'
+                }}
+                data-testid={`indicator-${cruise.id}-${index}`}
+              />
+            ))}
+          </div>
         </div>
+      )}
+      
+      {/* Enhanced Overlay Badges */}
+      <div style={{ position: 'absolute', top: '16px', left: '16px', display: 'flex', flexWrap: 'wrap', gap: '8px', zIndex: 20, pointerEvents: 'none' }}>
+        {isSpecialOffer && (
+          <Badge className="bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white font-bold px-3 py-1.5 text-sm shadow-lg animate-pulse hover:animate-none transform hover:scale-110 transition-all duration-300 border-2 border-white" data-testid={`badge-special-offer-${cruise.id}`}>
+            🔥 {translateUI('특가', 'Special Offer')}
+          </Badge>
+        )}
+        {discountPercentage > 0 && (
+          <Badge className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold px-3 py-1.5 text-sm shadow-lg animate-pulse hover:animate-none transform hover:scale-110 transition-all duration-300 border-2 border-white" data-testid={`badge-discount-${cruise.id}`}>
+            💯 {discountPercentage}% OFF
+          </Badge>
+        )}
+        {featured && (
+          <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-bold px-3 py-1.5 text-sm shadow-lg transform hover:scale-110 transition-all duration-300 border-2 border-white animate-bounce hover:animate-none" data-testid={`badge-featured-${cruise.id}`}>
+            ⭐ {translateUI('추천', 'Featured')}
+          </Badge>
+        )}
+      </div>
+      
+      {/* Enhanced Available Slots */}
+      <div style={{ position: 'absolute', top: '16px', right: '16px', zIndex: 20, pointerEvents: 'none' }}>
+        <Badge 
+          variant="secondary" 
+          className={`font-bold px-3 py-1.5 text-sm shadow-lg border-2 border-white transform transition-all duration-300 ${
+            availableSlots <= 50 
+              ? 'bg-gradient-to-r from-red-500 to-pink-600 text-white animate-pulse hover:animate-none' 
+              : availableSlots <= 100
+              ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white'
+              : 'bg-gradient-to-r from-green-500 to-teal-500 text-white'
+          }`} 
+          data-testid={`badge-slots-${cruise.id}`}
+        >
+          {availableSlots <= 50 ? '⚡' : availableSlots <= 100 ? '⚠️' : '✅'} {translateUI('남은 자리', 'Remaining Slots')} {availableSlots} {translateUI('석', 'seats')}
+        </Badge>
       </div>
       
       <CardContent className="p-6 flex flex-col h-full">
