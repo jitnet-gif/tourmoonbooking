@@ -88,8 +88,8 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
       data-testid={`cruise-card-${cruise.id}`}
     >
       {/* Enhanced Cruise Image Slider */}
-      <div className="relative group w-full" style={{ overflow: 'hidden' }}>
-        <div className="relative w-full" style={{ height: '192px', overflow: 'hidden', backgroundColor: '#e5e7eb' }}>
+      <div style={{ display: 'block', width: '100%', overflow: 'hidden', position: 'relative' }}>
+        <div style={{ display: 'block', position: 'relative', width: '100%', height: '192px', overflow: 'hidden', backgroundColor: '#e5e7eb' }}>
           {images.map((image: string, index: number) => (
             <img
               key={index}
