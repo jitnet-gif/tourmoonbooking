@@ -61,11 +61,14 @@ Preferred communication style: Simple, everyday language.
 - Featured content system and dynamic region-based filtering.
 
 ## AI-Powered Cruise Import
-- Enables administrators to upload PDF and PPTX files for cruise data extraction.
+- Enables administrators to upload PDF, PPTX, and **Excel** files for cruise data extraction.
 - Uses **OpenAI** for structured data extraction (cruise name, line, ship, region, dates, pricing).
+- **Excel Support**: Automatic parsing of cruise data from spreadsheets with template validation.
+- **File Format Templates**: Built-in sample templates for Excel and PPT files with detailed column specifications.
+- **Excel Export**: Download all current cruise data to Excel format for backup/analysis.
 - Admin review interface for corrections before saving to the database.
 
-# Recent Changes (November 23, 2025)
+# Recent Changes (November 23, 2025 - Final Session)
 
 ## Completed Features (All Tasks Finished!)
 
@@ -111,7 +114,19 @@ Preferred communication style: Simple, everyday language.
    - Image generation: DALL-E integration
    - Payment processing: `/api/process-payment`
 
-### 6. **Bug Fixes** ✅
+### 6. **Excel 파일 지원 (신규)** ✅
+   - Excel 파일 업로드 및 AI 기반 자동 데이터 추출
+   - 크루즈 데이터 Excel로 다운로드/내보내기
+   - 샘플 템플릿 다운로드 (3개 샘플 크루즈 포함)
+   - 파일 양식 안내 Popover UI 추가
+   - 엔드포인트: `/api/admin/cruise/sample/excel`, `/api/admin/cruise/export/excel`
+
+### 7. **파일 처리 개선** ✅
+   - PDF, PPTX, Excel (.xlsx, .xls) 모두 지원
+   - fileParser.ts에 parseExcel() 함수 추가
+   - 각 파일 형식별 최적화된 텍스트 추출
+
+### 8. **Bug Fixes** ✅
    - Fixed MyBookings page translation errors
    - All LSP diagnostics resolved
    - Image rendering issues resolved with optimized CSS positioning
@@ -152,3 +167,4 @@ Preferred communication style: Simple, everyday language.
 - **multer**: File upload handling.
 - **pdf-parse**: PDF text extraction.
 - **officeparser**: Office document (PPTX) text extraction.
+- **xlsx**: Excel file parsing and generation for import/export.

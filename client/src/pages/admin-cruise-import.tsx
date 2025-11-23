@@ -23,10 +23,16 @@ import {
   AlertCircle,
   ArrowLeft,
   Save,
-  Download
+  Download,
+  HelpCircle
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useMutation } from "@tanstack/react-query";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 interface ExtractedPort {
   day: number;
@@ -176,6 +182,89 @@ export default function AdminCruiseImport() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
+        {/* Help Section */}
+        <div className="mb-6 flex items-center justify-between gap-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <div>
+            <p className="text-sm font-medium text-blue-900">
+              📋 파일 양식을 모르신다면 샘플을 다운로드하세요!
+            </p>
+            <p className="text-xs text-blue-700 mt-1">
+              Excel 또는 PPT 파일 양식을 확인하고 샘플 파일을 다운로드할 수 있습니다.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <HelpCircle className="w-4 h-4 mr-2" />
+                  파일 양식 안내
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 max-h-96 overflow-y-auto">
+                <div className="space-y-3">
+                  <div>
+                    <h3 className="font-semibold text-sm mb-2">📊 Excel 파일 양식</h3>
+                    <div className="text-xs text-gray-600 space-y-1">
+                      <p>필수 컬럼:</p>
+                      <ul className="list-disc list-inside text-xs">
+                        <li>Cruise Name: 크루즈 상품명</li>
+                        <li>Cruise Line: 선사명 (영문)</li>
+                        <li>Ship Name: 선박 이름</li>
+                        <li>Cruise Type: Ocean/River</li>
+                        <li>Region: 운항 지역</li>
+                        <li>Duration (nights): 박수</li>
+                        <li>Departure/Arrival Port: 출발/도착 항구</li>
+                        <li>Departure/Return Date: 출발/귀항일 (YYYY-MM-DD)</li>
+                        <li>Base Price: 기본 가격</li>
+                        <li>Currency: 통화 (USD, EUR, KRW 등)</li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div className="border-t pt-3">
+                    <h3 className="font-semibold text-sm mb-2">📽️ PowerPoint 파일 양식</h3>
+                    <div className="text-xs text-gray-600 space-y-1">
+                      <p>슬라이드 구성:</p>
+                      <ul className="list-disc list-inside text-xs">
+                        <li>1️⃣ 제목 슬라이드</li>
+                        <li>2️⃣ 기본 정보 (크루즈명, 선사, 배, 지역 등)</li>
+                        <li>3️⃣ 항로 및 기항지</li>
+                        <li>4️⃣ 가격 정보</li>
+                        <li>5️⃣ 상품 설명 (선택)</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </PopoverContent>
+            </Popover>
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={async () => {
+                try {
+                  const response = await fetch("/api/admin/cruise/sample/excel");
+                  if (!response.ok) throw new Error("Download failed");
+                  
+                  const blob = await response.blob();
+                  const url = window.URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'cruise_sample_template.xlsx';
+                  document.body.appendChild(a);
+                  a.click();
+                  window.URL.revokeObjectURL(url);
+                  document.body.removeChild(a);
+                } catch (error) {
+                  console.error("Download error:", error);
+                }
+              }}
+              data-testid="button-download-excel-sample"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Excel 샘플
+            </Button>
+          </div>
+        </div>
+
         {/* Step 1: File Upload */}
         {!extractedData && (
           <Card>

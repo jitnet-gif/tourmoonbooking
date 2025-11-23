@@ -601,17 +601,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const excelData = cruises.map((cruise: any) => ({
         'Cruise Name': cruise.name,
         'Cruise Line': cruise.cruiseLine,
-        'Ship': cruise.shipName,
-        'Type': cruise.cruiseType,
+        'Ship Name': cruise.shipName,
+        'Cruise Type': cruise.cruiseType,
         'Region': cruise.region,
         'Duration (nights)': cruise.duration,
-        'Departure': cruise.departureDate,
-        'Return': cruise.returnDate,
+        'Departure Port': cruise.departurePort || '',
+        'Arrival Port': cruise.arrivalPort || '',
+        'Departure Date': cruise.departureDate,
+        'Return Date': cruise.returnDate,
         'Base Price': cruise.basePrice,
         'Currency': cruise.currency,
-        'Available Slots': cruise.availableSlots,
+        'Available Slots': cruise.availableSlots || '',
+        'Discount Percentage': cruise.discountPercentage || 0,
         'Special Offer': cruise.isSpecialOffer ? 'Yes' : 'No',
-        'Discount %': cruise.discountPercentage || 0,
       }));
       
       const worksheet = XLSX.utils.json_to_sheet(excelData);
@@ -620,9 +622,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Set column widths
       worksheet['!cols'] = [
-        { wch: 25 }, { wch: 20 }, { wch: 20 }, { wch: 12 }, { wch: 15 },
-        { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 },
-        { wch: 12 }, { wch: 12 }, { wch: 12 }
+        { wch: 25 }, { wch: 18 }, { wch: 18 }, { wch: 12 }, { wch: 15 },
+        { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 13 }, { wch: 13 },
+        { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 12 }
       ];
       
       const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
@@ -636,6 +638,93 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error exporting to Excel:", error);
       res.status(500).json({ 
         message: "Failed to export cruises",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Download Excel sample template
+  app.get('/api/admin/cruise/sample/excel', isAdmin, async (req, res) => {
+    try {
+      const XLSX = require('xlsx');
+      
+      // Create sample data
+      const sampleData = [
+        {
+          'Cruise Name': '카리브해 7박 클래식 크루즈',
+          'Cruise Line': 'Royal Caribbean',
+          'Ship Name': 'Symphony of the Seas',
+          'Cruise Type': 'Ocean',
+          'Region': 'Caribbean',
+          'Duration (nights)': 7,
+          'Departure Port': 'Miami',
+          'Arrival Port': 'Miami',
+          'Departure Date': '2024-07-15',
+          'Return Date': '2024-07-22',
+          'Base Price': 1299.99,
+          'Currency': 'USD',
+          'Available Slots': 150,
+          'Discount Percentage': 15,
+          'Special Offer': 'Yes',
+        },
+        {
+          'Cruise Name': '알래스카 빙하 크루즈 10박',
+          'Cruise Line': 'Disney Cruise Line',
+          'Ship Name': 'Disney Wonder',
+          'Cruise Type': 'Ocean',
+          'Region': 'Alaska',
+          'Duration (nights)': 10,
+          'Departure Port': 'Seattle',
+          'Arrival Port': 'Seattle',
+          'Departure Date': '2024-08-01',
+          'Return Date': '2024-08-11',
+          'Base Price': 2199.99,
+          'Currency': 'USD',
+          'Available Slots': 100,
+          'Discount Percentage': 10,
+          'Special Offer': 'No',
+        },
+        {
+          'Cruise Name': '지중해 호화 크루즈 14박',
+          'Cruise Line': 'Cunard',
+          'Ship Name': 'Queen Mary 2',
+          'Cruise Type': 'Ocean',
+          'Region': 'Mediterranean',
+          'Duration (nights)': 14,
+          'Departure Port': 'Southampton',
+          'Arrival Port': 'Southampton',
+          'Departure Date': '2024-09-10',
+          'Return Date': '2024-09-24',
+          'Base Price': 3599.99,
+          'Currency': 'USD',
+          'Available Slots': 200,
+          'Discount Percentage': 0,
+          'Special Offer': 'No',
+        }
+      ];
+      
+      const worksheet = XLSX.utils.json_to_sheet(sampleData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Cruises');
+      
+      // Set column widths
+      worksheet['!cols'] = [
+        { wch: 25 }, { wch: 18 }, { wch: 18 }, { wch: 12 }, { wch: 15 },
+        { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 13 }, { wch: 13 },
+        { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 12 }
+      ];
+      
+      const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
+      
+      res.set({
+        'Content-Disposition': 'attachment; filename=cruise_sample_template.xlsx',
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      res.send(buffer);
+    } catch (error) {
+      console.error("Error creating Excel sample:", error);
+      res.status(500).json({ 
+        message: "Failed to create Excel sample",
         error: error instanceof Error ? error.message : "Unknown error"
       });
     }
