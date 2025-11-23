@@ -12,11 +12,18 @@ import { CalendarDays, Ship, MapPin } from "lucide-react";
 
 export default function Home() {
   const { user } = useAuth();
-  const { t, formatCurrency } = useI18n();
+  const { t, formatCurrency, currentLanguage, currentCurrency } = useI18n();
   const { translateCruiseData } = useCruiseTranslations();
   
   const { data: userBookings, isLoading: bookingsLoading } = useQuery({
     queryKey: ["/api/bookings"],
+  });
+
+  // Re-render when language or currency changes
+  const dateFormatter = new Intl.DateTimeFormat(currentLanguage === 'zh-CN' ? 'zh-Hans' : currentLanguage === 'zh-TW' ? 'zh-Hant' : currentLanguage, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
   });
 
   return (
@@ -83,7 +90,7 @@ export default function Home() {
                         </div>
                         <div className="flex items-center space-x-2 text-sm">
                           <CalendarDays className="w-4 h-4 text-primary" />
-                          <span>{new Date(booking.cruise.departureDate).toLocaleDateString()} - {new Date(booking.cruise.returnDate).toLocaleDateString()}</span>
+                          <span>{dateFormatter.format(new Date(booking.cruise.departureDate))} - {dateFormatter.format(new Date(booking.cruise.returnDate))}</span>
                         </div>
                         <div className="flex items-center space-x-2 text-sm">
                           <MapPin className="w-4 h-4 text-primary" />
@@ -98,7 +105,7 @@ export default function Home() {
                             }`}>
                               {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
                             </span>
-                            <span className="font-semibold">{formatCurrency(booking.totalPrice)}</span>
+                            <span className="font-semibold">{formatCurrency(booking.totalPrice, currentCurrency)}</span>
                           </div>
                         </div>
                       </div>

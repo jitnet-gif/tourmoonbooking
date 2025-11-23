@@ -37,8 +37,15 @@ interface Booking {
 
 export default function MyBookings() {
   const [, setLocation] = useLocation();
-  const { formatCurrency, t } = useI18n();
+  const { formatCurrency, t, currentLanguage, currentCurrency } = useI18n();
   const { translateCruiseData } = useCruiseTranslations();
+
+  // Re-render when language or currency changes
+  const dateFormatter = new Intl.DateTimeFormat(currentLanguage === 'zh-CN' ? 'zh-Hans' : currentLanguage === 'zh-TW' ? 'zh-Hant' : currentLanguage, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  });
 
   const { data: bookings = [], isLoading } = useQuery<Booking[]>({
     queryKey: ["/api/bookings"],
@@ -130,7 +137,7 @@ export default function MyBookings() {
                         <p className="text-sm text-muted-foreground">{t('booking.departure', '출발일')}</p>
                         <p className="font-semibold">
                           {booking.sailing?.departureDate
-                            ? format(new Date(booking.sailing.departureDate), "yyyy年 MM月 dd日")
+                            ? dateFormatter.format(new Date(booking.sailing.departureDate))
                             : t('booking.pending', '미정')}
                         </p>
                       </div>
@@ -143,7 +150,7 @@ export default function MyBookings() {
                         <p className="text-sm text-muted-foreground">{t('booking.return', '귀항일')}</p>
                         <p className="font-semibold">
                           {booking.sailing?.returnDate
-                            ? format(new Date(booking.sailing.returnDate), "yyyy年 MM月 dd日")
+                            ? dateFormatter.format(new Date(booking.sailing.returnDate))
                             : t('booking.pending', '미정')}
                         </p>
                       </div>
@@ -153,9 +160,9 @@ export default function MyBookings() {
                     <div className="flex gap-3">
                       <DollarSign className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm text-muted-foreground">총 가격</p>
+                        <p className="text-sm text-muted-foreground">{t('search.price', '총 가격')}</p>
                         <p className="font-semibold text-lg">
-                          {formatCurrency(booking.totalPrice)}
+                          {formatCurrency(booking.totalPrice, currentCurrency)}
                         </p>
                       </div>
                     </div>
@@ -164,7 +171,7 @@ export default function MyBookings() {
                     <div className="flex gap-3">
                       <Users className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm text-muted-foreground">예약 번호</p>
+                        <p className="text-sm text-muted-foreground">{t('booking.reference', '예약 번호')}</p>
                         <p className="font-semibold font-mono text-sm">
                           {booking.id.substring(0, 8).toUpperCase()}
                         </p>
@@ -174,7 +181,7 @@ export default function MyBookings() {
 
                   {/* Booking Date */}
                   <div className="pt-4 border-t text-xs text-muted-foreground">
-                    예약일: {booking.createdAt ? format(new Date(booking.createdAt), "yyyy-MM-dd HH:mm") : "미정"}
+                    {t('booking.reference', '예약')}일: {booking.createdAt ? dateFormatter.format(new Date(booking.createdAt)) : t('booking.pending', '미정')}
                   </div>
                 </CardContent>
               </Card>

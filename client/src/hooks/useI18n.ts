@@ -57,6 +57,7 @@ export function useI18n() {
         'search.guests': 'Guests',
         'search.cruise-line': 'Cruise Line',
         'search.button': 'Search Cruises',
+        'search.price': 'Total Price',
       },
       ko: {
         'app.name': '크루즈마켓',
@@ -72,6 +73,7 @@ export function useI18n() {
         'search.guests': '승객',
         'search.cruise-line': '크루즈 라인',
         'search.button': '크루즈 검색',
+        'search.price': '총 가격',
       },
       'zh-CN': {
         'app.name': '邮轮市场',
@@ -87,6 +89,7 @@ export function useI18n() {
         'search.guests': '客人',
         'search.cruise-line': '邮轮公司',
         'search.button': '搜索邮轮',
+        'search.price': '总价格',
       },
       'zh-TW': {
         'app.name': '郵輪市場',
@@ -102,6 +105,7 @@ export function useI18n() {
         'search.guests': '客人',
         'search.cruise-line': '郵輪公司',
         'search.button': '搜尋郵輪',
+        'search.price': '總價格',
       },
       es: {
         'app.name': 'Mercado de Cruceros',
