@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useCallback } from "react";
 import { useI18n } from "./useI18n";
 
 // Cruise data translations for different languages
@@ -1423,7 +1423,7 @@ export function useCruiseTranslations() {
 
   // Translate any UI text - handles all 33+ languages
   // This MUST come before translateCruiseData so it's available in closures
-  const translateUI = (koreanText: string, englishText: string = koreanText): string => {
+  const translateUI = useCallback((koreanText: string, englishText: string = koreanText): string => {
     // Get language translations, fallback to English
     const langTranslations = uiTranslations[currentLanguage] || uiTranslations['en'] || {};
     
@@ -1439,7 +1439,7 @@ export function useCruiseTranslations() {
     
     // Default fallback to English
     return englishText;
-  };
+  }, [currentLanguage]);
 
   const translateCruiseData = useMemo(() => {
     return (text: string | undefined): string => {
