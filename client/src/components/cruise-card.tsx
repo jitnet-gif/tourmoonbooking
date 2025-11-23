@@ -26,7 +26,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
     cruiseDescription: translateCruiseData(cruise.description || ''),
     cruiseLine: translateCruiseData(cruise.cruiseLine?.name || cruise.cruiseLine) || 'Unknown Cruise Line',
     shipName: translateCruiseData(cruise.ship?.name || cruise.shipName) || 'Unknown Ship',
-    departurePort: cruise.departurePort || 'Unknown Port',
+    departurePort: translateCruiseData(cruise.departurePort) || 'Unknown Port',
     translatedTags: (cruise.tags || []).map((tag: string) => translateCruiseData(tag) || tag),
   }), [cruise, translateCruiseData, currentLanguage]);
 
