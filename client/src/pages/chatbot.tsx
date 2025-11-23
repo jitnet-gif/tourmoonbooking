@@ -36,7 +36,7 @@ const CATEGORIES = [
 ];
 
 export default function ChatbotPage() {
-  const [, navigate] = useLocation();
+  const [location, navigate] = useLocation();
   const { toast } = useToast();
   const { translateUI } = useCruiseTranslations();
   const [message, setMessage] = useState('');
@@ -44,6 +44,13 @@ export default function ChatbotPage() {
   const [selectedCategory, setSelectedCategory] = useState('booking');
   const [showQA, setShowQA] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Check URL params for auto-show QA
+  useEffect(() => {
+    if (location.includes('type=qa')) {
+      setShowQA(true);
+    }
+  }, [location]);
 
   const { isLoading: isLoadingHistory } = useQuery<ChatMessage[]>({
     queryKey: ['/api/chat/history'],
