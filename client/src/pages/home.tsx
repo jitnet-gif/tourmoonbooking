@@ -15,7 +15,7 @@ export default function Home() {
   const { t, formatCurrency, currentLanguage, currentCurrency } = useI18n();
   const { translateCruiseData, translateUI } = useCruiseTranslations();
   
-  const { data: userBookings, isLoading: bookingsLoading } = useQuery({
+  const { data: userBookings = [], isLoading: bookingsLoading } = useQuery<any[]>({
     queryKey: ["/api/bookings"],
   });
 
@@ -31,18 +31,20 @@ export default function Home() {
       <Header />
       
       {/* Welcome Section */}
-      <section className="py-8 bg-gradient-to-r from-primary/10 to-secondary/10">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center">
-            <h1 className="text-3xl font-bold mb-2">
-              {translateUI('다시 돌아오신 것을 환영합니다', 'Welcome Back')}, {user?.firstName || translateUI('여행자', 'Traveler')}님!
-            </h1>
-            <p className="text-muted-foreground">
-              {translateUI('다음 크루즈 모험을 준비하셨나요?', 'Ready for Your Next Cruise Adventure?')}
-            </p>
+      {user && (
+        <section className="py-8 bg-gradient-to-r from-primary/10 to-secondary/10">
+          <div className="max-w-7xl mx-auto px-4">
+            <div className="text-center">
+              <h1 className="text-3xl font-bold mb-2">
+                {translateUI('다시 돌아오신 것을 환영합니다', 'Welcome Back')}, {(user as any)?.firstName || translateUI('여행자', 'Traveler')}님!
+              </h1>
+              <p className="text-muted-foreground">
+                {translateUI('다음 크루즈 모험을 준비하셨나요?', 'Ready for Your Next Cruise Adventure?')}
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* My Bookings Section */}
       {user && (
@@ -86,7 +88,7 @@ export default function Home() {
                       <div className="space-y-3">
                         <div className="flex items-center space-x-2 text-sm">
                           <Ship className="w-4 h-4 text-primary" />
-                          <span>{booking.cruise.cruiseLine} - {translateCruiseData(booking.cruise.shipName)}</span>
+                          <span>{translateCruiseData(booking.cruise.cruiseLine)} - {translateCruiseData(booking.cruise.shipName)}</span>
                         </div>
                         <div className="flex items-center space-x-2 text-sm">
                           <CalendarDays className="w-4 h-4 text-primary" />
@@ -103,7 +105,7 @@ export default function Home() {
                               booking.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                               'bg-red-100 text-red-800'
                             }`}>
-                              {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                              {t(`booking.${booking.status}`, booking.status.charAt(0).toUpperCase() + booking.status.slice(1))}
                             </span>
                             <span className="font-semibold">{formatCurrency(booking.totalPrice, currentCurrency)}</span>
                           </div>
