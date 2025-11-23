@@ -142,6 +142,24 @@ export default function AdminChatbotQAPage() {
     }
   });
 
+  const generateBest100Mutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch('/api/admin/chatbot-qa/generate-best-100', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!res.ok) throw new Error('Failed to generate best Q&As');
+      return res.json();
+    },
+    onSuccess: (data) => {
+      toast({ description: data.message || `${data.count}개의 베스트 Q&A가 추가되었습니다!`, className: 'bg-green-500' });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/chatbot-qa'] });
+    },
+    onError: (error: any) => {
+      toast({ description: error?.message || 'Q&A 생성 실패', variant: 'destructive' });
+    }
+  });
+
   const handleEdit = (qa: ChatbotQA) => {
     form.reset({
       question: qa.question,
@@ -208,6 +226,24 @@ export default function AdminChatbotQAPage() {
               <CardDescription>챗봇이 학습할 자주 묻는 질문과 답변을 관리하세요</CardDescription>
             </div>
             <div className="flex gap-2">
+              <Button
+                onClick={() => generateBest100Mutation.mutate()}
+                disabled={generateBest100Mutation.isPending}
+                data-testid="button-generate-best-100"
+                className="gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+              >
+                {generateBest100Mutation.isPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    생성 중...
+                  </>
+                ) : (
+                  <>
+                    <Brain className="w-4 h-4" />
+                    베스트 100 생성
+                  </>
+                )}
+              </Button>
               <Button
                 onClick={() => generateSampleMutation.mutate()}
                 disabled={generateSampleMutation.isPending}

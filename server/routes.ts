@@ -1112,7 +1112,113 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
     }
   });
 
-  // Generate sample cruise Q&A using GPT
+  // Generate best 100 cruise Q&A using GPT with detailed prompts
+  app.post('/api/admin/chatbot-qa/generate-best-100', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(400).json({ message: "OpenAI API key not configured" });
+      }
+
+      const openai = require('openai');
+      const client = new openai.OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      const cruiseQAPrompt = `Generate exactly 100 of the BEST, most practical and frequently asked cruise-related Q&A in Korean for a professional chatbot knowledge base. Focus on real customer questions that cruise companies frequently encounter.
+
+Each Q&A should be:
+- Practical and directly answerable
+- Based on real cruise industry standards
+- Useful for international travelers
+- Professional and accurate
+
+Return ONLY a valid JSON array with this exact structure, no other text:
+[
+  {
+    "question": "질문",
+    "answer": "상세 답변",
+    "category": "booking|schedule|amenities|pricing|general|policies",
+    "priority": 0-10,
+    "keywords": ["keyword1", "keyword2", "keyword3"]
+  }
+]
+
+Distribute evenly across categories:
+- booking (25-30): 예약, 결제, 환전, 신용카드 등
+  - 예약 방법, 취소/변경, 그룹 예약, 어린이 요금, 결제 방법
+- schedule (20-25): 출발 날짜, 일정, 변경, 연기
+  - 탑승 시간, 항구 도착 시간, 운항 스케줄, 기간 변경
+- amenities (15-20): 편의시설, 식사, 활동, 객실
+  - 식사 옵션, 주류/음료, 엔터테인먼트, 객실 유형, 인터넷
+- pricing (15-20): 가격, 요금, 할인, 추가 요금
+  - 가격 책정, 얼리버드 할인, 선박 업그레이드, 항구 요금
+- general (10-15): 선박, 목적지, 기본 정보
+  - 선박 크기/나이, 목적지 정보, 건강 요구사항, 여행 서류
+- policies (5-10): 취소, 환불, 규정, 보험
+  - 환불 정책, 여행 보험, 건강 정책, 안전 규정
+
+Each category should have practical, specific answers based on cruise industry standards.
+Priority: booking/schedule policies = 9-10, other policies = 6-8, amenities/general = 5-7
+
+Return ONLY the JSON array with exactly 100 items.`;
+
+      const gptResponse = await client.chat.completions.create({
+        model: 'gpt-4',
+        messages: [
+          {
+            role: 'user',
+            content: cruiseQAPrompt
+          }
+        ],
+        temperature: 0.8,
+        max_tokens: 8000
+      });
+
+      let qaList = [];
+      try {
+        const gptContent = gptResponse.choices[0].message.content;
+        const jsonMatch = gptContent?.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          qaList = JSON.parse(jsonMatch[0]);
+        } else {
+          console.error("No JSON array found in response:", gptContent);
+        }
+      } catch (parseError) {
+        console.error("JSON parsing error:", parseError);
+      }
+
+      if (!qaList || qaList.length === 0) {
+        return res.status(400).json({ message: "Failed to generate Q&A" });
+      }
+
+      // Save to database
+      const savedQAs = [];
+      for (const qa of qaList) {
+        try {
+          const saved = await storage.createChatbotQA({
+            question: qa.question,
+            answer: qa.answer,
+            category: qa.category || 'general',
+            priority: Math.min(10, Math.max(0, qa.priority || 5)),
+            keywords: qa.keywords || [],
+            isActive: true
+          });
+          savedQAs.push(saved);
+        } catch (error) {
+          console.warn(`Failed to save Q&A: ${qa.question}`, error);
+        }
+      }
+
+      res.json({
+        success: true,
+        count: savedQAs.length,
+        message: `크루즈 베스트 ${savedQAs.length}개의 Q&A가 지식베이스에 추가되었습니다! 🎉`
+      });
+    } catch (error) {
+      console.error("Error generating Q&A:", error);
+      res.status(500).json({ message: "Failed to generate Q&A", error: (error as any).message });
+    }
+  });
+
+  // Generate sample cruise Q&A using GPT (original smaller version)
   app.post('/api/admin/chatbot-qa/generate-sample', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       if (!process.env.OPENAI_API_KEY) {
