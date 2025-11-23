@@ -42,9 +42,9 @@ export default function Header() {
             <span className="text-xs sm:text-sm text-muted-foreground hidden sm:inline">(CruiseMarket)</span>
           </a>
           
-          {/* Desktop Navigation - Hidden on Mobile */}
+          {/* Desktop Navigation - Show all items */}
           <nav className="hidden lg:flex items-center space-x-6 2xl:space-x-8" data-testid="nav-desktop">
-            {navItems.slice(0, 3).map((item) => (
+            {navItems.map((item) => (
               <a 
                 key={item.href}
                 href={item.href} 
