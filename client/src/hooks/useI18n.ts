@@ -54,9 +54,8 @@ export function useI18n() {
 
   const setLanguage = (language: string) => {
     setCurrentLanguage(language);
-    // Invalidate all queries and refetch data with new language
-    queryClient.invalidateQueries();
-    queryClient.refetchQueries();
+    // Clear all query cache to force fresh fetch with new language
+    queryClient.clear();
     // Save to DB if authenticated
     if (userId) {
       fetch('/api/auth/preferences', {
@@ -69,9 +68,8 @@ export function useI18n() {
 
   const setCurrency = (currency: string) => {
     setCurrentCurrency(currency);
-    // Invalidate all queries and refetch data with new currency
-    queryClient.invalidateQueries();
-    queryClient.refetchQueries();
+    // Clear all query cache to force fresh fetch with new currency
+    queryClient.clear();
     // Save to DB if authenticated
     if (userId) {
       fetch('/api/auth/preferences', {

@@ -69,6 +69,8 @@ export default function LanguageSelector() {
             className="flex items-center space-x-2 cursor-pointer"
             onClick={() => {
               setLanguage(language.code);
+              // Force page reload to ensure all components update with new language
+              setTimeout(() => window.location.reload(), 100);
             }}
             data-testid={`option-language-${language.code}`}
           >
