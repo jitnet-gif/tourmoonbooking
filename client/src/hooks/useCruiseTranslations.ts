@@ -202,6 +202,33 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     '멕시코 휴가 5박': 'Mexico Vacation 5-Night Cruise',
     '제주-상해 이코노미 크루즈 5박': 'Jeju-Shanghai Economy 5-Night',
     
+    // Reverse mappings for English cruise names to Korean
+    'Southeast Asia 7-Night Escape': '동남아시아 7박 8일',
+    'Alaska Glacier 5-Night Adventure': '알래스카 빙하 5박 6일',
+    'Eastern Europe 6-Night Cruise': '동유럽 크루즈 6박 7일',
+    'Caribbean Luxury 7-Night Voyage': '카리브 럭셔리 7박 8일',
+    'Jeju-Shanghai Magical 5-Night Journey': '제주-상해 환상 5박 6일',
+    'Southeast Asia Freestyle 7-Night': '동남아 프리스타일 크루즈 7박',
+    'Alaska Wildlife 6-Night Expedition': '알래스카 야생동물 탐험 6박',
+    'Balkans 7-Night Exploration': '발칸 반도 여행 7박',
+    'Caribbean Maritime 7-Night Retreat': '카리브 해상 휴양 7박',
+    'Asian Journey 6-Night Cruise': '아시아 크루즈 여정 6박',
+    'Mediterranean Golden Route 5-Night': '지중해 황금 루트 5박',
+    'Southeast Asia Premium 8-Night': '동남아 프리미엄 크루즈 8박',
+    'Croatian Beaches 7-Night Voyage': '크로아티아 해변 크루즈 7박',
+    'Caribbean Elite 8-Night Cruise': '카리브 고급 크루즈 8박',
+    'Eastern Mysteries 6-Night Cruise': '동양 미스터리 크루즈 6박',
+    'European Premium 10-Night Journey': '유럽 프리미엄 크루즈 10박',
+    'Alaska Adventure 7-Night Cruise': '알래스카 탐험 여행 7박',
+    'Mediterranean Grace 5-Night Voyage': '지중해 우아함 5박',
+    'Caribbean Luxury 7-Night Experience': '카리브 럭셔리 크루즈 7박',
+    'Asian Culture 8-Night Discovery': '아시아 문화 체험 8박',
+    'Southeast Asia Family 7-Night': '동남아 가족 크루즈 7박',
+    'Alaska Adventure 6-Night Escape': '알래스카 모험 6박',
+    'Caribbean Happiness 6-Night Cruise': '카리브 행복 크루즈 6박',
+    'Mexico Vacation 5-Night Cruise': '멕시코 휴가 5박',
+    'Jeju-Shanghai Economy 5-Night': '제주-상해 이코노미 크루즈 5박',
+    
     // Cruise Descriptions - English
     '동남아시아 7박 8일 크루즈로 잊지 못할 추억을 만드세요.': 'Create unforgettable memories with a 7-night Southeast Asia cruise.',
     '알래스카 빙하 5박 6일 크루즈로 잊지 못할 추억을 만드세요.': 'Explore Alaska\'s breathtaking glaciers on a 5-night adventure.',
@@ -838,8 +865,24 @@ export function useCruiseTranslations() {
     // Get translations for current language
     const langTranslations = cruiseTranslations[currentLanguage] || cruiseTranslations['en'];
     
-    // Return translated text or original if not found
-    return langTranslations[text] || text;
+    // Try direct lookup first
+    if (langTranslations[text]) {
+      return langTranslations[text];
+    }
+    
+    // If not found and not English language, try reverse lookup
+    // (for cases where database stores English names but we need to translate them)
+    if (currentLanguage !== 'en') {
+      const enTranslations = cruiseTranslations['en'];
+      // Check if this text maps to a Korean key in English translations
+      const koreanKey = enTranslations[text];
+      if (koreanKey && langTranslations[koreanKey]) {
+        return langTranslations[koreanKey];
+      }
+    }
+    
+    // Return original text if no translation found
+    return text;
   };
 
   const translateCruise = (cruise: any) => {
