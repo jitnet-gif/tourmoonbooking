@@ -124,6 +124,24 @@ export default function AdminChatbotQAPage() {
     }
   });
 
+  const generateSampleMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch('/api/admin/chatbot-qa/generate-sample', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!res.ok) throw new Error('Failed to generate samples');
+      return res.json();
+    },
+    onSuccess: (data) => {
+      toast({ description: `${data.count}개의 크루즈 Q&A가 생성되었습니다! 🎉` });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/chatbot-qa'] });
+    },
+    onError: (error: any) => {
+      toast({ description: error?.message || 'Q&A 생성 실패', variant: 'destructive' });
+    }
+  });
+
   const handleEdit = (qa: ChatbotQA) => {
     form.reset({
       question: qa.question,
@@ -189,18 +207,39 @@ export default function AdminChatbotQAPage() {
               <CardTitle>지식베이스</CardTitle>
               <CardDescription>챗봇이 학습할 자주 묻는 질문과 답변을 관리하세요</CardDescription>
             </div>
-            <Button 
-              onClick={() => { 
-                setEditingId(null); 
-                form.reset({ question: '', answer: '', category: 'general', priority: 0, keywords: [], isActive: true }); 
-                setIsDialogOpen(true); 
-              }} 
-              data-testid="button-add-qa"
-              className="gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              Q&A 추가
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                onClick={() => generateSampleMutation.mutate()}
+                disabled={generateSampleMutation.isPending}
+                data-testid="button-generate-samples"
+                variant="outline"
+                className="gap-2"
+              >
+                {generateSampleMutation.isPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    생성 중...
+                  </>
+                ) : (
+                  <>
+                    <Brain className="w-4 h-4" />
+                    샘플 생성
+                  </>
+                )}
+              </Button>
+              <Button 
+                onClick={() => { 
+                  setEditingId(null); 
+                  form.reset({ question: '', answer: '', category: 'general', priority: 0, keywords: [], isActive: true }); 
+                  setIsDialogOpen(true); 
+                }} 
+                data-testid="button-add-qa"
+                className="gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                Q&A 추가
+              </Button>
+            </div>
           </CardHeader>
 
           <CardContent>

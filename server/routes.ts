@@ -1112,6 +1112,95 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
     }
   });
 
+  // Generate sample cruise Q&A using GPT
+  app.post('/api/admin/chatbot-qa/generate-sample', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(400).json({ message: "OpenAI API key not configured" });
+      }
+
+      const openai = require('openai');
+      const client = new openai.OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      const cruiseQAPrompt = `Generate 50 common cruise-related Q&A in Korean for a chatbot knowledge base.
+Return ONLY a valid JSON array with this exact structure, no other text:
+[
+  {
+    "question": "질문",
+    "answer": "답변",
+    "category": "booking|schedule|amenities|pricing|general|policies",
+    "priority": 0-10,
+    "keywords": ["keyword1", "keyword2"]
+  }
+]
+
+Categories:
+- booking: 예약, 결제 관련 (priority 8-10)
+- schedule: 출발 일정, 날짜 관련 (priority 7-9)
+- amenities: 편의시설, 식사, 활동 (priority 5-7)
+- pricing: 가격, 요금, 할인 (priority 7-9)
+- general: 일반 정보, 선박, 목적지 (priority 5-8)
+- policies: 취소, 환불, 규정 (priority 6-8)
+
+Return ONLY the JSON array.`;
+
+      const gptResponse = await client.chat.completions.create({
+        model: 'gpt-3.5-turbo',
+        messages: [
+          {
+            role: 'user',
+            content: cruiseQAPrompt
+          }
+        ],
+        temperature: 0.7
+      });
+
+      let qaList = [];
+      try {
+        const gptContent = gptResponse.choices[0].message.content;
+        const jsonMatch = gptContent?.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          qaList = JSON.parse(jsonMatch[0]);
+        } else {
+          console.error("No JSON array found in response:", gptContent);
+        }
+      } catch (parseError) {
+        console.error("JSON parsing error:", parseError);
+      }
+
+      if (!qaList || qaList.length === 0) {
+        return res.status(400).json({ message: "Failed to generate Q&A" });
+      }
+
+      // Save to database
+      const savedQAs = [];
+      for (const qa of qaList) {
+        try {
+          const saved = await storage.createChatbotQA({
+            question: qa.question,
+            answer: qa.answer,
+            category: qa.category || 'general',
+            priority: qa.priority || 5,
+            keywords: qa.keywords || [],
+            isActive: true
+          });
+          savedQAs.push(saved);
+        } catch (error) {
+          console.warn(`Failed to save Q&A: ${qa.question}`, error);
+        }
+      }
+
+      res.json({
+        success: true,
+        count: savedQAs.length,
+        message: `${savedQAs.length}개의 Q&A가 추가되었습니다.`
+      });
+    } catch (error) {
+      console.error("Error generating Q&A:", error);
+      res.status(500).json({ message: "Failed to generate Q&A", error: (error as any).message });
+    }
+  });
+
   // Payment processing
   app.post('/api/process-payment', isAuthenticated, async (req: any, res) => {
     try {
