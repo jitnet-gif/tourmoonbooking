@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { MessageCircle, X, Home, HelpCircle } from 'lucide-react';
+import { MessageCircle, X, ArrowLeft, HelpCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function FloatingChatbot() {
@@ -21,14 +21,14 @@ export default function FloatingChatbot() {
           data-testid="floating-chatbot-container"
         >
           <div className="flex flex-row items-center gap-3">
-            {/* Home Button */}
+            {/* Back Button */}
             <Button
-              onClick={() => navigate('/')}
+              onClick={() => window.history.back()}
               className="rounded-full h-12 w-12 p-0 shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-300 bg-slate-500 hover:bg-slate-600 text-white"
-              data-testid="button-floating-home"
-              title="Go to home"
+              data-testid="button-floating-back"
+              title="Go back"
             >
-              <Home className="w-5 h-5" />
+              <ArrowLeft className="w-5 h-5" />
             </Button>
 
             {/* Question Type Button */}
@@ -63,12 +63,12 @@ export default function FloatingChatbot() {
       {!isVisible && (
         <div className="fixed right-6 top-1/2 transform -translate-y-1/2 z-50 flex flex-row items-center gap-3 animate-in fade-in slide-in-from-right duration-300">
           <Button
-            onClick={() => navigate('/')}
+            onClick={() => window.history.back()}
             className="rounded-full h-12 w-12 p-0 shadow-lg hover:shadow-xl bg-slate-500 hover:bg-slate-600 text-white flex items-center justify-center"
-            data-testid="button-floating-home-hidden"
-            title="Go to home"
+            data-testid="button-floating-back-hidden"
+            title="Go back"
           >
-            <Home className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" />
           </Button>
 
           <Button
