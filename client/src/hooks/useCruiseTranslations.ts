@@ -7,6 +7,8 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     // Cruise Lines (Korean variants to English)
     'Royal Caribbean': 'Royal Caribbean',
     '로열 캐리비안': 'Royal Caribbean',
+    '로열': 'Royal Caribbean',
+    '롤럴': 'Royal Caribbean',
     '皇家加勒比': 'Royal Caribbean',
     '繁體中文皇家': 'Royal Caribbean',
     'Carnival Cruise Line': 'Carnival Cruise Line',
@@ -17,6 +19,10 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     'Norwegian Cruise Line': 'Norwegian Cruise Line',
     '노르웨이 크루즈 라인': 'Norwegian Cruise Line',
     '노르웨이안 크루즈': 'Norwegian Cruise Line',
+    'Princess Cruise Line': 'Princess Cruise Line',
+    '프린세스 크루즈': 'Princess Cruise Line',
+    '프린세스': 'Princess Cruise Line',
+    '프린세스 크루즈 라인': 'Princess Cruise Line',
     
     // Ships
     'Harmony of the Seas': 'Harmony of the Seas',
@@ -121,6 +127,43 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     '디즈니 드림': 'Disney Dream',
     'Disney Fantasy': 'Disney Fantasy',
     '디즈니 판타지': 'Disney Fantasy',
+    
+    // Princess ships
+    'Royal Princess': 'Royal Princess',
+    '롤럴 프린세스': 'Royal Princess',
+    '로열 프린세스': 'Royal Princess',
+    'Regal Princess': 'Regal Princess',
+    '리갈 프린세스': 'Regal Princess',
+    'Majestic Princess': 'Majestic Princess',
+    '매제스틱 프린세스': 'Majestic Princess',
+    'Grand Princess': 'Grand Princess',
+    '그랜드 프린세스': 'Grand Princess',
+    'Golden Princess': 'Golden Princess',
+    '골든 프린세스': 'Golden Princess',
+    'Island Princess': 'Island Princess',
+    '아일랜드 프린세스': 'Island Princess',
+    'Sapphire Princess': 'Sapphire Princess',
+    '사파이어 프린세스': 'Sapphire Princess',
+    'Coral Princess': 'Coral Princess',
+    '코랄 프린세스': 'Coral Princess',
+    'Diamond Princess': 'Diamond Princess',
+    '다이아몬드 프린세스': 'Diamond Princess',
+    'Emerald Princess': 'Emerald Princess',
+    '에메랄드 프린세스': 'Emerald Princess',
+    
+    // Additional Royal Caribbean variants
+    'Harmony of the Seas': 'Harmony of the Seas',
+    '하모니': 'Harmony of the Seas',
+    'Wonder of the Seas': 'Wonder of the Seas',
+    '원더': 'Wonder of the Seas',
+    'Icon of the Seas': 'Icon of the Seas',
+    '아이콘': 'Icon of the Seas',
+    'Mariner of the Seas': 'Mariner of the Seas',
+    '마리너': 'Mariner of the Seas',
+    'Oasis of the Seas': 'Oasis of the Seas',
+    '오아시스': 'Oasis of the Seas',
+    'Symphony of the Seas': 'Symphony of the Seas',
+    '심포니': 'Symphony of the Seas',
     
     // Regions & Destinations
     '동남아시아': 'Southeast Asia',
