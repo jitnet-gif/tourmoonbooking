@@ -89,16 +89,17 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
     >
       {/* Enhanced Cruise Image Slider */}
       <div className="relative group">
-        <div className="relative h-48 overflow-hidden">
+        <div className="relative w-full h-48 overflow-hidden bg-gray-200">
           {images.map((image: string, index: number) => (
             <img
               key={index}
               src={image}
               alt={`${cruise.name} - 이미지 ${index + 1}`}
-              className={`absolute inset-0 w-full h-48 object-cover transition-transform duration-500 ${
+              className={`absolute top-0 left-0 w-full h-full object-cover transition-transform duration-500 ${
                 index === currentImageIndex ? 'translate-x-0' : 
                 index < currentImageIndex ? '-translate-x-full' : 'translate-x-full'
               }`}
+              onError={(e) => { (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250'; }}
               data-testid={`img-cruise-${cruise.id}-${index}`}
             />
           ))}
