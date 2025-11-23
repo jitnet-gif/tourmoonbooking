@@ -5,15 +5,42 @@ import { useToast } from "@/hooks/use-toast";
 import { useAdmin } from "@/hooks/useAdmin";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Anchor } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, Anchor, Ship } from "lucide-react";
 import { format } from "date-fns";
+
+interface Sailing {
+  id: string;
+  departureDate: string;
+  returnDate: string;
+  basePrice: string;
+  currency: string;
+  availableSlots: number;
+  isSpecialOffer?: boolean;
+  discountPercentage?: number;
+  departurePort: string;
+  itinerary: {
+    name: string;
+    duration: number;
+    region: string;
+    cruiseType: string;
+  };
+  ship: {
+    name: string;
+    capacity: number;
+  };
+  cruiseLine: {
+    name: string;
+    code: string;
+  };
+}
 
 export default function AdminSailings() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { isAdmin, isLoading } = useAdmin();
 
-  const { data: sailings = [] } = useQuery({
+  const { data: sailings = [] } = useQuery<Sailing[]>({
     queryKey: ["/api/admin/sailings"],
     enabled: !!isAdmin,
   });
@@ -53,36 +80,80 @@ export default function AdminSailings() {
 
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {sailings.map((sailing: any) => (
-            <Card key={sailing.id} data-testid={`sailing-card-${sailing.id}`}>
+          {sailings.map((sailing: Sailing) => (
+            <Card key={sailing.id} data-testid={`sailing-card-${sailing.id}`} className="hover:shadow-lg transition-shadow">
               <CardHeader>
-                <CardTitle className="text-lg">출항</CardTitle>
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <CardTitle className="text-base font-semibold">{sailing.itinerary.name}</CardTitle>
+                    <p className="text-xs text-muted-foreground mt-1">{sailing.cruiseLine.name}</p>
+                  </div>
+                  {sailing.isSpecialOffer && (
+                    <Badge className="bg-red-500 text-white ml-2">특가</Badge>
+                  )}
+                </div>
               </CardHeader>
-              <CardContent className="space-y-2">
-                {sailing.departureDate && (
+              <CardContent className="space-y-3">
+                {/* Ship & Cruise Line Info */}
+                <div className="flex items-center gap-2 text-sm">
+                  <Ship className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-muted-foreground">선박:</span>
+                  <span className="font-medium">{sailing.ship.name}</span>
+                </div>
+
+                {/* Departure Port */}
+                <div className="text-sm">
+                  <p className="text-muted-foreground">출발항</p>
+                  <p className="font-semibold">{sailing.departurePort}</p>
+                </div>
+
+                {/* Duration & Type */}
+                <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
-                    <p className="text-sm text-muted-foreground">출발일</p>
-                    <p className="font-semibold">
-                      {format(new Date(sailing.departureDate), "yyyy-MM-dd")}
+                    <p className="text-muted-foreground">기간</p>
+                    <p className="font-semibold">{sailing.itinerary.duration}박</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">지역</p>
+                    <p className="font-semibold">{sailing.itinerary.region}</p>
+                  </div>
+                </div>
+
+                {/* Dates */}
+                <div className="grid grid-cols-2 gap-2 text-sm border-t pt-2">
+                  <div>
+                    <p className="text-muted-foreground">출발일</p>
+                    <p className="font-semibold text-xs">
+                      {format(new Date(sailing.departureDate), "MM/dd")}
                     </p>
                   </div>
-                )}
-                {sailing.returnDate && (
                   <div>
-                    <p className="text-sm text-muted-foreground">귀항일</p>
-                    <p className="font-semibold">
-                      {format(new Date(sailing.returnDate), "yyyy-MM-dd")}
+                    <p className="text-muted-foreground">귀항일</p>
+                    <p className="font-semibold text-xs">
+                      {format(new Date(sailing.returnDate), "MM/dd")}
                     </p>
                   </div>
-                )}
-                <div>
-                  <p className="text-sm text-muted-foreground">기본요금</p>
-                  <p className="font-semibold">{sailing.currency} {sailing.basePrice}</p>
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">예약 가능석</p>
-                  <p className="font-semibold">{sailing.availableSlots}개</p>
+
+                {/* Price & Availability */}
+                <div className="grid grid-cols-2 gap-2 text-sm border-t pt-2">
+                  <div>
+                    <p className="text-muted-foreground">기본요금</p>
+                    <p className="font-semibold">
+                      {sailing.currency} {sailing.basePrice}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">예약 가능석</p>
+                    <p className="font-semibold">{sailing.availableSlots}개</p>
+                  </div>
                 </div>
+
+                {sailing.discountPercentage ? (
+                  <div className="text-sm bg-amber-50 p-2 rounded">
+                    <p className="text-amber-800 font-semibold">할인: {sailing.discountPercentage}%</p>
+                  </div>
+                ) : null}
               </CardContent>
             </Card>
           ))}

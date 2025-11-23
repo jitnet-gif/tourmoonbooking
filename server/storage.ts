@@ -577,8 +577,46 @@ export class DatabaseStorage implements IStorage {
     await db.delete(cruiseSailings).where(eq(cruiseSailings.id, id));
   }
 
-  async getAllCruiseSailings(): Promise<CruiseSailing[]> {
-    return await db.select().from(cruiseSailings).orderBy(desc(cruiseSailings.departureDate));
+  async getAllCruiseSailings(): Promise<any[]> {
+    return await db
+      .select({
+        id: cruiseSailings.id,
+        itineraryId: cruiseSailings.itineraryId,
+        departureDate: cruiseSailings.departureDate,
+        returnDate: cruiseSailings.returnDate,
+        departurePortId: cruiseSailings.departurePortId,
+        basePrice: cruiseSailings.basePrice,
+        currency: cruiseSailings.currency,
+        availableSlots: cruiseSailings.availableSlots,
+        isSpecialOffer: cruiseSailings.isSpecialOffer,
+        discountPercentage: cruiseSailings.discountPercentage,
+        // Itinerary details
+        itinerary: {
+          name: cruiseItineraries.name,
+          duration: cruiseItineraries.duration,
+          region: cruiseItineraries.region,
+          cruiseType: cruiseItineraries.cruiseType,
+          description: cruiseItineraries.description,
+        },
+        // Ship details
+        ship: {
+          name: ships.name,
+          capacity: ships.capacity,
+        },
+        // Cruise line details
+        cruiseLine: {
+          name: cruiseLines.name,
+          code: cruiseLines.code,
+        },
+        // Departure port
+        departurePort: destinations.name,
+      })
+      .from(cruiseSailings)
+      .innerJoin(cruiseItineraries, eq(cruiseSailings.itineraryId, cruiseItineraries.id))
+      .innerJoin(ships, eq(cruiseItineraries.shipId, ships.id))
+      .innerJoin(cruiseLines, eq(cruiseItineraries.cruiseLineId, cruiseLines.id))
+      .innerJoin(destinations, eq(cruiseSailings.departurePortId, destinations.id))
+      .orderBy(desc(cruiseSailings.departureDate));
   }
 
   async importCruiseFromExtractedData(data: any): Promise<{ itineraryId: string; sailingId: string }> {
