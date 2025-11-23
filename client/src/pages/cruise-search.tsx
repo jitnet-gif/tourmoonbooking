@@ -81,17 +81,17 @@ export default function CruiseSearch() {
       {/* Search Header */}
       <section className="bg-primary text-primary-foreground py-8">
         <div className="max-w-7xl mx-auto px-4">
-          <h1 className="text-3xl font-bold mb-6">완벽한 크루즈를 찾아보세요</h1>
+          <h1 className="text-3xl font-bold mb-6">{t('search.find-perfect-cruise', '완벽한 크루즈를 찾아보세요')}</h1>
           
           {/* Quick Search Bar */}
           <Card className="bg-white">
             <CardContent className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                 <div>
-                  <Label htmlFor="destination" className="text-sm font-medium">목적지</Label>
+                  <Label htmlFor="destination" className="text-sm font-medium">{t('search.destination', '목적지')}</Label>
                   <Input
                     id="destination"
-                    placeholder="모든 목적지"
+                    placeholder={t('search.all-destinations', '모든 목적지')}
                     value={searchParams.destination}
                     onChange={(e) => handleSearchParamChange('destination', e.target.value)}
                     data-testid="input-destination"
@@ -99,7 +99,7 @@ export default function CruiseSearch() {
                 </div>
                 
                 <div>
-                  <Label htmlFor="cruise-type" className="text-sm font-medium">크루즈 타입</Label>
+                  <Label htmlFor="cruise-type" className="text-sm font-medium">{t('search.cruise-type', '크루즈 타입')}</Label>
                   <Select 
                     value={searchParams.cruiseType} 
                     onValueChange={(value) => handleSearchParamChange('cruiseType', value)}
@@ -108,14 +108,14 @@ export default function CruiseSearch() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Ocean" data-testid="option-ocean">오션 크루즈</SelectItem>
-                      <SelectItem value="River" data-testid="option-river">리버 크루즈</SelectItem>
+                      <SelectItem value="Ocean" data-testid="option-ocean">{t('nav.ocean-cruise', '오션 크루즈')}</SelectItem>
+                      <SelectItem value="River" data-testid="option-river">{t('nav.river-cruise', '리버 크루즈')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 
                 <div>
-                  <Label htmlFor="departure-date" className="text-sm font-medium">출항일</Label>
+                  <Label htmlFor="departure-date" className="text-sm font-medium">{t('search.sailing-dates', '출항일')}</Label>
                   <Input
                     id="departure-date"
                     type="date"
@@ -126,11 +126,11 @@ export default function CruiseSearch() {
                 </div>
                 
                 <div>
-                  <Label htmlFor="duration" className="text-sm font-medium">기간 (박)</Label>
+                  <Label htmlFor="duration" className="text-sm font-medium">{t('search.duration-nights', '기간 (박)')}</Label>
                   <Input
                     id="duration"
                     type="number"
-                    placeholder="모든 기간"
+                    placeholder={t('search.all-durations', '모든 기간')}
                     value={searchParams.duration}
                     onChange={(e) => handleSearchParamChange('duration', e.target.value)}
                     data-testid="input-duration"
@@ -140,7 +140,7 @@ export default function CruiseSearch() {
                 <div className="flex items-end">
                   <Button onClick={handleSearch} className="w-full" data-testid="button-search">
                     <Filter className="w-4 h-4 mr-2" />
-                    검색
+                    {t('search.search-button', '검색')}
                   </Button>
                 </div>
               </div>
@@ -156,7 +156,7 @@ export default function CruiseSearch() {
             <Card>
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">필터</h3>
+                  <h3 className="font-semibold">{t('search.filters', '필터')}</h3>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -171,16 +171,16 @@ export default function CruiseSearch() {
                 <div className={`space-y-6 ${showFilters ? 'block' : 'hidden lg:block'}`}>
                   {/* Region Filter */}
                   <div>
-                    <Label className="text-sm font-medium mb-2 block">지역</Label>
+                    <Label className="text-sm font-medium mb-2 block">{t('search.region', '지역')}</Label>
                     <Select 
                       value={searchParams.region} 
                       onValueChange={(value) => handleSearchParamChange('region', value)}
                     >
                       <SelectTrigger data-testid="select-region">
-                        <SelectValue placeholder="모든 지역" />
+                        <SelectValue placeholder={t('search.all-regions', '모든 지역')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="any" data-testid="option-any-region">모든 지역</SelectItem>
+                        <SelectItem value="any" data-testid="option-any-region">{t('search.all-regions', '모든 지역')}</SelectItem>
                         {regions.map((region: string) => (
                           <SelectItem key={region} value={region} data-testid={`option-region-${region}`}>
                             {region}
@@ -192,16 +192,16 @@ export default function CruiseSearch() {
 
                   {/* Cruise Line Filter */}
                   <div>
-                    <Label className="text-sm font-medium mb-2 block">크루즈 라인</Label>
+                    <Label className="text-sm font-medium mb-2 block">{t('search.cruise-line', '크루즈 라인')}</Label>
                     <Select 
                       value={searchParams.cruiseLineId} 
                       onValueChange={(value) => handleSearchParamChange('cruiseLineId', value)}
                     >
                       <SelectTrigger data-testid="select-cruise-line">
-                        <SelectValue placeholder="모든 크루즈 라인" />
+                        <SelectValue placeholder={t('search.all-cruise-lines', '모든 크루즈 라인')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="any" data-testid="option-any-cruise-line">모든 크루즈 라인</SelectItem>
+                        <SelectItem value="any" data-testid="option-any-cruise-line">{t('search.all-cruise-lines', '모든 크루즈 라인')}</SelectItem>
                         {cruiseLines.map((line: CruiseLine) => (
                           <SelectItem key={line.id} value={line.id} data-testid={`option-cruise-line-${line.code}`}>
                             {line.name}
@@ -213,11 +213,11 @@ export default function CruiseSearch() {
 
                   {/* Max Price Filter */}
                   <div>
-                    <Label htmlFor="max-price" className="text-sm font-medium mb-2 block">최대 가격 (KRW)</Label>
+                    <Label htmlFor="max-price" className="text-sm font-medium mb-2 block">{t('search.max-price', '최대 가격 (KRW)')}</Label>
                     <Input
                       id="max-price"
                       type="number"
-                      placeholder="모든 가격"
+                      placeholder={t('search.all-prices', '모든 가격')}
                       value={searchParams.maxPrice}
                       onChange={(e) => handleSearchParamChange('maxPrice', e.target.value)}
                       data-testid="input-max-price"
@@ -233,7 +233,7 @@ export default function CruiseSearch() {
                       data-testid="checkbox-special-offers"
                     />
                     <Label htmlFor="special-offers" className="text-sm font-medium">
-                      특가 상품만
+                      {t('search.special-offers-only', '특가 상품만')}
                     </Label>
                   </div>
                 </div>
@@ -246,17 +246,17 @@ export default function CruiseSearch() {
             {/* Results Header */}
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-2xl font-bold">검색 결과</h2>
+                <h2 className="text-2xl font-bold">{t('search.search-results', '검색 결과')}</h2>
                 {cruises.length > 0 && (
                   <p className="text-muted-foreground">
-                    총 {cruises.length}개의 크루즈를 찾았습니다
+                    {t('search.cruises-found', `총 ${cruises.length}개의 크루즈를 찾았습니다`)}
                   </p>
                 )}
               </div>
               
               {/* Sort Options */}
               <div className="flex items-center space-x-2">
-                <Label className="text-sm">정렬:</Label>
+                <Label className="text-sm">{t('search.sort', '정렬:')}</Label>
                 <Select 
                   value={`${searchParams.sortBy}-${searchParams.sortOrder}`}
                   onValueChange={(value) => {
@@ -269,12 +269,12 @@ export default function CruiseSearch() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="departureDate-asc" data-testid="option-sort-date-asc">출항일 (빠른 순)</SelectItem>
-                    <SelectItem value="departureDate-desc" data-testid="option-sort-date-desc">출항일 (늦은 순)</SelectItem>
-                    <SelectItem value="price-asc" data-testid="option-sort-price-asc">가격 (저렴한 순)</SelectItem>
-                    <SelectItem value="price-desc" data-testid="option-sort-price-desc">가격 (비싼 순)</SelectItem>
-                    <SelectItem value="duration-asc" data-testid="option-sort-duration-asc">기간 (짧은 순)</SelectItem>
-                    <SelectItem value="duration-desc" data-testid="option-sort-duration-desc">기간 (긴 순)</SelectItem>
+                    <SelectItem value="departureDate-asc" data-testid="option-sort-date-asc">{t('search.sort-date-asc', '출항일 (빠른 순)')}</SelectItem>
+                    <SelectItem value="departureDate-desc" data-testid="option-sort-date-desc">{t('search.sort-date-desc', '출항일 (늦은 순)')}</SelectItem>
+                    <SelectItem value="price-asc" data-testid="option-sort-price-asc">{t('search.sort-price-asc', '가격 (저렴한 순)')}</SelectItem>
+                    <SelectItem value="price-desc" data-testid="option-sort-price-desc">{t('search.sort-price-desc', '가격 (비싼 순)')}</SelectItem>
+                    <SelectItem value="duration-asc" data-testid="option-sort-duration-asc">{t('search.sort-duration-asc', '기간 (짧은 순)')}</SelectItem>
+                    <SelectItem value="duration-desc" data-testid="option-sort-duration-desc">{t('search.sort-duration-desc', '기간 (긴 순)')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -312,9 +312,9 @@ export default function CruiseSearch() {
               <Card>
                 <CardContent className="py-12 text-center">
                   <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">크루즈를 찾을 수 없습니다</h3>
+                  <h3 className="text-lg font-semibold mb-2">{t('search.no-cruises-found', '크루즈를 찾을 수 없습니다')}</h3>
                   <p className="text-muted-foreground mb-4">
-                    검색 조건을 조정해서 다시 시도해보세요
+                    {t('search.adjust-filters', '검색 조건을 조정해서 다시 시도해보세요')}
                   </p>
                   <Button 
                     variant="outline" 
@@ -332,7 +332,7 @@ export default function CruiseSearch() {
                     })}
                     data-testid="button-clear-filters"
                   >
-                    모든 필터 지우기
+                    {t('search.clear-all-filters', '모든 필터 지우기')}
                   </Button>
                 </CardContent>
               </Card>
