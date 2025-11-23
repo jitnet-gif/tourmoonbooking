@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, MapPin, Clock, Coins, Ship, Users, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import { useI18n } from "@/hooks/useI18n";
 
@@ -20,12 +20,21 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
   const componentKey = `${cruise.id}-${currentLanguage}-${currentCurrency}`;
   
   // Map cruise data to component expectations with translations
-  const cruiseName = translateCruiseData(cruise.name) || 'Cruise';
-  const cruiseDescription = translateCruiseData(cruise.description || '');
-  const cruiseLine = translateCruiseData(cruise.cruiseLine?.name || cruise.cruiseLine) || 'Unknown Cruise Line';
-  const shipName = translateCruiseData(cruise.ship?.name || cruise.shipName) || 'Unknown Ship';
+  // Use useMemo to recalculate when language changes
+  const translatedData = useMemo(() => ({
+    cruiseName: translateCruiseData(cruise.name) || 'Cruise',
+    cruiseDescription: translateCruiseData(cruise.description || ''),
+    cruiseLine: translateCruiseData(cruise.cruiseLine?.name || cruise.cruiseLine) || 'Unknown Cruise Line',
+    shipName: translateCruiseData(cruise.ship?.name || cruise.shipName) || 'Unknown Ship',
+    departurePort: cruise.departurePort || 'Unknown Port',
+  }), [cruise, translateCruiseData, currentLanguage]);
+
+  const cruiseName = translatedData.cruiseName;
+  const cruiseDescription = translatedData.cruiseDescription;
+  const cruiseLine = translatedData.cruiseLine;
+  const shipName = translatedData.shipName;
   const duration = cruise.duration || 0;
-  const departurePort = cruise.departurePort || 'Unknown Port';
+  const departurePort = translatedData.departurePort;
   const departureDate = cruise.departureDate || new Date().toISOString();
   const returnDate = cruise.returnDate || new Date().toISOString();
   const basePrice = cruise.basePrice || '0';
