@@ -148,7 +148,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
             </Badge>
           )}
           {discountPercentage > 0 && (
-            <Badge className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold px-3 py-1.5 text-sm shadow-lg transform hover:scale-110 transition-all duration-300 border-2 border-white" data-testid={`badge-discount-${cruise.id}`}>
+            <Badge className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold px-3 py-1.5 text-sm shadow-lg animate-pulse hover:animate-none transform hover:scale-110 transition-all duration-300 border-2 border-white" data-testid={`badge-discount-${cruise.id}`}>
               💯 {discountPercentage}% OFF
             </Badge>
           )}
