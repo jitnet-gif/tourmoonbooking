@@ -127,7 +127,6 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     // Generic terms
     '7박 크루즈': '7-Night Cruise',
     '14박 크루즈': '14-Night Cruise',
-    '특가': 'Special Offer',
     'Ocean Cruise': 'Ocean Cruise',
     'River Cruise': 'River Cruise',
     

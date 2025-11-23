@@ -17,6 +17,7 @@ import AdminShips from "@/pages/admin-ships";
 import AdminDestinations from "@/pages/admin-destinations";
 import AdminItineraries from "@/pages/admin-itineraries";
 import AdminSailings from "@/pages/admin-sailings";
+import AdminSailingsEdit from "@/pages/admin-sailings-edit";
 import AdminBookings from "@/pages/admin-bookings";
 import MyBookings from "@/pages/my-bookings";
 
@@ -47,6 +48,7 @@ function Router() {
       <Route path="/admin/destinations" component={AdminDestinations} />
       <Route path="/admin/itineraries" component={AdminItineraries} />
       <Route path="/admin/sailings" component={AdminSailings} />
+      <Route path="/admin/sailings/:id/edit" component={AdminSailingsEdit} />
       <Route path="/admin/bookings" component={AdminBookings} />
       <Route component={NotFound} />
     </Switch>

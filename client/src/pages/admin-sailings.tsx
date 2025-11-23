@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAdmin } from "@/hooks/useAdmin";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Anchor, Ship } from "lucide-react";
+import { ArrowLeft, Anchor, Ship, Trash2, Edit2 } from "lucide-react";
 import { format } from "date-fns";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import { useI18n } from "@/hooks/useI18n";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface Sailing {
   id: string;
@@ -50,6 +51,30 @@ export default function AdminSailings() {
     queryKey: ["/api/admin/sailings"],
     enabled: !!isAdmin,
   });
+
+  // Delete mutation
+  const deleteMutation = useMutation({
+    mutationFn: async (sailingId: string) => {
+      const response = await fetch(`/api/admin/sailings/${sailingId}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) throw new Error('Failed to delete sailing');
+      return sailingId;
+    },
+    onSuccess: (sailingId) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/sailings"] });
+      toast({ description: "출항 일정이 삭제되었습니다." });
+    },
+    onError: () => {
+      toast({ description: "삭제 실패", variant: "destructive" });
+    }
+  });
+
+  const handleDeleteSailing = (sailingId: string) => {
+    if (window.confirm("이 일정을 정말 삭제하시겠습니까?")) {
+      deleteMutation.mutate(sailingId);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -181,6 +206,31 @@ export default function AdminSailings() {
                     )}
                   </div>
                 )}
+
+                {/* Action Buttons */}
+                <div className="flex gap-2 pt-4 border-t">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 gap-2"
+                    onClick={() => setLocation(`/admin/sailings/${sailing.id}/edit`)}
+                    data-testid={`button-edit-${sailing.id}`}
+                  >
+                    <Edit2 className="w-4 h-4" />
+                    수정
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="flex-1 gap-2"
+                    onClick={() => handleDeleteSailing(sailing.id)}
+                    disabled={deleteMutation.isPending}
+                    data-testid={`button-delete-${sailing.id}`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    {deleteMutation.isPending ? "삭제중..." : "삭제"}
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           ))}
