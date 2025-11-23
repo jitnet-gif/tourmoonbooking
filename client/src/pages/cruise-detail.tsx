@@ -24,7 +24,7 @@ export default function CruiseDetail() {
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
   const { translateCruiseData } = useCruiseTranslations();
-  const { formatCurrency, currentLanguage, currentCurrency } = useI18n();
+  const { formatCurrency, currentLanguage, currentCurrency, t } = useI18n();
   
   const [selectedCabin, setSelectedCabin] = useState('');
   const [bookingData, setBookingData] = useState({
@@ -45,8 +45,8 @@ export default function CruiseDetail() {
     },
     onSuccess: () => {
       toast({
-        title: "Booking Successful!",
-        description: "Your cruise has been booked successfully. Check your email for confirmation.",
+        title: t('detail.booking-success', 'Booking Successful!'),
+        description: t('detail.booking-success-desc', 'Your cruise has been booked successfully. Check your email for confirmation.'),
       });
       setIsBookingOpen(false);
       queryClient.invalidateQueries({ queryKey: ["/api/bookings"] });
@@ -64,8 +64,8 @@ export default function CruiseDetail() {
         return;
       }
       toast({
-        title: "Booking Failed",
-        description: "Failed to book cruise. Please try again.",
+        title: t('detail.booking-failed', 'Booking Failed'),
+        description: t('detail.booking-failed-desc', 'Failed to book cruise. Please try again.'),
         variant: "destructive",
       });
     },
@@ -192,23 +192,23 @@ export default function CruiseDetail() {
           <div className="lg:col-span-2">
             <Tabs defaultValue="overview" className="w-full">
               <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
-                <TabsTrigger value="itinerary" data-testid="tab-itinerary">Itinerary</TabsTrigger>
-                <TabsTrigger value="ship" data-testid="tab-ship">Ship</TabsTrigger>
-                <TabsTrigger value="cabins" data-testid="tab-cabins">Cabins</TabsTrigger>
+                <TabsTrigger value="overview" data-testid="tab-overview">{t('detail.overview', 'Overview')}</TabsTrigger>
+                <TabsTrigger value="itinerary" data-testid="tab-itinerary">{t('detail.itinerary', 'Itinerary')}</TabsTrigger>
+                <TabsTrigger value="ship" data-testid="tab-ship">{t('nav.ocean-cruise', 'Ship')}</TabsTrigger>
+                <TabsTrigger value="cabins" data-testid="tab-cabins">{t('search.guests', 'Cabins')}</TabsTrigger>
               </TabsList>
               
               <TabsContent value="overview" className="mt-6">
                 <Card>
                   <CardContent className="p-6">
-                    <h3 className="text-xl font-semibold mb-4">Cruise Overview</h3>
+                    <h3 className="text-xl font-semibold mb-4">{t('detail.overview', 'Cruise Overview')}</h3>
                     <p className="text-muted-foreground mb-6" data-testid="text-description">
                       {cruise.description}
                     </p>
                     
                     {cruise.highlights && cruise.highlights.length > 0 && (
                       <div className="mb-6">
-                        <h4 className="font-semibold mb-3">Highlights</h4>
+                        <h4 className="font-semibold mb-3">{t('detail.highlights', 'Highlights')}</h4>
                         <ul className="space-y-2">
                           {cruise.highlights.map((highlight: string, index: number) => (
                             <li key={index} className="flex items-start space-x-2" data-testid={`highlight-${index}`}>
@@ -222,7 +222,7 @@ export default function CruiseDetail() {
 
                     {cruise.inclusions && cruise.inclusions.length > 0 && (
                       <div>
-                        <h4 className="font-semibold mb-3">What's Included</h4>
+                        <h4 className="font-semibold mb-3">{t('detail.whats-included', "What's Included")}</h4>
                         <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
                           {cruise.inclusions.map((inclusion: string, index: number) => (
                             <li key={index} className="flex items-center space-x-2" data-testid={`inclusion-${index}`}>
@@ -240,7 +240,7 @@ export default function CruiseDetail() {
               <TabsContent value="itinerary" className="mt-6">
                 <Card>
                   <CardContent className="p-6">
-                    <h3 className="text-xl font-semibold mb-4">Day by Day Itinerary</h3>
+                    <h3 className="text-xl font-semibold mb-4">{t('detail.itinerary', 'Day by Day Itinerary')}</h3>
                     <div className="space-y-4">
                       {cruise.itinerary.map((day: any, index: number) => (
                         <div key={index} className="border-l-2 border-primary pl-4 pb-4" data-testid={`itinerary-day-${day.day}`}>
@@ -249,7 +249,7 @@ export default function CruiseDetail() {
                               {day.day}
                             </div>
                             <div>
-                              <h4 className="font-semibold">{day.isSeaDay ? 'Sea Day' : day.destination}</h4>
+                              <h4 className="font-semibold">{day.isSeaDay ? t('detail.sea-day', 'Sea Day') : day.destination}</h4>
                               {day.arrivalTime && day.departureTime && (
                                 <p className="text-sm text-muted-foreground">
                                   {day.arrivalTime} - {day.departureTime}
@@ -276,7 +276,7 @@ export default function CruiseDetail() {
               <TabsContent value="ship" className="mt-6">
                 <Card>
                   <CardContent className="p-6">
-                    <h3 className="text-xl font-semibold mb-4">About {translateCruiseData(cruise.shipName)}</h3>
+                    <h3 className="text-xl font-semibold mb-4">{t('detail.about-ship', 'About')} {translateCruiseData(cruise.shipName)}</h3>
                     
                     {cruise.shipDetails.images && cruise.shipDetails.images.length > 0 && (
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
@@ -294,14 +294,14 @@ export default function CruiseDetail() {
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                       <div>
-                        <h4 className="font-semibold mb-3">Ship Details</h4>
+                        <h4 className="font-semibold mb-3">{t('detail.ship-details', 'Ship Details')}</h4>
                         <div className="space-y-2 text-sm">
                           <div className="flex justify-between">
-                            <span>Capacity:</span>
-                            <span data-testid="text-ship-capacity">{cruise.shipDetails.capacity} guests</span>
+                            <span>{t('detail.capacity', 'Capacity:')}</span>
+                            <span data-testid="text-ship-capacity">{cruise.shipDetails.capacity} {t('detail.guests', 'guests')}</span>
                           </div>
                           <div className="flex justify-between">
-                            <span>Year Built:</span>
+                            <span>{t('detail.year-built', 'Year Built:')}</span>
                             <span data-testid="text-ship-year">{cruise.shipDetails.yearBuilt}</span>
                           </div>
                         </div>
@@ -314,7 +314,7 @@ export default function CruiseDetail() {
                     
                     {cruise.shipDetails.amenities && cruise.shipDetails.amenities.length > 0 && (
                       <div>
-                        <h4 className="font-semibold mb-3">Ship Amenities</h4>
+                        <h4 className="font-semibold mb-3">{t('detail.ship-amenities', 'Ship Amenities')}</h4>
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                           {cruise.shipDetails.amenities.map((amenity: string, index: number) => (
                             <div key={index} className="flex items-center space-x-2" data-testid={`ship-amenity-${index}`}>
@@ -357,10 +357,10 @@ export default function CruiseDetail() {
                             <div className="flex items-center space-x-4 mt-2 text-sm">
                               <div className="flex items-center space-x-1">
                                 <Users className="w-4 h-4" />
-                                <span>Up to {cabin.maxOccupancy} guests</span>
+                                <span>{t('detail.up-to', 'Up to')} {cabin.maxOccupancy} {t('detail.guests', 'guests')}</span>
                               </div>
                               <div className="text-green-600">
-                                {cabin.availableCabins} cabins available
+                                {cabin.availableCabins} {t('detail.cabins-available', 'cabins available')}
                               </div>
                             </div>
                           </div>
@@ -368,13 +368,13 @@ export default function CruiseDetail() {
                             <div className="text-2xl font-bold" data-testid={`text-cabin-price-${cabin.id}`}>
                               {formatCurrency(cabin.price)}
                             </div>
-                            <div className="text-sm text-muted-foreground">per person</div>
+                            <div className="text-sm text-muted-foreground">{t('search.per-person', 'per person')}</div>
                           </div>
                         </div>
                         
                         {cabin.amenities && cabin.amenities.length > 0 && (
                           <div>
-                            <h5 className="font-medium mb-2">Cabin Amenities</h5>
+                            <h5 className="font-medium mb-2">{t('detail.cabin-amenities', 'Cabin Amenities')}</h5>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                               {cabin.amenities.map((amenity: string, index: number) => (
                                 <div key={index} className="text-sm text-muted-foreground" data-testid={`cabin-amenity-${cabin.id}-${index}`}>
@@ -396,14 +396,14 @@ export default function CruiseDetail() {
           <div className="lg:col-span-1">
             <Card className="sticky top-4">
               <CardHeader>
-                <CardTitle>Book This Cruise</CardTitle>
+                <CardTitle>{t('detail.book-cruise', 'Book This Cruise')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div className="flex items-center space-x-2">
                     <Calendar className="w-4 h-4 text-primary" />
                     <div>
-                      <div className="font-medium">Departure</div>
+                      <div className="font-medium">{t('detail.departure', 'Departure')}</div>
                       <div className="text-muted-foreground" data-testid="text-departure-date">
                         {new Date(cruise.departureDate).toLocaleDateString()}
                       </div>
@@ -412,7 +412,7 @@ export default function CruiseDetail() {
                   <div className="flex items-center space-x-2">
                     <Anchor className="w-4 h-4 text-primary" />
                     <div>
-                      <div className="font-medium">Return</div>
+                      <div className="font-medium">{t('detail.return', 'Return')}</div>
                       <div className="text-muted-foreground" data-testid="text-return-date">
                         {new Date(cruise.returnDate).toLocaleDateString()}
                       </div>
@@ -423,7 +423,7 @@ export default function CruiseDetail() {
                 <div className="flex items-center space-x-2 text-sm">
                   <MapPin className="w-4 h-4 text-primary" />
                   <div>
-                    <div className="font-medium">Departure Port</div>
+                    <div className="font-medium">{t('detail.departure-port', 'Departure Port')}</div>
                     <div className="text-muted-foreground" data-testid="text-departure-port">
                       {cruise.departurePort}
                     </div>
@@ -432,12 +432,12 @@ export default function CruiseDetail() {
 
                 <div className="border-t pt-4">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-lg font-semibold">From</span>
+                    <span className="text-lg font-semibold">{t('detail.from', 'From')}</span>
                     <div className="text-right">
                       <div className="text-2xl font-bold text-primary" data-testid="text-base-price">
                         {formatCurrency(cruise.basePrice)}
                       </div>
-                      <div className="text-sm text-muted-foreground">per person</div>
+                      <div className="text-sm text-muted-foreground">{t('search.per-person', 'per person')}</div>
                       {cruise.isSpecialOffer && cruise.discountPercentage > 0 && (
                         <Badge className="bg-red-600 hover:bg-red-700 text-xs mt-1" data-testid="badge-discount">
                           {cruise.discountPercentage}% OFF
@@ -451,22 +451,22 @@ export default function CruiseDetail() {
                   <Dialog open={isBookingOpen} onOpenChange={setIsBookingOpen}>
                     <DialogTrigger asChild>
                       <Button className="w-full" data-testid="button-book-now">
-                        Book Now
+                        {t('detail.book-now', 'Book Now')}
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>
-                        <DialogTitle>Book Your Cruise</DialogTitle>
+                        <DialogTitle>{t('detail.book-cruise', 'Book Your Cruise')}</DialogTitle>
                       </DialogHeader>
                       
                       <div className="space-y-4">
                         <div>
                           <Label htmlFor="cabin-select" className="text-sm font-medium">
-                            Select Cabin Category
+                            {t('detail.select-cabin', 'Select Cabin Category')}
                           </Label>
                           <Select value={selectedCabin} onValueChange={setSelectedCabin}>
                             <SelectTrigger data-testid="select-booking-cabin">
-                              <SelectValue placeholder="Choose a cabin category" />
+                              <SelectValue placeholder={t('detail.choose-cabin', 'Choose a cabin category')} />
                             </SelectTrigger>
                             <SelectContent>
                               {cruise.cabinCategories.map((cabin: any) => (
@@ -480,7 +480,7 @@ export default function CruiseDetail() {
 
                         <div className="grid grid-cols-3 gap-4">
                           <div>
-                            <Label htmlFor="adults" className="text-sm font-medium">Adults</Label>
+                            <Label htmlFor="adults" className="text-sm font-medium">{t('detail.adults', 'Adults')}</Label>
                             <Input
                               id="adults"
                               type="number"
@@ -494,7 +494,7 @@ export default function CruiseDetail() {
                             />
                           </div>
                           <div>
-                            <Label htmlFor="children" className="text-sm font-medium">Children</Label>
+                            <Label htmlFor="children" className="text-sm font-medium">{t('detail.children', 'Children')}</Label>
                             <Input
                               id="children"
                               type="number"
@@ -508,7 +508,7 @@ export default function CruiseDetail() {
                             />
                           </div>
                           <div>
-                            <Label htmlFor="infants" className="text-sm font-medium">Infants</Label>
+                            <Label htmlFor="infants" className="text-sm font-medium">{t('detail.infants', 'Infants')}</Label>
                             <Input
                               id="infants"
                               type="number"
@@ -526,7 +526,7 @@ export default function CruiseDetail() {
                         {selectedCabin && (
                           <div className="border-t pt-4">
                             <div className="flex justify-between items-center">
-                              <span className="font-medium">Total Price:</span>
+                              <span className="font-medium">{t('detail.total-price', 'Total Price:')}</span>
                               <span className="text-xl font-bold" data-testid="text-booking-total">
                                 {formatCurrency(((parseFloat(cruise.cabinCategories.find((c: any) => c.id === selectedCabin)?.price || '0') * bookingData.adults) + 
                                    (parseFloat(cruise.cabinCategories.find((c: any) => c.id === selectedCabin)?.price || '0') * 0.7 * bookingData.children)).toFixed(2))}
@@ -541,20 +541,20 @@ export default function CruiseDetail() {
                           className="w-full"
                           data-testid="button-confirm-booking"
                         >
-                          {bookingMutation.isPending ? 'Booking...' : 'Confirm Booking'}
+                          {bookingMutation.isPending ? t('detail.booking', 'Booking...') : t('detail.confirm-booking', 'Confirm Booking')}
                         </Button>
                       </div>
                     </DialogContent>
                   </Dialog>
                 ) : (
                   <Button asChild className="w-full" data-testid="button-login-to-book">
-                    <a href="/api/login">Login to Book</a>
+                    <a href="/api/login">{t('detail.login-to-book', 'Login to Book')}</a>
                   </Button>
                 )}
 
                 <div className="text-xs text-muted-foreground text-center">
-                  <p>Prices are per person and subject to availability</p>
-                  <p>Taxes and fees may apply</p>
+                  <p>{t('detail.prices-per-person', 'Prices are per person and subject to availability')}</p>
+                  <p>{t('detail.taxes-fees', 'Taxes and fees may apply')}</p>
                 </div>
               </CardContent>
             </Card>
