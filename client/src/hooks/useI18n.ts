@@ -25,6 +25,7 @@ export function useI18n() {
   const [userId, setUserId] = useState<string | null>(null);
 
   // Load user auth info and preferences from DB on mount
+  // Priority: localStorage > DB > defaults
   useEffect(() => {
     const loadUserPreferences = async () => {
       try {
@@ -32,9 +33,23 @@ export function useI18n() {
         if (res.ok) {
           const user = await res.json();
           setUserId(user?.id || null);
-          if (user?.language) {
+          
+          // localStorage takes priority over DB
+          const savedLanguage = localStorage.getItem('preferred-language');
+          const savedCurrency = localStorage.getItem('preferred-currency');
+          
+          if (!savedLanguage && user?.language) {
+            console.log('📥 Loading language from DB:', user.language);
             setCurrentLanguage(user.language);
-            setCurrentCurrency(user.currency || DEFAULT_CURRENCY);
+          } else if (savedLanguage) {
+            console.log('📥 Using saved language from localStorage:', savedLanguage);
+          }
+          
+          if (!savedCurrency && user?.currency) {
+            console.log('📥 Loading currency from DB:', user.currency);
+            setCurrentCurrency(user.currency);
+          } else if (savedCurrency) {
+            console.log('📥 Using saved currency from localStorage:', savedCurrency);
           }
         }
       } catch (err) {
