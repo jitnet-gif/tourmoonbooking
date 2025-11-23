@@ -1,8 +1,11 @@
 import { Moon, Facebook, Instagram, Twitter } from "lucide-react";
+import { useI18n } from "@/hooks/useI18n";
 
 export default function Footer() {
+  const { t, currentLanguage, currentCurrency } = useI18n();
+
   return (
-    <footer className="bg-primary text-primary-foreground py-12" data-testid="footer">
+    <footer key={`${currentLanguage}-${currentCurrency}`} className="bg-primary text-primary-foreground py-12" data-testid="footer">
       <div className="max-w-7xl mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand Section */}
@@ -12,20 +15,20 @@ export default function Footer() {
                 <Moon className="text-primary text-sm" />
               </div>
               <span className="text-xl font-bold" data-testid="text-footer-brand">
-                크루즈마켓 (CruiseMarket)
+                {t('app.name', 'CruiseMarket')}
               </span>
             </div>
             <p className="text-primary-foreground/80 mb-4" data-testid="text-footer-tagline">
-              크루즈마켓과 함께 세상을 항해하세요
+              {t('footer.tagline', '크루즈마켓과 함께 세상을 항해하세요')}
             </p>
             <p className="text-sm text-primary-foreground/60" data-testid="text-footer-description">
-              럭셔리 크루즈선을 타고 세상의 가장 아름다운 목적지를 경험해보세요.
+              {t('footer.description', '럭셔리 크루즈선을 타고 세상의 가장 아름다운 목적지를 경험해보세요')}
             </p>
           </div>
           
           {/* Services */}
           <div>
-            <h4 className="font-semibold mb-4" data-testid="text-services-title">서비스</h4>
+            <h4 className="font-semibold mb-4" data-testid="text-services-title">{t('footer.services', '서비스')}</h4>
             <ul className="space-y-2 text-sm text-primary-foreground/80">
               <li>
                 <a 
@@ -33,7 +36,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-ocean-cruises"
                 >
-                  오션 크루즈
+                  {t('nav.ocean-cruise', '오션 크루즈')}
                 </a>
               </li>
               <li>
@@ -42,7 +45,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-river-cruises"
                 >
-                  리버 크루즈
+                  {t('nav.river-cruise', '리버 크루즈')}
                 </a>
               </li>
               <li>
@@ -51,7 +54,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-special-offers"
                 >
-                  특가 상품
+                  {t('nav.special-offers', '특가 상품')}
                 </a>
               </li>
               <li>
@@ -60,7 +63,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-group-bookings"
                 >
-                  단체 예약
+                  {t('footer.group-bookings', '단체 예약')}
                 </a>
               </li>
             </ul>
@@ -68,7 +71,7 @@ export default function Footer() {
           
           {/* Support */}
           <div>
-            <h4 className="font-semibold mb-4" data-testid="text-support-title">고객지원</h4>
+            <h4 className="font-semibold mb-4" data-testid="text-support-title">{t('footer.support', '고객지원')}</h4>
             <ul className="space-y-2 text-sm text-primary-foreground/80">
               <li>
                 <a 
@@ -76,7 +79,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-my-bookings"
                 >
-                  내 예약
+                  {t('nav.my-bookings', '내 예약')}
                 </a>
               </li>
               <li>
@@ -85,7 +88,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-customer-service"
                 >
-                  고객 서비스
+                  {t('footer.customer-service', '고객 서비스')}
                 </a>
               </li>
               <li>
@@ -94,7 +97,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-faq"
                 >
-                  자주 묻는 질문
+                  {t('footer.faq', '자주 묻는 질문')}
                 </a>
               </li>
               <li>
@@ -103,7 +106,7 @@ export default function Footer() {
                   className="hover:text-white transition-colors"
                   data-testid="link-contact-us"
                 >
-                  문의하기
+                  {t('footer.contact', '문의하기')}
                 </a>
               </li>
             </ul>
@@ -111,7 +114,7 @@ export default function Footer() {
           
           {/* Social Media */}
           <div>
-            <h4 className="font-semibold mb-4" data-testid="text-follow-us-title">팔로우</h4>
+            <h4 className="font-semibold mb-4" data-testid="text-follow-us-title">{t('footer.follow-us', '팔로우')}</h4>
             <div className="flex space-x-4">
               <a 
                 href="https://facebook.com" 
@@ -147,9 +150,9 @@ export default function Footer() {
         {/* Copyright */}
         <div className="border-t border-primary-foreground/20 mt-8 pt-8 text-center text-sm text-primary-foreground/60">
           <p data-testid="text-copyright">
-            &copy; 2025 투어문 (TourMoon). All rights reserved. | 
-            <a href="/privacy" className="hover:text-primary-foreground/80 ml-1">Privacy Policy</a> | 
-            <a href="/terms" className="hover:text-primary-foreground/80 ml-1">Terms of Service</a>
+            &copy; 2025 {t('footer.company', 'CruiseMarket')}. {t('footer.all-rights', '모든 권리 보유')}. | 
+            <a href="/privacy" className="hover:text-primary-foreground/80 ml-1">{t('footer.privacy', '개인정보처리방침')}</a> | 
+            <a href="/terms" className="hover:text-primary-foreground/80 ml-1">{t('footer.terms', '이용약관')}</a>
           </p>
         </div>
       </div>
