@@ -13,6 +13,11 @@ import AdminDashboard from "@/pages/admin";
 import AdminCruiseLines from "@/pages/admin-cruise-lines";
 import AdminCruiseImport from "@/pages/admin-cruise-import";
 import AdminLogin from "@/pages/admin-login";
+import AdminShips from "@/pages/admin-ships";
+import AdminDestinations from "@/pages/admin-destinations";
+import AdminItineraries from "@/pages/admin-itineraries";
+import AdminSailings from "@/pages/admin-sailings";
+import AdminBookings from "@/pages/admin-bookings";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -36,6 +41,11 @@ function Router() {
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/cruise-lines" component={AdminCruiseLines} />
       <Route path="/admin/cruise-import" component={AdminCruiseImport} />
+      <Route path="/admin/ships" component={AdminShips} />
+      <Route path="/admin/destinations" component={AdminDestinations} />
+      <Route path="/admin/itineraries" component={AdminItineraries} />
+      <Route path="/admin/sailings" component={AdminSailings} />
+      <Route path="/admin/bookings" component={AdminBookings} />
       <Route component={NotFound} />
     </Switch>
   );
