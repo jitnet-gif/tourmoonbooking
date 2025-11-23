@@ -1117,20 +1117,46 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
 };
 
 export function useCruiseTranslations() {
-  const { currentLanguage } = useI18n();
+  const { currentLanguage, t } = useI18n();
 
   // Ship names that should always show English + Korean pronunciation
   const shipNames = ['Harmony of the Seas', 'Wonder of the Seas', 'Icon of the Seas', 'Mariner of the Seas', 'Oasis of the Seas', 'Symphony of the Seas'];
 
-  // Translate any UI text - handles both Korean->Other and Other->Korean
+  // UI Text translation mapping: Korean text -> translation key for full 33-language support
+  const uiTextMapping: Record<string, string> = {
+    '특가': 'search.special-offer',
+    '추천': 'search.featured',
+    '남은 자리': 'search.remaining-slots',
+    '석': 'search.seats',
+    '에서 출발': 'search.departs',
+    '박': 'search.nights',
+    '포인트 적립': 'search.points',
+    '1인당': 'search.per-person',
+    '개 더': 'search.more',
+    '자세히 보기 및 예약': 'search.view-details',
+    '추천 크루즈': 'home.featured-cruises',
+    '모든 추천 크루즈 보기': 'home.view-all-featured',
+    '오션 크루즈': 'nav.ocean-cruise',
+    '리버 크루즈': 'nav.river-cruise',
+    '특가 상품': 'nav.special-offers',
+    '내 예약': 'nav.my-bookings',
+    '블로그': 'nav.blog',
+  };
+
+  // Translate any UI text - handles all 33+ languages using the translation system
   // This MUST come before translateCruiseData so it's available in closures
   const translateUI = (koreanText: string, englishText: string = koreanText): string => {
-    // If current language is English or other non-Korean, return English text
+    const translationKey = uiTextMapping[koreanText];
+    
+    // If we have a translation key, use the i18n system for full language support
+    if (translationKey) {
+      return t(translationKey, englishText);
+    }
+    
+    // Fallback to simple Korean/English switching if no key mapping exists
     if (currentLanguage !== 'ko') {
       return englishText;
     }
-    
-    // For Korean, return Korean text
     return koreanText;
   };
 
