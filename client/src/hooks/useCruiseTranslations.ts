@@ -1168,10 +1168,15 @@ export function useCruiseTranslations() {
     };
   };
 
-  // Translate any UI text key by current language
-  const translateUI = (key: string, fallback: string = key): string => {
-    const langTranslations = cruiseTranslations[currentLanguage] || cruiseTranslations['en'];
-    return langTranslations[key] || fallback;
+  // Translate any UI text - handles both Korean->Other and Other->Korean
+  const translateUI = (koreanText: string, englishText: string = koreanText): string => {
+    // If current language is English or other non-Korean, return English text
+    if (currentLanguage !== 'ko') {
+      return englishText;
+    }
+    
+    // For Korean, return Korean text
+    return koreanText;
   };
 
   return { translateCruiseData, translateCruise, translateUI };
