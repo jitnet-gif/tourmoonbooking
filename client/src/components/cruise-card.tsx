@@ -16,6 +16,9 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
   const { translateCruiseData } = useCruiseTranslations();
   const { formatCurrency, currentLanguage, currentCurrency, t } = useI18n();
   
+  // Force re-render when language/currency changes
+  const componentKey = `${cruise.id}-${currentLanguage}-${currentCurrency}`;
+  
   // Map cruise data to component expectations with translations
   const cruiseName = translateCruiseData(cruise.name) || 'Cruise';
   const cruiseDescription = cruise.description || '';
@@ -50,6 +53,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
   
   return (
     <Card 
+      key={componentKey}
       className={`overflow-hidden hover:shadow-xl transition-shadow duration-300 cursor-pointer ${
         featured ? 'border-secondary/20' : ''
       }`}
