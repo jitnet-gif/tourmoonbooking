@@ -261,7 +261,7 @@ export default function SearchForm() {
               data-testid="button-search-cruises"
             >
               <Search className="w-5 h-5" />
-              <span>크루즈 검색</span>
+              <span>{t('search.search-button', '크루즈 검색')}</span>
             </Button>
           </div>
         </CardContent>

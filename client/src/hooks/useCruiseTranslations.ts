@@ -145,6 +145,9 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     'Juneau': '주노',
     'Ketchikan': '케치칸',
     
+    // Button & UI Text
+    '크루즈 검색': 'Search Cruises',
+    
     // Cruise Names
     '동남아시아 7박 8일': 'Southeast Asia 7-Night Escape',
     '알래스카 빙하 5박 6일': 'Alaska Glacier 5-Night Adventure',
@@ -269,6 +272,9 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     'Cayman Islands': '开曼群岛',
     'Juneau': '朱诺',
     'Ketchikan': '凯特基干',
+    
+    // Button & UI Text
+    '크루즈 검색': '搜索游轮',
     
     // Cruise Names
     '동남아시아 7박 8일': '东南亚7晚8日',
@@ -395,6 +401,9 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     'Juneau': '朱諾',
     'Ketchikan': '凱特基干',
     
+    // Button & UI Text
+    '크루즈 검색': '搜尋遊輪',
+    
     // Cruise Names
     '동남아시아 7박 8일': '東南亞7晚8日',
     '알래스카 빙하 5박 6일': '阿拉斯加冰川5晚6日',
@@ -476,6 +485,9 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     'Juneau': 'Juneau',
     'Ketchikan': 'Ketchikan',
     
+    // Button & UI Text
+    '크루즈 검색': 'Buscar Cruceros',
+    
     // Cruise Names
     '동남아시아 7박 8일': 'Sudeste Asiático 7 Noches 8 Días',
     '알래스카 빙하 5박 6일': 'Glaciares de Alaska 5 Noches 6 Días',
@@ -556,6 +568,9 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     'Cayman Islands': 'Îles Caïmans',
     'Juneau': 'Juneau',
     'Ketchikan': 'Ketchikan',
+    
+    // Button & UI Text
+    '크루즈 검색': 'Rechercher des Croisières',
     
     // Cruise Names (French)
     '동남아시아 7박 8일': 'Asie du Sud-Est 7 Nuits 8 Jours',
