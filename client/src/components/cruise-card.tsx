@@ -21,7 +21,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
   
   // Map cruise data to component expectations with translations
   const cruiseName = translateCruiseData(cruise.name) || 'Cruise';
-  const cruiseDescription = cruise.description || '';
+  const cruiseDescription = translateCruiseData(cruise.description || '');
   const cruiseLine = translateCruiseData(cruise.cruiseLine?.name || cruise.cruiseLine) || 'Unknown Cruise Line';
   const shipName = translateCruiseData(cruise.ship?.name || cruise.shipName) || 'Unknown Ship';
   const duration = cruise.duration || 0;
