@@ -15,6 +15,7 @@ interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   createdAt: string;
+  category?: string;
 }
 
 interface QAItem {
@@ -159,7 +160,12 @@ export default function ChatbotPage() {
                       msg.role === 'user'
                         ? 'bg-primary text-white rounded-br-none'
                         : 'bg-muted text-foreground rounded-bl-none'
-                    }`}
+                    } ${msg.role === 'assistant' && msg.category === 'schedule' ? 'cursor-pointer hover:shadow-md hover:bg-muted/80 transition-all' : ''}`}
+                    onClick={() => {
+                      if (msg.role === 'assistant' && msg.category === 'schedule') {
+                        navigate('/cruise-search');
+                      }
+                    }}
                   >
                     <p className="text-sm">{msg.content}</p>
                     <span className="text-xs opacity-70">
@@ -245,7 +251,14 @@ export default function ChatbotPage() {
                                   className="inline-block bg-secondary text-secondary-foreground text-xs px-2 py-1 rounded cursor-pointer hover:bg-secondary/80 transition-colors"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    chatMutation.mutate(qa.answer);
+                                    // Add answer to messages with category
+                                    setMessages(prev => [...prev, { 
+                                      id: Date.now().toString(), 
+                                      role: 'assistant', 
+                                      content: qa.answer, 
+                                      createdAt: new Date().toISOString(),
+                                      category: selectedCategory
+                                    }]);
                                     setShowQA(false);
                                   }}
                                   data-testid={`badge-keyword-${qa.id}-${idx}`}
