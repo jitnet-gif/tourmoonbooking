@@ -151,19 +151,13 @@ const cruiseTranslations: Record<string, Record<string, string>> = {
     'Emerald Princess': 'Emerald Princess',
     '에메랄드 프린세스': 'Emerald Princess',
     
-    // Additional Royal Caribbean variants
-    'Harmony of the Seas': 'Harmony of the Seas',
-    '하모니': 'Harmony of the Seas',
-    'Wonder of the Seas': 'Wonder of the Seas',
-    '원더': 'Wonder of the Seas',
-    'Icon of the Seas': 'Icon of the Seas',
-    '아이콘': 'Icon of the Seas',
-    'Mariner of the Seas': 'Mariner of the Seas',
-    '마리너': 'Mariner of the Seas',
-    'Oasis of the Seas': 'Oasis of the Seas',
-    '오아시스': 'Oasis of the Seas',
-    'Symphony of the Seas': 'Symphony of the Seas',
-    '심포니': 'Symphony of the Seas',
+    // Additional ship name variants (both spelling versions)
+    '원더 오브 더 시즈': 'Wonder of the Seas',
+    '아이콘 오브 더 시즈': 'Icon of the Seas',
+    '마리너 오브 더 시즈': 'Mariner of the Seas',
+    '오아시스 오브 더 시즈': 'Oasis of the Seas',
+    '심포니 오브 더 시즈': 'Symphony of the Seas',
+    '하모니 오브 더 시즈': 'Harmony of the Seas',
     
     // Regions & Destinations
     '동남아시아': 'Southeast Asia',
