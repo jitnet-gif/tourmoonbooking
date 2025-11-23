@@ -9,6 +9,9 @@ import {
   sailingCabinPrices,
   bookings,
   itineraryPorts,
+  bloggers,
+  blogs,
+  chatMessages,
   type User,
   type UpsertUser,
   type CruiseLine,
@@ -19,12 +22,18 @@ import {
   type CabinCategory,
   type SailingCabinPrice,
   type Booking,
+  type Blogger,
+  type Blog,
+  type ChatMessage,
   type InsertCruiseLine,
   type InsertShip,
   type InsertDestination,
   type InsertCruiseItinerary,
   type InsertCruiseSailing,
   type InsertBooking,
+  type InsertBlogger,
+  type InsertBlog,
+  type InsertChatMessage,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, and, or, gte, lte, desc, asc, like, inArray } from "drizzle-orm";
@@ -76,6 +85,24 @@ export interface IStorage {
   
   // Cruise import operations
   importCruiseFromExtractedData(data: any): Promise<{ itineraryId: string; sailingId: string }>;
+
+  // Blogger operations
+  createBlogger(data: InsertBlogger): Promise<Blogger>;
+  updateBlogger(id: string, data: Partial<InsertBlogger>): Promise<Blogger>;
+  deleteBlogger(id: string): Promise<void>;
+  getBloggers(): Promise<Blogger[]>;
+  getBloggersByCountry(country: string): Promise<Blogger[]>;
+  
+  // Blog operations
+  createBlog(data: InsertBlog): Promise<Blog>;
+  updateBlog(id: string, data: Partial<InsertBlog>): Promise<Blog>;
+  deleteBlog(id: string): Promise<void>;
+  getBlogs(limit?: number): Promise<Blog[]>;
+  getBlogsByBlogger(bloggerId: string): Promise<Blog[]>;
+  
+  // Chat message operations
+  saveChatMessage(data: InsertChatMessage): Promise<ChatMessage>;
+  getUserChatHistory(userId: string, limit?: number): Promise<ChatMessage[]>;
 }
 
 export interface SearchCruisesParams {
@@ -782,6 +809,62 @@ export class DatabaseStorage implements IStorage {
         sailingId: sailing.id,
       };
     });
+  }
+
+  // Blogger operations
+  async createBlogger(data: InsertBlogger): Promise<Blogger> {
+    const [blogger] = await db.insert(bloggers).values(data).returning();
+    return blogger;
+  }
+
+  async updateBlogger(id: string, data: Partial<InsertBlogger>): Promise<Blogger> {
+    const [blogger] = await db.update(bloggers).set(data).where(eq(bloggers.id, id)).returning();
+    return blogger;
+  }
+
+  async deleteBlogger(id: string): Promise<void> {
+    await db.delete(bloggers).where(eq(bloggers.id, id));
+  }
+
+  async getBloggers(): Promise<Blogger[]> {
+    return await db.select().from(bloggers).orderBy(desc(bloggers.createdAt));
+  }
+
+  async getBloggersByCountry(country: string): Promise<Blogger[]> {
+    return await db.select().from(bloggers).where(eq(bloggers.country, country)).orderBy(desc(bloggers.createdAt));
+  }
+
+  // Blog operations
+  async createBlog(data: InsertBlog): Promise<Blog> {
+    const [blog] = await db.insert(blogs).values(data).returning();
+    return blog;
+  }
+
+  async updateBlog(id: string, data: Partial<InsertBlog>): Promise<Blog> {
+    const [blog] = await db.update(blogs).set(data).where(eq(blogs.id, id)).returning();
+    return blog;
+  }
+
+  async deleteBlog(id: string): Promise<void> {
+    await db.delete(blogs).where(eq(blogs.id, id));
+  }
+
+  async getBlogs(limit: number = 10): Promise<Blog[]> {
+    return await db.select().from(blogs).orderBy(desc(blogs.createdAt)).limit(limit);
+  }
+
+  async getBlogsByBlogger(bloggerId: string): Promise<Blog[]> {
+    return await db.select().from(blogs).where(eq(blogs.bloggerId, bloggerId)).orderBy(desc(blogs.createdAt));
+  }
+
+  // Chat message operations
+  async saveChatMessage(data: InsertChatMessage): Promise<ChatMessage> {
+    const [message] = await db.insert(chatMessages).values(data).returning();
+    return message;
+  }
+
+  async getUserChatHistory(userId: string, limit: number = 50): Promise<ChatMessage[]> {
+    return await db.select().from(chatMessages).where(eq(chatMessages.userId, userId)).orderBy(asc(chatMessages.createdAt)).limit(limit);
   }
 }
 

@@ -19,7 +19,9 @@ import AdminItineraries from "@/pages/admin-itineraries";
 import AdminSailings from "@/pages/admin-sailings";
 import AdminSailingsEdit from "@/pages/admin-sailings-edit";
 import AdminBookings from "@/pages/admin-bookings";
+import AdminBloggers from "@/pages/admin-bloggers";
 import MyBookings from "@/pages/my-bookings";
+import Chatbot from "@/pages/chatbot";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -38,6 +40,7 @@ function Router() {
           <Route path="/search" component={CruiseSearch} />
           <Route path="/cruise/:id" component={CruiseDetail} />
           <Route path="/bookings" component={MyBookings} />
+          <Route path="/chatbot" component={Chatbot} />
         </>
       )}
       <Route path="/admin" component={AdminDashboard} />
@@ -50,6 +53,7 @@ function Router() {
       <Route path="/admin/sailings" component={AdminSailings} />
       <Route path="/admin/sailings/:id/edit" component={AdminSailingsEdit} />
       <Route path="/admin/bookings" component={AdminBookings} />
+      <Route path="/admin/bloggers" component={AdminBloggers} />
       <Route component={NotFound} />
     </Switch>
   );

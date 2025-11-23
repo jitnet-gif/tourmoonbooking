@@ -292,6 +292,57 @@ export const insertBookingSchema = createInsertSchema(bookings).omit({
   bookingReference: true,
 });
 
+// Bloggers (Power bloggers by country)
+export const bloggers = pgTable("bloggers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  country: varchar("country").notNull(),
+  bio: text("bio"),
+  profileImage: varchar("profile_image"),
+  socialLinks: jsonb("social_links"), // { instagram, youtube, tiktok, blog, etc }
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Blogger Blogs
+export const blogs = pgTable("blogs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  bloggerId: varchar("blogger_id").notNull().references(() => bloggers.id),
+  title: varchar("title").notNull(),
+  content: text("content").notNull(),
+  excerpt: text("excerpt"),
+  images: text("images").array(),
+  relatedCruises: text("related_cruises").array(), // Array of cruise itinerary IDs
+  isPublished: boolean("is_published").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Chat Messages (for AI chatbot)
+export const chatMessages = pgTable("chat_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  role: varchar("role").notNull(), // 'user' or 'assistant'
+  content: text("content").notNull(),
+  cruiseContext: jsonb("cruise_context"), // Context about cruise questions
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Insert schemas
+export const insertBloggerSchema = createInsertSchema(bloggers).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBlogSchema = createInsertSchema(blogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Type exports
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -303,6 +354,9 @@ export type CruiseSailing = typeof cruiseSailings.$inferSelect;
 export type CabinCategory = typeof cabinCategories.$inferSelect;
 export type SailingCabinPrice = typeof sailingCabinPrices.$inferSelect;
 export type Booking = typeof bookings.$inferSelect;
+export type Blogger = typeof bloggers.$inferSelect;
+export type Blog = typeof blogs.$inferSelect;
+export type ChatMessage = typeof chatMessages.$inferSelect;
 export type InsertCruiseLine = z.infer<typeof insertCruiseLineSchema>;
 export type InsertShip = z.infer<typeof insertShipSchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;
@@ -310,4 +364,7 @@ export type InsertCruiseItinerary = z.infer<typeof insertCruiseItinerarySchema>;
 export type InsertCruiseSailing = z.infer<typeof insertCruiseSailingSchema>;
 export type InsertItineraryPort = z.infer<typeof insertItineraryPortSchema>;
 export type InsertBooking = z.infer<typeof insertBookingSchema>;
+export type InsertBlogger = z.infer<typeof insertBloggerSchema>;
+export type InsertBlog = z.infer<typeof insertBlogSchema>;
+export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 export type ItineraryPort = typeof itineraryPorts.$inferSelect;

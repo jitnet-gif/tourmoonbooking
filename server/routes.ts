@@ -633,6 +633,143 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Blogger routes (admin only)
+  app.post('/api/bloggers', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const blogger = await storage.createBlogger(req.body);
+      res.status(201).json(blogger);
+    } catch (error) {
+      console.error("Error creating blogger:", error);
+      res.status(500).json({ message: "Failed to create blogger" });
+    }
+  });
+
+  app.get('/api/bloggers', async (req: any, res) => {
+    try {
+      const bloggers = await storage.getBloggers();
+      res.json(bloggers);
+    } catch (error) {
+      console.error("Error fetching bloggers:", error);
+      res.status(500).json({ message: "Failed to fetch bloggers" });
+    }
+  });
+
+  app.get('/api/bloggers/country/:country', async (req: any, res) => {
+    try {
+      const bloggers = await storage.getBloggersByCountry(req.params.country);
+      res.json(bloggers);
+    } catch (error) {
+      console.error("Error fetching bloggers by country:", error);
+      res.status(500).json({ message: "Failed to fetch bloggers" });
+    }
+  });
+
+  app.patch('/api/bloggers/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const blogger = await storage.updateBlogger(req.params.id, req.body);
+      res.json(blogger);
+    } catch (error) {
+      console.error("Error updating blogger:", error);
+      res.status(500).json({ message: "Failed to update blogger" });
+    }
+  });
+
+  app.delete('/api/bloggers/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      await storage.deleteBlogger(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting blogger:", error);
+      res.status(500).json({ message: "Failed to delete blogger" });
+    }
+  });
+
+  // Blog routes
+  app.post('/api/blogs', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const blog = await storage.createBlog(req.body);
+      res.status(201).json(blog);
+    } catch (error) {
+      console.error("Error creating blog:", error);
+      res.status(500).json({ message: "Failed to create blog" });
+    }
+  });
+
+  app.get('/api/blogs', async (req: any, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit) : 10;
+      const blogs = await storage.getBlogs(limit);
+      res.json(blogs);
+    } catch (error) {
+      console.error("Error fetching blogs:", error);
+      res.status(500).json({ message: "Failed to fetch blogs" });
+    }
+  });
+
+  app.patch('/api/blogs/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const blog = await storage.updateBlog(req.params.id, req.body);
+      res.json(blog);
+    } catch (error) {
+      console.error("Error updating blog:", error);
+      res.status(500).json({ message: "Failed to update blog" });
+    }
+  });
+
+  app.delete('/api/blogs/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      await storage.deleteBlog(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting blog:", error);
+      res.status(500).json({ message: "Failed to delete blog" });
+    }
+  });
+
+  // Chat routes
+  app.post('/api/chat', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { message } = req.body;
+
+      // Save user message
+      await storage.saveChatMessage({
+        userId,
+        role: 'user',
+        content: message,
+      });
+
+      // Get chat history for context
+      const history = await storage.getUserChatHistory(userId, 10);
+
+      // Generate AI response (stub - to be implemented with OpenAI)
+      const aiResponse = `Thank you for your question about cruises! How can I help you find the perfect cruise experience?`;
+
+      // Save assistant response
+      const response = await storage.saveChatMessage({
+        userId,
+        role: 'assistant',
+        content: aiResponse,
+      });
+
+      res.json(response);
+    } catch (error) {
+      console.error("Error in chat:", error);
+      res.status(500).json({ message: "Failed to process chat message" });
+    }
+  });
+
+  app.get('/api/chat/history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const history = await storage.getUserChatHistory(userId, 100);
+      res.json(history);
+    } catch (error) {
+      console.error("Error fetching chat history:", error);
+      res.status(500).json({ message: "Failed to fetch chat history" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
