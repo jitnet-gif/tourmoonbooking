@@ -243,7 +243,12 @@ export default function ChatbotPage() {
                                 <span
                                   key={idx}
                                   className="inline-block bg-secondary text-secondary-foreground text-xs px-2 py-1 rounded cursor-pointer hover:bg-secondary/80 transition-colors"
-                                  onClick={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    chatMutation.mutate(qa.answer);
+                                    setShowQA(false);
+                                  }}
+                                  data-testid={`badge-keyword-${qa.id}-${idx}`}
                                 >
                                   {kw}
                                 </span>
