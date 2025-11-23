@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation } from 'wouter';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Button } from '@/components/ui/button';
@@ -12,14 +13,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
-import { Pencil, Trash2, Plus, Brain, Tag } from 'lucide-react';
+import { useAdmin } from '@/hooks/useAdmin';
+import { Pencil, Trash2, Plus, Brain, Tag, ArrowLeft, Loader2 } from 'lucide-react';
 
 const qaSchema = z.object({
-  question: z.string().min(5, 'Question must be at least 5 characters'),
-  answer: z.string().min(10, 'Answer must be at least 10 characters'),
-  category: z.string().min(1, 'Category is required'),
+  question: z.string().min(5, '질문은 최소 5글자 이상이어야 합니다'),
+  answer: z.string().min(10, '답변은 최소 10글자 이상이어야 합니다'),
+  category: z.string().min(1, '카테고리는 필수입니다'),
   priority: z.number().default(0),
   keywords: z.array(z.string()).optional(),
+  isActive: z.boolean().default(true),
 });
 
 type QAFormData = z.infer<typeof qaSchema>;
@@ -34,10 +37,19 @@ interface ChatbotQA {
   isActive: boolean;
 }
 
-const CATEGORIES = ['booking', 'schedule', 'amenities', 'pricing', 'general', 'policies'];
+const CATEGORIES = [
+  { value: 'booking', label: '예약' },
+  { value: 'schedule', label: '일정' },
+  { value: 'amenities', label: '편의시설' },
+  { value: 'pricing', label: '가격' },
+  { value: 'general', label: '일반' },
+  { value: 'policies', label: '정책' },
+];
 
 export default function AdminChatbotQAPage() {
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { isAdmin, isLoading: isAdminLoading } = useAdmin();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [keywordInput, setKeywordInput] = useState('');
@@ -50,6 +62,7 @@ export default function AdminChatbotQAPage() {
       category: 'general',
       priority: 0,
       keywords: [],
+      isActive: true,
     }
   });
 
@@ -67,14 +80,14 @@ export default function AdminChatbotQAPage() {
       return res.json();
     },
     onSuccess: () => {
-      toast({ title: 'Success', description: 'Q&A added successfully' });
+      toast({ description: 'Q&A가 추가되었습니다.' });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/chatbot-qa'] });
       setIsDialogOpen(false);
       form.reset();
       setKeywordInput('');
     },
-    onError: () => {
-      toast({ title: 'Error', description: 'Failed to add Q&A', variant: 'destructive' });
+    onError: (error: any) => {
+      toast({ description: error?.message || 'Q&A 추가 실패', variant: 'destructive' });
     }
   });
 
@@ -85,15 +98,15 @@ export default function AdminChatbotQAPage() {
       return res.json();
     },
     onSuccess: () => {
-      toast({ title: 'Success', description: 'Q&A updated successfully' });
+      toast({ description: 'Q&A가 수정되었습니다.' });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/chatbot-qa'] });
       setIsDialogOpen(false);
       setEditingId(null);
       form.reset();
       setKeywordInput('');
     },
-    onError: () => {
-      toast({ title: 'Error', description: 'Failed to update Q&A', variant: 'destructive' });
+    onError: (error: any) => {
+      toast({ description: error?.message || 'Q&A 수정 실패', variant: 'destructive' });
     }
   });
 
@@ -103,11 +116,11 @@ export default function AdminChatbotQAPage() {
       return res.json();
     },
     onSuccess: () => {
-      toast({ title: 'Success', description: 'Q&A deleted successfully' });
+      toast({ description: 'Q&A가 삭제되었습니다.' });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/chatbot-qa'] });
     },
-    onError: () => {
-      toast({ title: 'Error', description: 'Failed to delete Q&A', variant: 'destructive' });
+    onError: (error: any) => {
+      toast({ description: error?.message || 'Q&A 삭제 실패', variant: 'destructive' });
     }
   });
 
@@ -135,95 +148,141 @@ export default function AdminChatbotQAPage() {
     }
   };
 
-  return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <Brain className="w-8 h-8" />
-          Chatbot Q&A Management
-        </h1>
-        <p className="text-muted-foreground mt-2">Add and manage AI chatbot knowledge base</p>
+  if (isAdminLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">로딩 중...</p>
+        </div>
       </div>
+    );
+  }
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Knowledge Base</CardTitle>
-            <CardDescription>Train the chatbot with common questions and answers</CardDescription>
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="bg-white border-b">
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              onClick={() => setLocation("/admin")}
+              className="gap-2"
+              data-testid="button-back"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              돌아가기
+            </Button>
+            <div className="flex items-center gap-2">
+              <Brain className="w-6 h-6 text-primary" />
+              <h1 className="text-2xl font-bold">챗봇 Q&A 관리</h1>
+            </div>
           </div>
-          <Button onClick={() => { setEditingId(null); form.reset(); setIsDialogOpen(true); }} data-testid="button-add-qa">
-            <Plus className="w-4 h-4 mr-2" />
-            Add Q&A
-          </Button>
-        </CardHeader>
+        </div>
+      </header>
 
-        <CardContent>
-          {isLoading ? (
-            <div className="text-center py-8">Loading...</div>
-          ) : qaList.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">No Q&A entries yet</div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Question</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Priority</TableHead>
-                  <TableHead>Keywords</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {qaList.map((qa: ChatbotQA) => (
-                  <TableRow key={qa.id} data-testid={`row-qa-${qa.id}`}>
-                    <TableCell className="max-w-xs truncate">{qa.question}</TableCell>
-                    <TableCell>
-                      <span className="px-2 py-1 bg-secondary rounded text-xs">{qa.category}</span>
-                    </TableCell>
-                    <TableCell>{qa.priority}</TableCell>
-                    <TableCell className="flex flex-wrap gap-1">
-                      {qa.keywords?.slice(0, 2).map((kw, idx) => (
-                        <span key={idx} className="text-xs bg-muted px-2 py-1 rounded flex items-center gap-1">
-                          <Tag className="w-3 h-3" />
-                          {kw}
-                        </span>
-                      ))}
-                      {qa.keywords && qa.keywords.length > 2 && (
-                        <span className="text-xs text-muted-foreground">+{qa.keywords.length - 2}</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEdit(qa)}
-                        data-testid={`button-edit-qa-${qa.id}`}
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => deleteMutation.mutate(qa.id)}
-                        data-testid={`button-delete-qa-${qa.id}`}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>지식베이스</CardTitle>
+              <CardDescription>챗봇이 학습할 자주 묻는 질문과 답변을 관리하세요</CardDescription>
+            </div>
+            <Button 
+              onClick={() => { 
+                setEditingId(null); 
+                form.reset({ question: '', answer: '', category: 'general', priority: 0, keywords: [], isActive: true }); 
+                setIsDialogOpen(true); 
+              }} 
+              data-testid="button-add-qa"
+              className="gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Q&A 추가
+            </Button>
+          </CardHeader>
 
+          <CardContent>
+            {isLoading ? (
+              <div className="text-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin mx-auto text-muted-foreground" />
+                <p className="mt-4 text-muted-foreground">로딩 중...</p>
+              </div>
+            ) : qaList.length === 0 ? (
+              <div className="text-center py-12">
+                <Brain className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">Q&A가 없습니다.</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>질문</TableHead>
+                      <TableHead>카테고리</TableHead>
+                      <TableHead>우선순위</TableHead>
+                      <TableHead>키워드</TableHead>
+                      <TableHead className="text-right">작업</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {qaList.map((qa: ChatbotQA) => (
+                      <TableRow key={qa.id} data-testid={`row-qa-${qa.id}`}>
+                        <TableCell className="max-w-xs truncate">{qa.question}</TableCell>
+                        <TableCell>
+                          <span className="px-2 py-1 bg-secondary rounded text-xs font-medium">
+                            {CATEGORIES.find(c => c.value === qa.category)?.label || qa.category}
+                          </span>
+                        </TableCell>
+                        <TableCell className="font-semibold">{qa.priority}</TableCell>
+                        <TableCell className="flex flex-wrap gap-1">
+                          {qa.keywords?.slice(0, 2).map((kw, idx) => (
+                            <span key={idx} className="text-xs bg-muted px-2 py-1 rounded flex items-center gap-1">
+                              <Tag className="w-3 h-3" />
+                              {kw}
+                            </span>
+                          ))}
+                          {qa.keywords && qa.keywords.length > 2 && (
+                            <span className="text-xs text-muted-foreground">+{qa.keywords.length - 2}</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right flex gap-2 justify-end">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleEdit(qa)}
+                            data-testid={`button-edit-qa-${qa.id}`}
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => deleteMutation.mutate(qa.id)}
+                            data-testid={`button-delete-qa-${qa.id}`}
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+      </main>
+
+      {/* Add/Edit Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{editingId ? 'Edit Q&A' : 'Add New Q&A'}</DialogTitle>
+            <DialogTitle>{editingId ? 'Q&A 수정' : 'Q&A 추가'}</DialogTitle>
             <DialogDescription>
-              {editingId ? 'Update the chatbot Q&A' : 'Add a new question and answer to the chatbot knowledge base'}
+              {editingId ? '챗봇 Q&A를 수정하세요' : '지식베이스에 새로운 질문과 답변을 추가하세요'}
             </DialogDescription>
           </DialogHeader>
 
@@ -234,9 +293,9 @@ export default function AdminChatbotQAPage() {
                 name="question"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Question</FormLabel>
+                    <FormLabel>질문</FormLabel>
                     <FormControl>
-                      <Input placeholder="What would users ask?" {...field} data-testid="input-question" />
+                      <Input placeholder="사용자가 물어볼 질문을 입력하세요" {...field} data-testid="input-question" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -248,9 +307,9 @@ export default function AdminChatbotQAPage() {
                 name="answer"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Answer</FormLabel>
+                    <FormLabel>답변</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Provide a detailed answer" {...field} className="min-h-24" data-testid="input-answer" />
+                      <Textarea placeholder="상세한 답변을 입력하세요" {...field} className="min-h-24" data-testid="input-answer" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -263,11 +322,11 @@ export default function AdminChatbotQAPage() {
                   name="category"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Category</FormLabel>
+                      <FormLabel>카테고리</FormLabel>
                       <FormControl>
-                        <select {...field} className="w-full px-3 py-2 border rounded-md" data-testid="select-category">
+                        <select {...field} className="w-full px-3 py-2 border rounded-md bg-background" data-testid="select-category">
                           {CATEGORIES.map(cat => (
-                            <option key={cat} value={cat}>{cat}</option>
+                            <option key={cat.value} value={cat.value}>{cat.label}</option>
                           ))}
                         </select>
                       </FormControl>
@@ -281,7 +340,7 @@ export default function AdminChatbotQAPage() {
                   name="priority"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Priority (0-10)</FormLabel>
+                      <FormLabel>우선순위 (0-10)</FormLabel>
                       <FormControl>
                         <Input type="number" min="0" max="10" {...field} data-testid="input-priority" />
                       </FormControl>
@@ -292,10 +351,10 @@ export default function AdminChatbotQAPage() {
               </div>
 
               <FormItem>
-                <FormLabel>Keywords (comma-separated)</FormLabel>
+                <FormLabel>키워드 (쉼표로 구분)</FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="e.g., schedule, dates, departure"
+                    placeholder="예: 일정, 날짜, 출발"
                     value={keywordInput}
                     onChange={(e) => setKeywordInput(e.target.value)}
                     data-testid="input-keywords"
@@ -303,12 +362,19 @@ export default function AdminChatbotQAPage() {
                 </FormControl>
               </FormItem>
 
-              <div className="flex gap-2 justify-end pt-4">
+              <div className="flex gap-2 justify-end pt-4 border-t">
                 <Button variant="outline" onClick={() => setIsDialogOpen(false)} data-testid="button-cancel">
-                  Cancel
+                  취소
                 </Button>
                 <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending} data-testid="button-save-qa">
-                  {editingId ? 'Update' : 'Add'} Q&A
+                  {createMutation.isPending || updateMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      {editingId ? '수정 중...' : '추가 중...'}
+                    </>
+                  ) : (
+                    editingId ? '수정' : '추가'
+                  )}
                 </Button>
               </div>
             </form>
