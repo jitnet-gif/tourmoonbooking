@@ -22,13 +22,13 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
-  const allowedExtensions = ['.pdf', '.pptx'];
+  const allowedExtensions = ['.pdf', '.pptx', '.xlsx', '.xls'];
   const ext = path.extname(file.originalname).toLowerCase();
   
   if (allowedExtensions.includes(ext)) {
     cb(null, true);
   } else {
-    cb(new Error('Only PDF and PPTX files are allowed'));
+    cb(new Error('Only PDF, PPTX, and Excel files are allowed'));
   }
 };
 

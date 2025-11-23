@@ -22,7 +22,8 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowLeft,
-  Save
+  Save,
+  Download
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useMutation } from "@tanstack/react-query";
@@ -103,14 +104,14 @@ export default function AdminCruiseImport() {
     const file = e.target.files?.[0];
     if (file) {
       const ext = file.name.toLowerCase();
-      if (ext.endsWith('.pdf') || ext.endsWith('.pptx')) {
+      if (ext.endsWith('.pdf') || ext.endsWith('.pptx') || ext.endsWith('.xlsx') || ext.endsWith('.xls')) {
         setSelectedFile(file);
         setExtractedData(null);
         setEditedData(null);
       } else {
         toast({
           title: "지원하지 않는 파일 형식",
-          description: "PDF 또는 PPTX 파일만 업로드할 수 있습니다.",
+          description: "PDF, PPTX 또는 Excel 파일만 업로드할 수 있습니다.",
           variant: "destructive",
         });
       }
@@ -184,14 +185,14 @@ export default function AdminCruiseImport() {
                 파일 업로드
               </CardTitle>
               <CardDescription>
-                크루즈 안내 PDF 또는 PPTX 파일을 업로드하세요
+                크루즈 안내 PDF, PPTX 또는 Excel 파일을 업로드하세요
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
                 <Input
                   type="file"
-                  accept=".pdf,.pptx"
+                  accept=".pdf,.pptx,.xlsx,.xls"
                   onChange={handleFileSelect}
                   className="hidden"
                   id="file-upload"
@@ -206,7 +207,7 @@ export default function AdminCruiseImport() {
                     클릭하여 파일 선택 또는 드래그 앤 드롭
                   </div>
                   <div className="text-xs text-gray-400">
-                    PDF, PPTX (최대 50MB)
+                    PDF, PPTX, Excel (최대 50MB)
                   </div>
                 </label>
               </div>
@@ -523,17 +524,56 @@ function SaveCruiseActions({ editedData, extractedData, onReset, onCancel, onSuc
     },
   });
 
+  const handleDownloadExcel = async () => {
+    try {
+      const response = await fetch("/api/admin/cruise/export/excel");
+      if (!response.ok) throw new Error("Download failed");
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cruises_export_${new Date().toISOString().split('T')[0]}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast({
+        title: "다운로드 완료",
+        description: "Excel 파일이 다운로드되었습니다.",
+      });
+    } catch (error) {
+      toast({
+        title: "다운로드 실패",
+        description: "Excel 파일 다운로드 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
     <div className="flex items-center justify-between">
-      <Button
-        variant="outline"
-        onClick={onCancel}
-        disabled={saveMutation.isPending}
-        data-testid="button-cancel"
-      >
-        <AlertCircle className="w-4 h-4 mr-2" />
-        취소하고 새로 시작
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          onClick={onCancel}
+          disabled={saveMutation.isPending}
+          data-testid="button-cancel"
+        >
+          <AlertCircle className="w-4 h-4 mr-2" />
+          취소하고 새로 시작
+        </Button>
+        <Button
+          variant="outline"
+          onClick={handleDownloadExcel}
+          disabled={saveMutation.isPending}
+          data-testid="button-download-excel"
+        >
+          <Download className="w-4 h-4 mr-2" />
+          Excel 다운로드
+        </Button>
+      </div>
       <div className="flex items-center gap-2">
         <Button
           variant="outline"

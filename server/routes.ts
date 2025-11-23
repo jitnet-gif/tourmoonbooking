@@ -591,6 +591,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Export cruises to Excel
+  app.get('/api/admin/cruise/export/excel', isAdmin, async (req, res) => {
+    try {
+      const XLSX = require('xlsx');
+      const cruises = await storage.searchCruises({ limit: 1000 });
+      
+      // Transform cruise data for Excel export
+      const excelData = cruises.map((cruise: any) => ({
+        'Cruise Name': cruise.name,
+        'Cruise Line': cruise.cruiseLine,
+        'Ship': cruise.shipName,
+        'Type': cruise.cruiseType,
+        'Region': cruise.region,
+        'Duration (nights)': cruise.duration,
+        'Departure': cruise.departureDate,
+        'Return': cruise.returnDate,
+        'Base Price': cruise.basePrice,
+        'Currency': cruise.currency,
+        'Available Slots': cruise.availableSlots,
+        'Special Offer': cruise.isSpecialOffer ? 'Yes' : 'No',
+        'Discount %': cruise.discountPercentage || 0,
+      }));
+      
+      const worksheet = XLSX.utils.json_to_sheet(excelData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Cruises');
+      
+      // Set column widths
+      worksheet['!cols'] = [
+        { wch: 25 }, { wch: 20 }, { wch: 20 }, { wch: 12 }, { wch: 15 },
+        { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 },
+        { wch: 12 }, { wch: 12 }, { wch: 12 }
+      ];
+      
+      const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
+      
+      res.set({
+        'Content-Disposition': 'attachment; filename=cruises_export.xlsx',
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      res.send(buffer);
+    } catch (error) {
+      console.error("Error exporting to Excel:", error);
+      res.status(500).json({ 
+        message: "Failed to export cruises",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Booking routes (protected)
   app.post('/api/bookings', isAuthenticated, async (req: any, res) => {
     try {
