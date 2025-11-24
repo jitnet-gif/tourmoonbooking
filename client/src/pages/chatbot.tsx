@@ -258,6 +258,9 @@ export default function ChatbotPage() {
                             )}
                           </div>
                           <p className="text-sm text-muted-foreground leading-relaxed">{qa.answer}</p>
+                          {selectedCategory === 'schedule' && (
+                            <p className="text-xs text-muted-foreground pt-2">크루즈 일정</p>
+                          )}
                           {qa.keywords && qa.keywords.length > 0 && (
                             <div className="flex flex-wrap gap-1 pt-2">
                               {qa.keywords.map((kw, idx) => (
