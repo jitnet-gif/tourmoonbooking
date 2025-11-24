@@ -506,8 +506,8 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
     enabled: !!booking.sailingId
   });
 
-  // Extract ports from sailing details
-  const ports = (sailingDetails as any)?.itinerary?.ports || [];
+  // Extract ports from sailing details (API returns itinerary array directly)
+  const ports = (sailingDetails as any)?.itinerary || [];
   
   // Get port coordinates (simplified world map approach)
   const portCoordinates = ports.map((port: any, idx: number) => {

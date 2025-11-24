@@ -387,11 +387,15 @@ export class DatabaseStorage implements IStorage {
 
     if (!sailing) return undefined;
 
-    // Get itinerary details
+    // Get itinerary details with destination info
     const itinerary = await db
       .select({
-        day: itineraryPorts.dayNumber,
-        destination: destinations.name,
+        dayNumber: itineraryPorts.dayNumber,
+        destination: {
+          name: destinations.name,
+          latitude: destinations.latitude,
+          longitude: destinations.longitude,
+        },
         arrivalTime: itineraryPorts.arrivalTime,
         departureTime: itineraryPorts.departureTime,
         isSeaDay: itineraryPorts.isSeaDay,
@@ -428,7 +432,8 @@ export class DatabaseStorage implements IStorage {
         images: sailing.shipDetails.images || [],
       },
       itinerary: itinerary.map(port => ({
-        ...port,
+        dayNumber: port.dayNumber,
+        destination: port.destination,
         arrivalTime: port.arrivalTime || undefined,
         departureTime: port.departureTime || undefined,
         isSeaDay: port.isSeaDay || false,
