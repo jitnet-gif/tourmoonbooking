@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect, useRef } from "react";
 import { Map, Anchor as AnchorIcon, MapPin as MapPinIcon } from "lucide-react";
 import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 
 interface Booking {
   id: string;
@@ -543,20 +544,27 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
 
     if (portCoordinates.length === 0) return;
 
-    // Create bounds from all ports
+    // Create bounds from all ports with padding
     const bounds = L.latLngBounds(
       portCoordinates.map(p => [p.lat, p.lng] as [number, number])
     );
 
-    // Initialize map
-    const map = L.map(mapContainerRef.current).fitBounds(bounds, { padding: [50, 50] });
+    // Initialize map with center
+    const map = L.map(mapContainerRef.current, {
+      zoomControl: true,
+      scrollWheelZoom: true,
+    }).fitBounds(bounds, { padding: [100, 100], maxZoom: 8 });
+    
     mapRef.current = map;
 
     // Add OpenStreetMap tiles
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors',
+      attribution: '© OpenStreetMap',
       maxZoom: 19,
     }).addTo(map);
+
+    // Add zoom control explicitly
+    L.control.zoom({ position: 'topright' }).addTo(map);
 
     // Add port markers
     portCoordinates.forEach((port, idx) => {
@@ -569,42 +577,52 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
         <div style="
           background-color: ${markerColor};
           color: white;
-          width: 32px;
-          height: 32px;
+          width: 40px;
+          height: 40px;
           border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
           font-weight: bold;
-          font-size: 12px;
-          border: 2px solid white;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+          font-size: 13px;
+          border: 3px solid white;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+          cursor: pointer;
         ">Day ${port.day}</div>
       `;
 
       const customIcon = L.divIcon({
         html: markerHtml,
-        className: '',
-        iconSize: [32, 32],
-        iconAnchor: [16, 16],
-        popupAnchor: [0, -16]
+        className: 'leaflet-marker',
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
+        popupAnchor: [0, -20]
       });
 
       const popup = `
-        <div class="text-sm font-semibold">${port.name}</div>
-        <div class="text-xs text-gray-600">${translateUI('도착', 'Arrival')}: ${port.arrival || '-'}</div>
-        <div class="text-xs text-gray-600">${translateUI('출발', 'Departure')}: ${port.departure || '-'}</div>
+        <div style="font-family: Arial, sans-serif; font-size: 12px;">
+          <div style="font-weight: bold; margin-bottom: 4px;">${port.name}</div>
+          <div style="color: #666;">${translateUI('도착', 'Arrival')}: ${port.arrival || '-'}</div>
+          <div style="color: #666;">${translateUI('출발', 'Departure')}: ${port.departure || '-'}</div>
+        </div>
       `;
 
       L.marker([port.lat, port.lng], { icon: customIcon })
-        .bindPopup(popup)
+        .bindPopup(popup, { maxWidth: 250 })
         .addTo(map);
     });
 
     // Add route lines
-    const routePolyline = L.polyline(
+    L.polyline(
       portCoordinates.map(p => [p.lat, p.lng] as [number, number]),
-      { color: '#3b82f6', weight: 2, opacity: 0.7, dashArray: '5, 5' }
+      { 
+        color: '#3b82f6', 
+        weight: 3, 
+        opacity: 0.8,
+        dashArray: '10, 5',
+        lineCap: 'round',
+        lineJoin: 'round'
+      }
     ).addTo(map);
 
     return () => {
@@ -644,8 +662,8 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
       
       <div 
         ref={mapContainerRef} 
-        className="rounded-lg border border-blue-200 dark:border-blue-800 overflow-hidden"
-        style={{ height: '400px', width: '100%' }}
+        className="rounded-lg border border-blue-200 dark:border-blue-800 overflow-hidden bg-white dark:bg-slate-800"
+        style={{ height: '600px', width: '100%', minHeight: '500px' }}
       />
       
       {/* Port details list */}
