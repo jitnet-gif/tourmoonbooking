@@ -325,9 +325,10 @@ export default function CruiseDetail() {
 
                           {/* Port Photos Section */}
                           {!day.isSeaDay && (
-                            <div className="ml-10 mb-3 space-y-2">
-                              {portPhotos[dayIndex] && portPhotos[dayIndex].length > 0 && (
-                                <div>
+                            <>
+                              {/* Photo Gallery */}
+                              {portPhotos[dayIndex]?.length > 0 && (
+                                <div className="ml-10 mb-3">
                                   <p className="text-xs font-medium text-muted-foreground mb-2">{t('detail.port-photos', 'Port Photos')}</p>
                                   <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                                     {portPhotos[dayIndex].map((photo: string, photoIndex: number) => (
@@ -354,8 +355,8 @@ export default function CruiseDetail() {
                                 </div>
                               )}
                               
-                              {/* Upload & Generate Buttons */}
-                              <div className="flex flex-wrap gap-2">
+                              {/* Upload & Generate Buttons - Always Visible */}
+                              <div className="ml-10 flex flex-wrap gap-2 mb-3">
                                 {showUploadFor === dayIndex ? (
                                   <div className="flex items-center gap-2 w-full">
                                     <Input
@@ -414,7 +415,7 @@ export default function CruiseDetail() {
                                   </>
                                 )}
                               </div>
-                            </div>
+                            </>
                           )}
 
                           {day.activities && day.activities.length > 0 && (
