@@ -519,9 +519,17 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
 
   // Compute port coordinates once for consistency
   const portCoordinates = ports.map((port: any, idx: number) => {
-    const destName = typeof port.destination === 'string' ? port.destination : port.destination?.name || 'Port';
-    const lat = port.destination?.latitude ? parseFloat(port.destination.latitude) : 0;
-    const lng = port.destination?.longitude ? parseFloat(port.destination.longitude) : 0;
+    const destName = typeof port.destination === 'string' ? port.destination : (port.destination?.name || 'Port');
+    const lat = typeof port.destination === 'object' 
+      ? (port.destination?.latitude ? parseFloat(String(port.destination.latitude)) : 0)
+      : 0;
+    const lng = typeof port.destination === 'object'
+      ? (port.destination?.longitude ? parseFloat(String(port.destination.longitude)) : 0)
+      : 0;
+    
+    // Debug log
+    console.log(`Port ${idx + 1}: ${destName}, Lat: ${lat}, Lng: ${lng}`, port);
+    
     return {
       name: destName,
       day: port.day || port.dayNumber || idx + 1,

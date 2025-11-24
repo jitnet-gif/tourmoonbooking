@@ -434,7 +434,11 @@ export class DatabaseStorage implements IStorage {
       },
       itinerary: itinerary.map(port => ({
         day: port.dayNumber,
-        destination: port.destination.name,
+        destination: {
+          name: port.destination.name,
+          latitude: port.destination.latitude || 0,
+          longitude: port.destination.longitude || 0,
+        },
         arrivalTime: port.arrivalTime || undefined,
         departureTime: port.departureTime || undefined,
         isSeaDay: port.isSeaDay || false,
