@@ -11,8 +11,9 @@ import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import { useToast } from "@/hooks/use-toast";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Map, Anchor as AnchorIcon, MapPin as MapPinIcon } from "lucide-react";
+import L from "leaflet";
 
 interface Booking {
   id: string;
@@ -499,6 +500,8 @@ function ActivityScheduleSection({ bookingId }: { bookingId: string }) {
 
 function CruiseMapSection({ booking }: { booking: Booking }) {
   const { translateUI } = useCruiseTranslations();
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
 
   // Fetch sailing details to get ports
   const { data: sailingDetails, isLoading } = useQuery({
@@ -512,6 +515,105 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
 
   // Extract ports from sailing details (API returns itinerary array directly)
   const ports = (sailingDetails as any)?.itinerary || [];
+
+  // Initialize Leaflet map
+  useEffect(() => {
+    if (!ports.length || !mapContainerRef.current) return;
+
+    // Clean up existing map
+    if (mapRef.current) {
+      mapRef.current.remove();
+      mapRef.current = null;
+    }
+
+    // Get port coordinates
+    const portCoordinates = ports.map((port: any, idx: number) => {
+      const destName = typeof port.destination === 'string' ? port.destination : port.destination?.name || 'Port';
+      const lat = port.destination?.latitude ? parseFloat(port.destination.latitude) : 0;
+      const lng = port.destination?.longitude ? parseFloat(port.destination.longitude) : 0;
+      return {
+        name: destName,
+        day: port.day || port.dayNumber || idx + 1,
+        lat,
+        lng,
+        arrival: port.arrivalTime,
+        departure: port.departureTime
+      };
+    });
+
+    if (portCoordinates.length === 0) return;
+
+    // Create bounds from all ports
+    const bounds = L.latLngBounds(
+      portCoordinates.map(p => [p.lat, p.lng] as [number, number])
+    );
+
+    // Initialize map
+    const map = L.map(mapContainerRef.current).fitBounds(bounds, { padding: [50, 50] });
+    mapRef.current = map;
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
+      maxZoom: 19,
+    }).addTo(map);
+
+    // Add port markers
+    portCoordinates.forEach((port, idx) => {
+      const isStart = idx === 0;
+      const isEnd = idx === portCoordinates.length - 1;
+      
+      const markerColor = isStart ? '#22c55e' : isEnd ? '#ef4444' : '#3b82f6';
+      
+      const markerHtml = `
+        <div style="
+          background-color: ${markerColor};
+          color: white;
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: bold;
+          font-size: 12px;
+          border: 2px solid white;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        ">Day ${port.day}</div>
+      `;
+
+      const customIcon = L.divIcon({
+        html: markerHtml,
+        className: '',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        popupAnchor: [0, -16]
+      });
+
+      const popup = `
+        <div class="text-sm font-semibold">${port.name}</div>
+        <div class="text-xs text-gray-600">${translateUI('도착', 'Arrival')}: ${port.arrival || '-'}</div>
+        <div class="text-xs text-gray-600">${translateUI('출발', 'Departure')}: ${port.departure || '-'}</div>
+      `;
+
+      L.marker([port.lat, port.lng], { icon: customIcon })
+        .bindPopup(popup)
+        .addTo(map);
+    });
+
+    // Add route lines
+    const routePolyline = L.polyline(
+      portCoordinates.map(p => [p.lat, p.lng] as [number, number]),
+      { color: '#3b82f6', weight: 2, opacity: 0.7, dashArray: '5, 5' }
+    ).addTo(map);
+
+    return () => {
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
+    };
+  }, [ports, translateUI]);
   
   if (isLoading) {
     return (
@@ -532,28 +634,6 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
       </div>
     );
   }
-  
-  // Get port coordinates (simplified world map approach)
-  const portCoordinates = ports.map((port: any, idx: number) => {
-    const destName = typeof port.destination === 'string' ? port.destination : port.destination?.name || 'Port';
-    const lat = port.destination?.latitude ? parseFloat(port.destination.latitude) : 0;
-    const lng = port.destination?.longitude ? parseFloat(port.destination.longitude) : 0;
-    return {
-      name: destName,
-      day: port.day || port.dayNumber || idx + 1,
-      lat,
-      lng,
-      arrival: port.arrivalTime,
-      departure: port.departureTime
-    };
-  });
-
-  // Simple mercator projection for world map
-  const projectToMap = (lat: number, lng: number) => {
-    const x = ((lng + 180) / 360) * 800;
-    const y = ((90 - lat) / 180) * 400;
-    return { x, y };
-  };
 
   return (
     <div className="pt-4 border-t space-y-3">
@@ -562,84 +642,12 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
         {translateUI('크루즈 경로', 'Cruise Route')}
       </h3>
       
-      <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800 overflow-x-auto">
-        <svg width="100%" height="300" viewBox="0 0 800 400" className="min-w-[600px]">
-          {/* World map background - simplified */}
-          <rect width="800" height="400" fill="#e0f2fe" />
-          
-          {/* Grid lines */}
-          <g stroke="#cbd5e1" strokeWidth="1" strokeDasharray="5,5" opacity="0.3">
-            {[0, 100, 200, 300, 400, 500, 600, 700, 800].map((x) => (
-              <line key={`v${x}`} x1={x} y1="0" x2={x} y2="400" />
-            ))}
-            {[0, 50, 100, 150, 200, 250, 300, 350, 400].map((y) => (
-              <line key={`h${y}`} x1="0" y1={y} x2="800" y2={y} />
-            ))}
-          </g>
-
-          {/* Connection lines between ports */}
-          {portCoordinates.slice(0, -1).map((port: any, idx: number) => {
-            const nextPort = portCoordinates[idx + 1];
-            const start = projectToMap(port.lat, port.lng);
-            const end = projectToMap(nextPort.lat, nextPort.lng);
-            return (
-              <line
-                key={`line${idx}`}
-                x1={start.x}
-                y1={start.y}
-                x2={end.x}
-                y2={end.y}
-                stroke="#3b82f6"
-                strokeWidth="2"
-                opacity="0.6"
-              />
-            );
-          })}
-
-          {/* Port markers with flags */}
-          {portCoordinates.map((port: any, idx: number) => {
-            const pos = projectToMap(port.lat, port.lng);
-            return (
-              <g key={`port${idx}`}>
-                {/* Port circle */}
-                <circle
-                  cx={pos.x}
-                  cy={pos.y}
-                  r="8"
-                  fill="#ef4444"
-                  stroke="white"
-                  strokeWidth="2"
-                  opacity="0.8"
-                />
-                {/* Day label */}
-                <text
-                  x={pos.x}
-                  y={pos.y + 22}
-                  textAnchor="middle"
-                  fontSize="12"
-                  fontWeight="bold"
-                  fill="#1e293b"
-                  className="pointer-events-none"
-                >
-                  Day {port.day}
-                </text>
-                {/* Port name */}
-                <text
-                  x={pos.x}
-                  y={pos.y + 35}
-                  textAnchor="middle"
-                  fontSize="11"
-                  fill="#64748b"
-                  className="pointer-events-none"
-                >
-                  {port.name}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-
+      <div 
+        ref={mapContainerRef} 
+        className="rounded-lg border border-blue-200 dark:border-blue-800 overflow-hidden"
+        style={{ height: '400px', width: '100%' }}
+      />
+      
       {/* Port details list */}
       <div className="space-y-2">
         <h4 className="font-semibold text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2">
@@ -647,30 +655,26 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
           {translateUI('선박 경로 상세', 'Port Details')}
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {portCoordinates.map((port: any, idx: number) => (
-            <div key={idx} className="bg-white dark:bg-slate-800 p-2 rounded border border-slate-200 dark:border-slate-700 text-xs">
-              <div className="flex items-start gap-2">
-                <div className="flex-shrink-0">
-                  <div className="w-5 h-5 rounded-full bg-red-500 flex items-center justify-center text-white text-xs font-bold">
-                    {port.day}
+          {ports.map((port: any, idx: number) => {
+            const destName = typeof port.destination === 'string' ? port.destination : port.destination?.name || 'Port';
+            return (
+              <div key={idx} className="bg-white dark:bg-slate-800 p-2 rounded border border-slate-200 dark:border-slate-700 text-xs">
+                <div className="flex items-start gap-2">
+                  <div className="flex-shrink-0">
+                    <div className="w-5 h-5 rounded-full bg-red-500 flex items-center justify-center text-white text-xs font-bold">
+                      {port.day || idx + 1}
+                    </div>
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-slate-800 dark:text-slate-200">{destName}</p>
+                    {port.arrivalTime && <p className="text-muted-foreground">🚢 {translateUI('도착', 'Arrival')}: {port.arrivalTime}</p>}
+                    {port.departureTime && <p className="text-muted-foreground">🚀 {translateUI('출발', 'Departure')}: {port.departureTime}</p>}
                   </div>
                 </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-slate-800 dark:text-slate-200">{port.name}</p>
-                  {port.arrival && <p className="text-muted-foreground">🚢 {translateUI('도착', 'Arrival')}: {port.arrival}</p>}
-                  {port.departure && <p className="text-muted-foreground">🚀 {translateUI('출발', 'Departure')}: {port.departure}</p>}
-                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
-      </div>
-
-      {/* Cruise line badge */}
-      <div className="flex items-center gap-2 pt-2">
-        <Badge className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
-          {booking.cruise?.line?.name || 'Cruise Line'}
-        </Badge>
       </div>
     </div>
   );
