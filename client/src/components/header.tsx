@@ -48,7 +48,7 @@ export default function Header() {
               <a 
                 key={item.href}
                 href={item.href} 
-                className="text-sm font-medium text-foreground px-3 py-1.5 rounded-full hover:bg-primary hover:text-white transition-all duration-200"
+                className="text-sm font-medium text-foreground dark:text-slate-200 px-3 py-1.5 rounded-full hover:bg-primary hover:text-white dark:hover:bg-primary dark:hover:text-white hover:scale-105 shadow-sm hover:shadow-md transition-all duration-200"
                 data-testid={`link-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
               >
                 {item.label}
@@ -137,7 +137,7 @@ export default function Header() {
                       <a 
                         key={item.href}
                         href={item.href} 
-                        className="text-sm font-medium text-foreground px-3 py-2 rounded-md hover:bg-primary hover:text-white transition-all duration-200"
+                        className="text-sm font-medium text-foreground dark:text-slate-200 px-3 py-2 rounded-md hover:bg-primary hover:text-white dark:hover:bg-primary dark:hover:text-white transition-all duration-200"
                         onClick={() => setMobileMenuOpen(false)}
                         data-testid={`link-mobile-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                       >
