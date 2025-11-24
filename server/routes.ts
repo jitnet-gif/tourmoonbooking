@@ -14,6 +14,9 @@ import {
 import { z } from "zod";
 import { upload, processCruiseFile } from "./cruiseImport";
 import { GoogleGenAI } from "@google/genai";
+import { db } from "./db";
+import { cruiseSailings, cruiseItineraries, shipNewspapers } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 // Extend session interface to include admin auth
 declare module 'express-session' {
