@@ -29,32 +29,43 @@ import Payment from "@/pages/payment";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
+  const isAdminMode = import.meta.env.VITE_APP_MODE === 'admin';
 
   return (
     <Switch>
-      <Route path="/" component={isAuthenticated ? Home : Landing} />
-      <Route path="/search" component={CruiseSearch} />
-      <Route path="/cruise/:id" component={CruiseDetail} />
-      <Route path="/blogger/:id" component={BloggerProfile} />
-      {isAuthenticated && (
+      {isAdminMode ? (
+        // ADMIN MODE ROUTES
         <>
-          <Route path="/bookings" component={MyBookings} />
-          <Route path="/chatbot" component={Chatbot} />
-          <Route path="/payment" component={Payment} />
+          <Route path="/" component={AdminDashboard} />
+          <Route path="/admin" component={AdminDashboard} />
+          <Route path="/admin/login" component={AdminLogin} />
+          <Route path="/admin/cruise-lines" component={AdminCruiseLines} />
+          <Route path="/admin/cruise-import" component={AdminCruiseImport} />
+          <Route path="/admin/ships" component={AdminShips} />
+          <Route path="/admin/destinations" component={AdminDestinations} />
+          <Route path="/admin/itineraries" component={AdminItineraries} />
+          <Route path="/admin/sailings" component={AdminSailings} />
+          <Route path="/admin/sailings/:id/edit" component={AdminSailingsEdit} />
+          <Route path="/admin/bookings" component={AdminBookings} />
+          <Route path="/admin/bloggers" component={AdminBloggers} />
+          <Route path="/admin/chatbot-qa" component={AdminChatbotQA} />
+        </>
+      ) : (
+        // USER MODE ROUTES
+        <>
+          <Route path="/" component={isAuthenticated ? Home : Landing} />
+          <Route path="/search" component={CruiseSearch} />
+          <Route path="/cruise/:id" component={CruiseDetail} />
+          <Route path="/blogger/:id" component={BloggerProfile} />
+          {isAuthenticated && (
+            <>
+              <Route path="/bookings" component={MyBookings} />
+              <Route path="/chatbot" component={Chatbot} />
+              <Route path="/payment" component={Payment} />
+            </>
+          )}
         </>
       )}
-      <Route path="/admin" component={AdminDashboard} />
-      <Route path="/admin/login" component={AdminLogin} />
-      <Route path="/admin/cruise-lines" component={AdminCruiseLines} />
-      <Route path="/admin/cruise-import" component={AdminCruiseImport} />
-      <Route path="/admin/ships" component={AdminShips} />
-      <Route path="/admin/destinations" component={AdminDestinations} />
-      <Route path="/admin/itineraries" component={AdminItineraries} />
-      <Route path="/admin/sailings" component={AdminSailings} />
-      <Route path="/admin/sailings/:id/edit" component={AdminSailingsEdit} />
-      <Route path="/admin/bookings" component={AdminBookings} />
-      <Route path="/admin/bloggers" component={AdminBloggers} />
-      <Route path="/admin/chatbot-qa" component={AdminChatbotQA} />
       <Route component={NotFound} />
     </Switch>
   );
