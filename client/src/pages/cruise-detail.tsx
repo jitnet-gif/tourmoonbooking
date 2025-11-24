@@ -309,18 +309,45 @@ export default function CruiseDetail() {
                     <div className="space-y-6">
                       {cruise.itinerary.map((day: any, dayIndex: number) => (
                         <div key={dayIndex} className="border-l-2 border-primary pl-4 pb-4" data-testid={`itinerary-day-${day.day}`}>
-                          <div className="flex items-center space-x-2 mb-3">
-                            <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-semibold">
-                              {day.day}
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-2">
+                              <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-semibold">
+                                {day.day}
+                              </div>
+                              <div>
+                                <h4 className="font-semibold">{day.isSeaDay ? t('detail.sea-day', 'Sea Day') : translateCruiseData(day.destination?.name || day.destination || '')}</h4>
+                                {day.arrivalTime && day.departureTime && (
+                                  <p className="text-sm text-muted-foreground">
+                                    {day.arrivalTime} - {day.departureTime}
+                                  </p>
+                                )}
+                              </div>
                             </div>
-                            <div>
-                              <h4 className="font-semibold">{day.isSeaDay ? t('detail.sea-day', 'Sea Day') : translateCruiseData(day.destination?.name || day.destination || '')}</h4>
-                              {day.arrivalTime && day.departureTime && (
-                                <p className="text-sm text-muted-foreground">
-                                  {day.arrivalTime} - {day.departureTime}
-                                </p>
-                              )}
-                            </div>
+                            {!day.isSeaDay && (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  onClick={() => setShowUploadFor(dayIndex)}
+                                  className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                                  data-testid={`button-card-upload-photo-${day.day}`}
+                                  title={t('detail.upload-photo', 'Upload Photo')}
+                                >
+                                  <Camera className="w-5 h-5 text-blue-600" />
+                                </button>
+                                <button
+                                  onClick={() => handleGeneratePortPhotos(dayIndex, day.destination?.name || day.destination || `Port ${day.day}`)}
+                                  disabled={generatingPhotosFor === dayIndex}
+                                  className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors disabled:opacity-50"
+                                  data-testid={`button-card-generate-photos-${day.day}`}
+                                  title={t('detail.generate-photos', 'AI Photos')}
+                                >
+                                  {generatingPhotosFor === dayIndex ? (
+                                    <Loader2 className="w-5 h-5 text-orange-600 animate-spin" />
+                                  ) : (
+                                    <Wand2 className="w-5 h-5 text-orange-600" />
+                                  )}
+                                </button>
+                              </div>
+                            )}
                           </div>
 
                           {/* Port Photos Section */}
