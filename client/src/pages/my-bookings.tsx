@@ -535,12 +535,12 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
   
   // Get port coordinates (simplified world map approach)
   const portCoordinates = ports.map((port: any, idx: number) => {
-    const dest = port.destination;
-    const lat = dest?.latitude ? parseFloat(dest.latitude as any) : 0;
-    const lng = dest?.longitude ? parseFloat(dest.longitude as any) : 0;
+    const destName = typeof port.destination === 'string' ? port.destination : port.destination?.name || 'Port';
+    const lat = port.destination?.latitude ? parseFloat(port.destination.latitude) : 0;
+    const lng = port.destination?.longitude ? parseFloat(port.destination.longitude) : 0;
     return {
-      name: dest?.name || 'Port',
-      day: port.dayNumber || idx + 1,
+      name: destName,
+      day: port.day || port.dayNumber || idx + 1,
       lat,
       lng,
       arrival: port.arrivalTime,
