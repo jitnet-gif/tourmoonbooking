@@ -620,7 +620,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
       L.marker([port.lat, port.lng], { icon: customIcon })
         .bindPopup(popup, { maxWidth: 250 })
         .bindTooltip(port.name, { 
-          permanent: false, 
+          permanent: true, 
           direction: 'top',
           offset: [0, -20],
           className: 'leaflet-tooltip-custom'
