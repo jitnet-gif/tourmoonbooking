@@ -846,7 +846,7 @@ export default function MyBookings() {
                   <div className="pt-4 border-t flex gap-2">
                     <Button
                       size="sm"
-                      variant={activeTab[booking.id] === 'map' ? 'default' : 'outline'}
+                      variant={(activeTab[booking.id] || 'schedule') === 'schedule' ? 'default' : 'outline'}
                       onClick={() => setActiveTab({ ...activeTab, [booking.id]: 'schedule' })}
                       className="text-xs"
                       data-testid={`tab-schedule-${booking.id}`}
@@ -855,7 +855,7 @@ export default function MyBookings() {
                     </Button>
                     <Button
                       size="sm"
-                      variant={activeTab[booking.id] === 'map' ? 'default' : 'outline'}
+                      variant={(activeTab[booking.id] || 'schedule') === 'map' ? 'default' : 'outline'}
                       onClick={() => setActiveTab({ ...activeTab, [booking.id]: 'map' })}
                       className="text-xs"
                       data-testid={`tab-map-${booking.id}`}
@@ -865,7 +865,7 @@ export default function MyBookings() {
                   </div>
 
                   {/* Tab Content */}
-                  {activeTab[booking.id] !== 'map' ? (
+                  {(activeTab[booking.id] || 'schedule') === 'schedule' ? (
                     <ActivityScheduleSection bookingId={booking.id} />
                   ) : (
                     <CruiseMapSection booking={booking} />
