@@ -161,30 +161,43 @@ export default function ChatbotPage() {
                   className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                   data-testid={`message-${index}`}
                 >
-                  <div
-                    className={`max-w-xs px-4 py-2 rounded-lg ${
-                      msg.role === 'user'
-                        ? 'bg-primary text-white rounded-br-none'
-                        : 'bg-muted text-foreground rounded-bl-none'
-                    }`}
-                  >
-                    <div className="flex items-start gap-2">
-                      <div className="flex-1">
-                        <p className="text-sm">{msg.content}</p>
-                        <span className="text-xs opacity-70">
-                          {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
+                  <div className="max-w-xs w-full">
+                    {msg.role === 'assistant' && msg.category && (
+                      <div className="bg-blue-900 text-white px-4 py-2 rounded-t-lg mb-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-medium">
+                              {CATEGORIES.find(c => c.value === msg.category)?.labelKo || msg.category}
+                            </span>
+                          </div>
+                          {msg.category === 'schedule' && (
+                            <button
+                              onClick={() => navigate('/bookings')}
+                              className="flex-shrink-0 p-1 hover:bg-blue-800 rounded transition-colors"
+                              title="예약으로 이동"
+                              data-testid={`button-schedule-booking-${index}`}
+                            >
+                              <Calendar className="w-4 h-4 text-white" />
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      {msg.role === 'assistant' && msg.category === 'schedule' && (
-                        <button
-                          onClick={() => navigate('/bookings')}
-                          className="flex-shrink-0 p-1 hover:bg-primary/20 rounded transition-colors"
-                          title="예약으로 이동"
-                          data-testid={`button-schedule-booking-${index}`}
-                        >
-                          <Calendar className="w-4 h-4 text-primary" />
-                        </button>
-                      )}
+                    )}
+                    <div
+                      className={`px-4 py-2 rounded-lg ${
+                        msg.role === 'user'
+                          ? 'bg-primary text-white rounded-br-none'
+                          : msg.category ? 'bg-muted text-foreground rounded-bl-none rounded-t-none' : 'bg-muted text-foreground rounded-bl-none'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        <div className="flex-1">
+                          <p className="text-sm">{msg.content}</p>
+                          <span className="text-xs opacity-70">
+                            {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
