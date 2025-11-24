@@ -517,30 +517,31 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
   // Extract ports from sailing details (API returns itinerary array directly)
   const ports = (sailingDetails as any)?.itinerary || [];
 
+  // Compute port coordinates once for consistency
+  const portCoordinates = ports.map((port: any, idx: number) => {
+    const destName = typeof port.destination === 'string' ? port.destination : port.destination?.name || 'Port';
+    const lat = port.destination?.latitude ? parseFloat(port.destination.latitude) : 0;
+    const lng = port.destination?.longitude ? parseFloat(port.destination.longitude) : 0;
+    return {
+      name: destName,
+      day: port.day || port.dayNumber || idx + 1,
+      lat,
+      lng,
+      arrival: port.arrivalTime,
+      departure: port.departureTime,
+      index: idx
+    };
+  });
+
   // Initialize Leaflet map
   useEffect(() => {
-    if (!ports.length || !mapContainerRef.current) return;
+    if (!portCoordinates.length || !mapContainerRef.current) return;
 
     // Clean up existing map
     if (mapRef.current) {
       mapRef.current.remove();
       mapRef.current = null;
     }
-
-    // Get port coordinates
-    const portCoordinates = ports.map((port: any, idx: number) => {
-      const destName = typeof port.destination === 'string' ? port.destination : port.destination?.name || 'Port';
-      const lat = port.destination?.latitude ? parseFloat(port.destination.latitude) : 0;
-      const lng = port.destination?.longitude ? parseFloat(port.destination.longitude) : 0;
-      return {
-        name: destName,
-        day: port.day || port.dayNumber || idx + 1,
-        lat,
-        lng,
-        arrival: port.arrivalTime,
-        departure: port.departureTime
-      };
-    });
 
     if (portCoordinates.length === 0) return;
 
@@ -602,8 +603,8 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
       const popup = `
         <div style="font-family: Arial, sans-serif; font-size: 12px;">
           <div style="font-weight: bold; margin-bottom: 4px;">${port.name}</div>
-          <div style="color: #666;">${translateUI('도착', 'Arrival')}: ${port.arrival || '-'}</div>
-          <div style="color: #666;">${translateUI('출발', 'Departure')}: ${port.departure || '-'}</div>
+          <div style="color: #666;">도착: ${port.arrival || '-'}</div>
+          <div style="color: #666;">출발: ${port.departure || '-'}</div>
         </div>
       `;
 
@@ -631,7 +632,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
         mapRef.current = null;
       }
     };
-  }, [ports, translateUI]);
+  }, [portCoordinates.length]);
   
   if (isLoading) {
     return (
@@ -643,7 +644,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
     );
   }
 
-  if (ports.length === 0) {
+  if (portCoordinates.length === 0) {
     return (
       <div className="pt-4 border-t space-y-3">
         <div className="text-sm text-muted-foreground text-center py-8">
@@ -673,20 +674,23 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
           {translateUI('선박 경로 상세', 'Port Details')}
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {ports.map((port: any, idx: number) => {
-            const destName = typeof port.destination === 'string' ? port.destination : port.destination?.name || 'Port';
+          {portCoordinates.map((port) => {
+            const isStart = port.index === 0;
+            const isEnd = port.index === portCoordinates.length - 1;
+            const badgeColor = isStart ? 'bg-green-500' : isEnd ? 'bg-red-500' : 'bg-blue-500';
+            
             return (
-              <div key={idx} className="bg-white dark:bg-slate-800 p-2 rounded border border-slate-200 dark:border-slate-700 text-xs">
+              <div key={port.index} className="bg-white dark:bg-slate-800 p-2 rounded border border-slate-200 dark:border-slate-700 text-xs">
                 <div className="flex items-start gap-2">
                   <div className="flex-shrink-0">
-                    <div className="w-5 h-5 rounded-full bg-red-500 flex items-center justify-center text-white text-xs font-bold">
-                      {port.day || idx + 1}
+                    <div className={`w-5 h-5 rounded-full ${badgeColor} flex items-center justify-center text-white text-xs font-bold`}>
+                      {port.day}
                     </div>
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-slate-800 dark:text-slate-200">{destName}</p>
-                    {port.arrivalTime && <p className="text-muted-foreground">🚢 {translateUI('도착', 'Arrival')}: {port.arrivalTime}</p>}
-                    {port.departureTime && <p className="text-muted-foreground">🚀 {translateUI('출발', 'Departure')}: {port.departureTime}</p>}
+                    <p className="font-semibold text-slate-800 dark:text-slate-200">{port.name}</p>
+                    {port.arrival && <p className="text-muted-foreground">🚢 {translateUI('도착', 'Arrival')}: {port.arrival}</p>}
+                    {port.departure && <p className="text-muted-foreground">🚀 {translateUI('출발', 'Departure')}: {port.departure}</p>}
                   </div>
                 </div>
               </div>

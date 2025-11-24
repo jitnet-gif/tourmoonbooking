@@ -32,7 +32,17 @@ function Router() {
 
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
+      {isLoading ? (
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/search" component={CruiseSearch} />
+          <Route path="/cruise/:id" component={CruiseDetail} />
+          <Route path="/bookings" component={MyBookings} />
+          <Route path="/chatbot" component={Chatbot} />
+          <Route path="/payment" component={Payment} />
+          <Route path="/blogger/:id" component={BloggerProfile} />
+        </>
+      ) : !isAuthenticated ? (
         <>
           <Route path="/" component={Landing} />
           <Route path="/search" component={CruiseSearch} />
