@@ -323,9 +323,8 @@ export default function CruiseDetail() {
                             </div>
                           </div>
 
-                          {/* Port Photos Section */}
-                          {!day.isSeaDay && (
-                            <div className="mt-3 pt-3 border-t">
+                          {/* Port Photos Section - Always Show for All Days */}
+                          <div className="mt-3 pt-3 border-t">
                               {/* Photo Gallery */}
                               {portPhotos[dayIndex]?.length > 0 && (
                                 <div className="mb-3">
@@ -415,8 +414,7 @@ export default function CruiseDetail() {
                                   </>
                                 )}
                               </div>
-                            </div>
-                          )}
+                          </div>
 
                           {day.activities && day.activities.length > 0 && (
                             <ul className="text-sm text-muted-foreground space-y-1 ml-10">
