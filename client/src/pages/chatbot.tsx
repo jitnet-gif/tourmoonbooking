@@ -267,16 +267,9 @@ export default function ChatbotPage() {
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2 pb-2 border-b">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs font-medium px-2 py-1 bg-primary/10 text-primary rounded">
-                                {CATEGORIES.find(c => c.value === selectedCategory)?.labelKo || selectedCategory}
-                              </span>
-                              {qa.keywords && qa.keywords.length > 0 && (
-                                <span className="text-xs font-medium px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
-                                  간편 질문
-                                </span>
-                              )}
-                            </div>
+                            <span className="text-xs font-medium px-2 py-1 bg-primary/10 text-primary rounded">
+                              {CATEGORIES.find(c => c.value === selectedCategory)?.labelKo || selectedCategory}
+                            </span>
                             {selectedCategory === 'booking' && (
                               <button
                                 onClick={() => navigate('/bookings')}
