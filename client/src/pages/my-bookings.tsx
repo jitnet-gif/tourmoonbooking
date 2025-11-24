@@ -668,6 +668,11 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
     setMapRotation(newRotation);
   };
 
+  const handleRotateMapReverse = () => {
+    const newRotation = (mapRotation - 45 + 360) % 360;
+    setMapRotation(newRotation);
+  };
+
   const handleDownloadScreenshot = async () => {
     if (!mapContainerRef.current) return;
     try {
@@ -697,12 +702,22 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
           <Button 
             size="sm" 
             variant="outline"
+            onClick={handleRotateMapReverse}
+            className="gap-2"
+            data-testid="button-rotate-map-reverse"
+            title={translateUI('반시계방향 회전', 'Rotate Counter-clockwise')}
+          >
+            <RotateCw className="w-3 h-3" style={{ transform: 'scaleX(-1)' }} />
+          </Button>
+          <Button 
+            size="sm" 
+            variant="outline"
             onClick={handleRotateMap}
             className="gap-2"
             data-testid="button-rotate-map"
+            title={translateUI('시계방향 회전', 'Rotate Clockwise')}
           >
             <RotateCw className="w-3 h-3" />
-            {translateUI('회전', 'Rotate')}
           </Button>
           <Button 
             size="sm" 
