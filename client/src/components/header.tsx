@@ -25,7 +25,7 @@ export default function Header() {
     { href: "/search?cruiseType=Ocean", label: translateUI('오션 크루즈', 'Ocean Cruises') },
     { href: "/search?cruiseType=River", label: translateUI('리버 크루즈', 'River Cruises') },
     { href: "/search?isSpecialOffer=true", label: translateUI('특가 상품', 'Special Offers') },
-    { href: "/bookings", label: translateUI('내 예약', 'My Bookings') },
+    { href: "/bookings", label: translateUI('내 예약관리', 'My Booking Management') },
     { href: "/blog", label: translateUI('블로그', 'Blog') },
   ], [currentLanguage]);
 
