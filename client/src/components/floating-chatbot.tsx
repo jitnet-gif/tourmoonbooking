@@ -6,11 +6,20 @@ import { useAuth } from '@/hooks/useAuth';
 
 export default function FloatingChatbot() {
   const { isAuthenticated } = useAuth();
-  const [, navigate] = useLocation();
+  const [location, navigate] = useLocation();
   const [isVisible, setIsVisible] = useState(true);
 
   // Don't show if not authenticated
   if (!isAuthenticated) return null;
+
+  const handleNavigate = (path: string) => {
+    if (location === path || (location.startsWith('/chatbot') && path.startsWith('/chatbot'))) {
+      // If already on the same page or same base path, reload
+      window.location.href = path;
+    } else {
+      navigate(path);
+    }
+  };
 
   return (
     <>
@@ -33,7 +42,7 @@ export default function FloatingChatbot() {
 
             {/* Question Type Button */}
             <Button
-              onClick={() => navigate('/chatbot?type=qa')}
+              onClick={() => handleNavigate('/chatbot?type=qa')}
               className="rounded-full h-10 w-10 sm:h-12 sm:w-12 p-0 shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-300 bg-orange-500 hover:bg-orange-600 text-white flex-shrink-0"
               data-testid="button-floating-qa"
               title="Question types"
@@ -43,7 +52,7 @@ export default function FloatingChatbot() {
 
             {/* Main Chat Button */}
             <Button
-              onClick={() => navigate('/chatbot')}
+              onClick={() => handleNavigate('/chatbot')}
               className="rounded-full h-12 w-12 sm:h-14 sm:w-14 p-0 shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-300 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 flex-shrink-0"
               data-testid="button-floating-chatbot"
               title="Open chatbot"
@@ -72,7 +81,7 @@ export default function FloatingChatbot() {
           </Button>
 
           <Button
-            onClick={() => navigate('/chatbot?type=qa')}
+            onClick={() => handleNavigate('/chatbot?type=qa')}
             className="rounded-full h-10 w-10 sm:h-12 sm:w-12 p-0 shadow-lg hover:shadow-xl bg-orange-500 hover:bg-orange-600 text-white flex items-center justify-center flex-shrink-0"
             data-testid="button-floating-qa-hidden"
             title="Question types"
@@ -80,14 +89,14 @@ export default function FloatingChatbot() {
             <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5" />
           </Button>
           
-          <button
+          <Button
             onClick={() => setIsVisible(true)}
             className="w-12 h-12 sm:w-12 sm:h-12 rounded-full bg-gradient-to-r from-primary to-secondary shadow-lg hover:shadow-xl flex items-center justify-center animate-pulse hover:animate-none transition-all duration-300 flex-shrink-0"
             data-testid="button-show-chatbot"
             title="Open chatbot"
           >
             <MessageCircle className="w-5 h-5 sm:w-5 sm:h-5 text-white" />
-          </button>
+          </Button>
         </div>
       )}
     </>
