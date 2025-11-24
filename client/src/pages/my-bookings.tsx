@@ -12,6 +12,7 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
+import { Map, Anchor as AnchorIcon, MapPin as MapPinIcon } from "lucide-react";
 
 interface Booking {
   id: string;
@@ -29,12 +30,32 @@ interface Booking {
       id: string;
       name: string;
     };
+    line?: {
+      id: string;
+      name: string;
+      code: string;
+    };
   };
   sailing?: {
     id: string;
     departureDate: string;
     returnDate: string;
     basePrice: string;
+    itinerary?: {
+      id: string;
+      ports?: Array<{
+        id: string;
+        destination?: {
+          id: string;
+          name: string;
+          latitude?: number;
+          longitude?: number;
+        };
+        dayNumber?: number;
+        arrivalTime?: string;
+        departureTime?: string;
+      }>;
+    };
   };
 }
 
@@ -476,6 +497,159 @@ function ActivityScheduleSection({ bookingId }: { bookingId: string }) {
   );
 }
 
+function CruiseMapSection({ booking }: { booking: Booking }) {
+  const { translateUI } = useCruiseTranslations();
+
+  // Extract ports from booking data
+  const ports = booking.sailing?.itinerary?.ports || [];
+  
+  // Get port coordinates (simplified world map approach)
+  const portCoordinates = ports.map((port, idx) => {
+    const dest = port.destination;
+    const lat = dest?.latitude ? parseFloat(dest.latitude as any) : 0;
+    const lng = dest?.longitude ? parseFloat(dest.longitude as any) : 0;
+    return {
+      name: dest?.name || 'Port',
+      day: port.dayNumber || idx + 1,
+      lat,
+      lng,
+      arrival: port.arrivalTime,
+      departure: port.departureTime
+    };
+  });
+
+  if (ports.length === 0) {
+    return null;
+  }
+
+  // Simple mercator projection for world map
+  const projectToMap = (lat: number, lng: number) => {
+    const x = ((lng + 180) / 360) * 800;
+    const y = ((90 - lat) / 180) * 400;
+    return { x, y };
+  };
+
+  return (
+    <div className="pt-4 border-t space-y-3">
+      <h3 className="font-semibold text-sm flex items-center gap-2">
+        <Map className="w-4 h-4" />
+        {translateUI('크루즈 경로', 'Cruise Route')}
+      </h3>
+      
+      <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800 overflow-x-auto">
+        <svg width="100%" height="300" viewBox="0 0 800 400" className="min-w-[600px]">
+          {/* World map background - simplified */}
+          <rect width="800" height="400" fill="#e0f2fe" />
+          
+          {/* Grid lines */}
+          <g stroke="#cbd5e1" strokeWidth="1" strokeDasharray="5,5" opacity="0.3">
+            {[0, 100, 200, 300, 400, 500, 600, 700, 800].map((x) => (
+              <line key={`v${x}`} x1={x} y1="0" x2={x} y2="400" />
+            ))}
+            {[0, 50, 100, 150, 200, 250, 300, 350, 400].map((y) => (
+              <line key={`h${y}`} x1="0" y1={y} x2="800" y2={y} />
+            ))}
+          </g>
+
+          {/* Connection lines between ports */}
+          {portCoordinates.slice(0, -1).map((port, idx) => {
+            const nextPort = portCoordinates[idx + 1];
+            const start = projectToMap(port.lat, port.lng);
+            const end = projectToMap(nextPort.lat, nextPort.lng);
+            return (
+              <line
+                key={`line${idx}`}
+                x1={start.x}
+                y1={start.y}
+                x2={end.x}
+                y2={end.y}
+                stroke="#3b82f6"
+                strokeWidth="2"
+                opacity="0.6"
+              />
+            );
+          })}
+
+          {/* Port markers with flags */}
+          {portCoordinates.map((port, idx) => {
+            const pos = projectToMap(port.lat, port.lng);
+            return (
+              <g key={`port${idx}`}>
+                {/* Port circle */}
+                <circle
+                  cx={pos.x}
+                  cy={pos.y}
+                  r="8"
+                  fill="#ef4444"
+                  stroke="white"
+                  strokeWidth="2"
+                  opacity="0.8"
+                />
+                {/* Day label */}
+                <text
+                  x={pos.x}
+                  y={pos.y + 22}
+                  textAnchor="middle"
+                  fontSize="12"
+                  fontWeight="bold"
+                  fill="#1e293b"
+                  className="pointer-events-none"
+                >
+                  Day {port.day}
+                </text>
+                {/* Port name */}
+                <text
+                  x={pos.x}
+                  y={pos.y + 35}
+                  textAnchor="middle"
+                  fontSize="11"
+                  fill="#64748b"
+                  className="pointer-events-none"
+                >
+                  {port.name}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Port details list */}
+      <div className="space-y-2">
+        <h4 className="font-semibold text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2">
+          <AnchorIcon className="w-3 h-3" />
+          {translateUI('선박 경로 상세', 'Port Details')}
+        </h4>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {portCoordinates.map((port, idx) => (
+            <div key={idx} className="bg-white dark:bg-slate-800 p-2 rounded border border-slate-200 dark:border-slate-700 text-xs">
+              <div className="flex items-start gap-2">
+                <div className="flex-shrink-0">
+                  <div className="w-5 h-5 rounded-full bg-red-500 flex items-center justify-center text-white text-xs font-bold">
+                    {port.day}
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-slate-800 dark:text-slate-200">{port.name}</p>
+                  {port.arrival && <p className="text-muted-foreground">🚢 {translateUI('도착', 'Arrival')}: {port.arrival}</p>}
+                  {port.departure && <p className="text-muted-foreground">🚀 {translateUI('출발', 'Departure')}: {port.departure}</p>}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Cruise line badge */}
+      <div className="flex items-center gap-2 pt-2">
+        <Badge className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+          {booking.cruise?.line?.name || 'Cruise Line'}
+        </Badge>
+      </div>
+    </div>
+  );
+}
+
 function PayNowButton({ bookingId, totalPrice, cruiseName }: { bookingId: string; totalPrice: string; cruiseName: string }) {
   const { translateUI } = useCruiseTranslations();
   
@@ -522,6 +696,7 @@ export default function MyBookings() {
   const [, setLocation] = useLocation();
   const { formatCurrency, currentLanguage, currentCurrency } = useI18n();
   const { translateCruiseData, translateUI } = useCruiseTranslations();
+  const [activeTab, setActiveTab] = useState<{ [key: string]: 'schedule' | 'map' }>({});
 
   // Re-render when language or currency changes
   const dateFormatter = new Intl.DateTimeFormat(currentLanguage === 'zh-CN' ? 'zh-Hans' : currentLanguage === 'zh-TW' ? 'zh-Hant' : currentLanguage, {
@@ -667,8 +842,34 @@ export default function MyBookings() {
                     {translateUI('예약 번호', 'Booking Reference')}일: {booking.createdAt ? dateFormatter.format(new Date(booking.createdAt)) : translateUI('미정', 'Pending')}
                   </div>
 
-                  {/* Activity Schedule */}
-                  <ActivityScheduleSection bookingId={booking.id} />
+                  {/* Tabs */}
+                  <div className="pt-4 border-t flex gap-2">
+                    <Button
+                      size="sm"
+                      variant={activeTab[booking.id] === 'map' ? 'default' : 'outline'}
+                      onClick={() => setActiveTab({ ...activeTab, [booking.id]: 'schedule' })}
+                      className="text-xs"
+                      data-testid={`tab-schedule-${booking.id}`}
+                    >
+                      {translateUI('일정', 'Schedule')}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={activeTab[booking.id] === 'map' ? 'default' : 'outline'}
+                      onClick={() => setActiveTab({ ...activeTab, [booking.id]: 'map' })}
+                      className="text-xs"
+                      data-testid={`tab-map-${booking.id}`}
+                    >
+                      {translateUI('지도', 'Map')}
+                    </Button>
+                  </div>
+
+                  {/* Tab Content */}
+                  {activeTab[booking.id] !== 'map' ? (
+                    <ActivityScheduleSection bookingId={booking.id} />
+                  ) : (
+                    <CruiseMapSection booking={booking} />
+                  )}
 
                   {/* Action Buttons */}
                   {booking.status === 'pending' && (
