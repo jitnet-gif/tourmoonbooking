@@ -6,7 +6,7 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Anchor, Ship, Trash2, Edit2 } from "lucide-react";
+import { ArrowLeft, Anchor, Ship, Trash2, Edit2, Newspaper, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import { useI18n } from "@/hooks/useI18n";
@@ -46,6 +46,7 @@ export default function AdminSailings() {
   const { isAdmin, isLoading } = useAdmin();
   const { translateCruiseData } = useCruiseTranslations();
   const { currentLanguage } = useI18n();
+  const [generatingId, setGeneratingId] = useState<string | null>(null);
 
   const { data: sailings = [] } = useQuery<Sailing[]>({
     queryKey: ["/api/admin/sailings"],
@@ -69,6 +70,28 @@ export default function AdminSailings() {
       toast({ description: "삭제 실패", variant: "destructive" });
     }
   });
+
+  // Generate newspapers mutation
+  const generateNewspapers = async (sailingId: string) => {
+    try {
+      setGeneratingId(sailingId);
+      const res = await apiRequest('POST', `/api/admin/sailings/${sailingId}/generate-newspapers`);
+      const data = await res.json();
+      
+      if (!res.ok) throw new Error(data.message);
+      
+      toast({
+        description: `선상신문 ${data.newspapers?.length || 0}개 생성 완료!`
+      });
+    } catch (error) {
+      toast({
+        description: error instanceof Error ? error.message : "선상신문 생성 실패",
+        variant: "destructive"
+      });
+    } finally {
+      setGeneratingId(null);
+    }
+  };
 
   const handleDeleteSailing = (sailingId: string) => {
     if (window.confirm("이 일정을 정말 삭제하시겠습니까?")) {
@@ -211,27 +234,49 @@ export default function AdminSailings() {
                 )}
 
                 {/* Action Buttons */}
-                <div className="flex gap-2 pt-4 border-t">
+                <div className="flex flex-col gap-2 pt-4 border-t">
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1 gap-2"
+                      onClick={() => setLocation(`/admin/sailings/${sailing.id}/edit`)}
+                      data-testid={`button-edit-${sailing.id}`}
+                    >
+                      <Edit2 className="w-4 h-4" />
+                      수정
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="flex-1 gap-2"
+                      onClick={() => handleDeleteSailing(sailing.id)}
+                      disabled={deleteMutation.isPending}
+                      data-testid={`button-delete-${sailing.id}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      {deleteMutation.isPending ? "삭제중..." : "삭제"}
+                    </Button>
+                  </div>
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
-                    className="flex-1 gap-2"
-                    onClick={() => setLocation(`/admin/sailings/${sailing.id}/edit`)}
-                    data-testid={`button-edit-${sailing.id}`}
+                    className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white"
+                    onClick={() => generateNewspapers(sailing.id)}
+                    disabled={generatingId === sailing.id}
+                    data-testid={`button-generate-newspapers-${sailing.id}`}
                   >
-                    <Edit2 className="w-4 h-4" />
-                    수정
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    className="flex-1 gap-2"
-                    onClick={() => handleDeleteSailing(sailing.id)}
-                    disabled={deleteMutation.isPending}
-                    data-testid={`button-delete-${sailing.id}`}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    {deleteMutation.isPending ? "삭제중..." : "삭제"}
+                    {generatingId === sailing.id ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        신문 생성중...
+                      </>
+                    ) : (
+                      <>
+                        <Newspaper className="w-4 h-4" />
+                        AI 선상신문 생성
+                      </>
+                    )}
                   </Button>
                 </div>
               </CardContent>

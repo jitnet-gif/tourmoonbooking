@@ -1506,6 +1506,92 @@ Return ONLY the JSON array with exactly 50 items.`;
     }
   });
 
+  // Ship newspaper AI generation
+  app.post('/api/admin/sailings/:sailingId/generate-newspapers', isAdmin, async (req: any, res) => {
+    try {
+      const { sailingId } = req.params;
+      
+      // Get sailing details
+      const sailing = await db.select().from(cruiseSailings).where(eq(cruiseSailings.id, sailingId)).limit(1);
+      if (!sailing.length) {
+        return res.status(404).json({ message: 'Sailing not found' });
+      }
+      
+      // Get itinerary
+      const itinerary = await db.select().from(cruiseItineraries).where(eq(cruiseItineraries.id, sailing[0].itineraryId)).limit(1);
+      if (!itinerary.length) {
+        return res.status(404).json({ message: 'Itinerary not found' });
+      }
+      
+      const duration = itinerary[0].duration;
+      const cruiseName = itinerary[0].name;
+      const region = itinerary[0].region;
+      
+      // Use Google Gemini to generate newspapers for each day
+      const genai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+      const model = genai.getGenerativeModel({ model: 'gemini-2.0-flash' });
+      
+      const newspapers = [];
+      
+      for (let day = 1; day <= duration; day++) {
+        try {
+          const prompt = `크루즈 선상신문을 작성해주세요.
+크루즈 이름: ${cruiseName}
+지역: ${region}
+일정: ${day}일차 (총 ${duration}일)
+
+다음 형식으로 JSON 응답해주세요:
+{
+  "title": "Daily Newsletter - Day ${day}",
+  "content": "선상신문 콘텐츠 (환영 인사, 오늘의 일정 소개, 팁 등)",
+  "highlights": ["주요 이벤트 1", "주요 이벤트 2", "주요 이벤트 3"],
+  "schedule": [
+    {"time": "시간", "event": "이벤트"},
+    {"time": "시간", "event": "이벤트"}
+  ]
+}`;
+          
+          const result = await model.generateContent(prompt);
+          const responseText = result.response.text();
+          
+          // Extract JSON from response
+          const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) {
+            throw new Error('Invalid JSON response from Gemini');
+          }
+          
+          const newspaperData = JSON.parse(jsonMatch[0]);
+          
+          // Create newspaper entry
+          const [newspaper] = await db.insert(shipNewspapers).values({
+            sailingId,
+            day,
+            title: newspaperData.title,
+            content: newspaperData.content,
+            highlights: newspaperData.highlights || [],
+            schedule: newspaperData.schedule || [],
+            date: new Date(new Date(sailing[0].departureDate).getTime() + (day - 1) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+            images: []
+          }).returning();
+          
+          newspapers.push(newspaper);
+        } catch (error) {
+          console.error(`Error generating newspaper for day ${day}:`, error);
+          // Continue with next day even if one fails
+        }
+      }
+      
+      res.json({
+        success: true,
+        message: `Successfully generated ${newspapers.length} newspapers for ${duration} days`,
+        newspapers
+      });
+    } catch (error) {
+      console.error('Error generating newspapers:', error);
+      res.status(500).json({ message: 'Failed to generate newspapers', error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
   // Ship newspaper routes
   app.get('/api/sailings/:sailingId/newspapers', async (req, res) => {
     try {
