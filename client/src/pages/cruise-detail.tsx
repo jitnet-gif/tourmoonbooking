@@ -324,26 +324,26 @@ export default function CruiseDetail() {
                               </div>
                             </div>
                             {!day.isSeaDay && (
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => setShowUploadFor(dayIndex)}
-                                  className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                                  className="flex items-center justify-center w-9 h-9 rounded-full bg-blue-500 hover:bg-blue-600 text-white transition-colors shadow-md"
                                   data-testid={`button-card-upload-photo-${day.day}`}
                                   title={t('detail.upload-photo', 'Upload Photo')}
                                 >
-                                  <Camera className="w-5 h-5 text-blue-600" />
+                                  <Camera className="w-5 h-5" />
                                 </button>
                                 <button
                                   onClick={() => handleGeneratePortPhotos(dayIndex, day.destination?.name || day.destination || `Port ${day.day}`)}
                                   disabled={generatingPhotosFor === dayIndex}
-                                  className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors disabled:opacity-50"
+                                  className="flex items-center justify-center w-9 h-9 rounded-full bg-orange-500 hover:bg-orange-600 text-white transition-colors shadow-md disabled:opacity-50"
                                   data-testid={`button-card-generate-photos-${day.day}`}
                                   title={t('detail.generate-photos', 'AI Photos')}
                                 >
                                   {generatingPhotosFor === dayIndex ? (
-                                    <Loader2 className="w-5 h-5 text-orange-600 animate-spin" />
+                                    <Loader2 className="w-5 h-5 animate-spin" />
                                   ) : (
-                                    <Wand2 className="w-5 h-5 text-orange-600" />
+                                    <Wand2 className="w-5 h-5" />
                                   )}
                                 </button>
                               </div>
