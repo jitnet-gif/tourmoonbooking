@@ -68,6 +68,68 @@ Preferred communication style: Simple, everyday language.
 - **Excel Export**: Download all current cruise data to Excel format for backup/analysis.
 - Admin review interface for corrections before saving to the database.
 
+## AI 작동 위치 (Backend vs Frontend)
+
+### 🔧 **서버쪽 AI (Backend - 서버에서만 실행)**
+모든 AI 기능은 서버에서 처리되며, 클라이언트는 결과를 받기만 합니다:
+
+1. **크루즈 데이터 AI 추출** (파일 업로드)
+   - 위치: `/api/admin/cruise/import` (POST 요청)
+   - AI 모델: OpenAI GPT-3.5 Turbo
+   - 작동: 관리자가 PDF/PPTX/Excel 파일 업로드 → 서버에서 AI가 파일 분석 → 크루즈 데이터 추출
+   - 결과: 추출된 데이터가 UI에 표시되어 관리자가 검토 후 저장
+
+2. **AI 선상신문 생성** (Ship Newspaper)
+   - 위치: `/api/admin/sailings/:sailingId/generate-newspapers` (POST 요청)
+   - AI 모델: Google Gemini 2.0 Flash
+   - 작동: 관리자가 "AI 선상신문 생성" 버튼 클릭 → 서버에서 각 day별로 Gemini AI 호출 → JSON 형식의 선상신문 생성 → 데이터베이스에 저장
+   - 폴백: API 할당량 초과 시 기본 템플릿 데이터로 자동 생성
+
+3. **이미지 AI 생성** (DALL-E)
+   - 위치: `/api/admin/itineraries/:id/generate-images` (POST 요청)
+   - AI 모델: OpenAI DALL-E 3
+   - 작동: 관리자가 "이미지 생성" 버튼 클릭 → 서버에서 DALL-E 호출 → 3개 이미지 생성 → 데이터베이스에 저장
+   - 폴백: 생성 실패 시 Unsplash URL 사용
+
+4. **24/7 AI 챗봇** (Cruise Consultation)
+   - 위치: `/api/chatbot/message` (POST 요청)
+   - AI 모델: OpenAI GPT-3.5 Turbo
+   - 작동: 사용자가 메시지 전송 → 서버에서 OpenAI API 호출 → AI 응답 생성 → 데이터베이스에 저장 및 UI에 표시
+   - 기능: 크루즈 질문에 대한 자동 응답, Q&A 기반 지식베이스 통합
+
+### 📱 **클라이언트쪽 (Frontend - 핸드폰/터미널/브라우저에서 실행)**
+클라이언트는 AI 모델을 직접 실행하지 않습니다. 오직 UI와 서버 통신만 담당:
+
+1. **관리자 UI**
+   - 파일 업로드 폼 (PDF/PPTX/Excel)
+   - "AI 선상신문 생성" 버튼
+   - "이미지 생성" 버튼
+   - 결과 검토 및 저장 인터페이스
+
+2. **사용자 UI**
+   - 챗봇 메시지 입력 창
+   - 메시지 전송 → 서버 API 호출 → 서버에서 AI 응답 받기
+   - 선상신문 조회 및 읽기
+
+### 📊 **실행 흐름 예시**
+```
+클라이언트 (핸드폰/브라우저)
+    ↓
+사용자 액션 (버튼 클릭, 파일 업로드, 메시지 전송)
+    ↓
+HTTP 요청 전송
+    ↓
+서버 (Backend)
+    ↓
+AI API 호출 (OpenAI, Google Gemini)
+    ↓
+데이터 처리 및 데이터베이스 저장
+    ↓
+결과 반환
+    ↓
+클라이언트에서 결과 표시
+```
+
 # Recent Changes (November 23, 2025)
 
 ## Latest Update: Responsive Web App Optimization ✅
