@@ -243,8 +243,8 @@ export default function ChatbotPage() {
                             ? 'hover:bg-primary/5 hover:border-primary'
                             : ''
                         }`}
-                        onClick={() => {
-                          if (selectedCategory === 'booking') {
+                        onClick={(e) => {
+                          if (selectedCategory === 'booking' && (e.target as HTMLElement).tagName !== 'BUTTON') {
                             navigate('/cruise-search');
                           }
                         }}
@@ -255,10 +255,7 @@ export default function ChatbotPage() {
                             <h4 className="font-semibold text-sm leading-tight flex-1">{qa.question}</h4>
                             {selectedCategory === 'booking' && (
                               <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  navigate('/my-bookings');
-                                }}
+                                onClick={() => navigate('/my-bookings')}
                                 className="flex-shrink-0 p-1 hover:bg-primary/20 rounded transition-colors"
                                 title="일정으로 이동"
                                 data-testid={`button-schedule-icon-${qa.id}`}
