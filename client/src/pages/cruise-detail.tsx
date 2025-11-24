@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, MapPin, Ship, Users, Clock, Star, Anchor, Utensils, Wifi, Car, Wand2, Loader2 } from "lucide-react";
+import { Calendar, MapPin, Ship, Users, Clock, Star, Anchor, Utensils, Wifi, Car, Wand2, Loader2, Camera, Upload, X } from "lucide-react";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import { useI18n } from "@/hooks/useI18n";
 
@@ -35,6 +35,8 @@ export default function CruiseDetail() {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [generatingPhotosFor, setGeneratingPhotosFor] = useState<string | null>(null);
   const [portPhotos, setPortPhotos] = useState<Record<string, string[]>>({});
+  const [uploadingFor, setUploadingFor] = useState<string | null>(null);
+  const [showUploadFor, setShowUploadFor] = useState<string | null>(null);
 
   const { data: cruise, isLoading: cruiseLoading, error } = useQuery<any>({
     queryKey: ["/api/cruises", id],
@@ -122,6 +124,39 @@ export default function CruiseDetail() {
       });
     } finally {
       setGeneratingPhotosFor(null);
+    }
+  };
+
+  const handleUploadPortPhoto = async (portId: string, file: File) => {
+    try {
+      setUploadingFor(portId);
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      // Convert image to base64 URL for display
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target?.result && typeof e.target.result === 'string') {
+          setPortPhotos(prev => ({
+            ...prev,
+            [portId]: [...(prev[portId] || []), e.target.result]
+          }));
+          toast({
+            title: t('detail.photo-uploaded', 'Photo Uploaded'),
+            description: 'Your photo has been added to the port.',
+          });
+          setShowUploadFor(null);
+        }
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      toast({
+        title: t('detail.upload-failed', 'Upload Failed'),
+        description: "Failed to upload photo. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setUploadingFor(null);
     }
   };
 
@@ -290,44 +325,95 @@ export default function CruiseDetail() {
 
                           {/* Port Photos Section */}
                           {!day.isSeaDay && (
-                            <div className="ml-10 mb-3">
-                              {portPhotos[day.id] && portPhotos[day.id].length > 0 ? (
-                                <div className="space-y-2">
-                                  <p className="text-xs font-medium text-muted-foreground">{t('detail.port-photos', 'Port Photos')}</p>
+                            <div className="ml-10 mb-3 space-y-2">
+                              {portPhotos[day.id] && portPhotos[day.id].length > 0 && (
+                                <div>
+                                  <p className="text-xs font-medium text-muted-foreground mb-2">{t('detail.port-photos', 'Port Photos')}</p>
                                   <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                                     {portPhotos[day.id].map((photo: string, photoIndex: number) => (
-                                      <img
-                                        key={photoIndex}
-                                        src={photo}
-                                        alt={`${day.destination} ${photoIndex + 1}`}
-                                        className="w-full h-24 object-cover rounded-md"
-                                        data-testid={`port-photo-${day.id}-${photoIndex}`}
-                                      />
+                                      <div key={photoIndex} className="relative group">
+                                        <img
+                                          src={photo}
+                                          alt={`${day.destination} ${photoIndex + 1}`}
+                                          className="w-full h-24 object-cover rounded-md"
+                                          data-testid={`port-photo-${day.id}-${photoIndex}`}
+                                        />
+                                        <button
+                                          onClick={() => setPortPhotos(prev => ({
+                                            ...prev,
+                                            [day.id]: prev[day.id]?.filter((_, i) => i !== photoIndex) || []
+                                          }))}
+                                          className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                                          data-testid={`button-delete-photo-${day.id}-${photoIndex}`}
+                                        >
+                                          <X className="w-3 h-3" />
+                                        </button>
+                                      </div>
                                     ))}
                                   </div>
                                 </div>
-                              ) : (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleGeneratePortPhotos(day.id, day.destination)}
-                                  disabled={generatingPhotosFor === day.id}
-                                  className="ml-0"
-                                  data-testid={`button-generate-photos-${day.day}`}
-                                >
-                                  {generatingPhotosFor === day.id ? (
-                                    <>
-                                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                      {t('detail.generating', 'Generating...')}
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Wand2 className="w-4 h-4 mr-2" />
-                                      {t('detail.generate-photos', 'Generate AI Photos')}
-                                    </>
-                                  )}
-                                </Button>
                               )}
+                              
+                              {/* Upload & Generate Buttons */}
+                              <div className="flex flex-wrap gap-2">
+                                {showUploadFor === day.id ? (
+                                  <div className="flex items-center gap-2 w-full">
+                                    <Input
+                                      type="file"
+                                      accept="image/*"
+                                      onChange={(e) => {
+                                        if (e.target.files?.[0]) {
+                                          handleUploadPortPhoto(day.id, e.target.files[0]);
+                                        }
+                                      }}
+                                      disabled={uploadingFor === day.id}
+                                      data-testid={`input-upload-photo-${day.id}`}
+                                      className="h-8 text-xs"
+                                    />
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => setShowUploadFor(null)}
+                                      data-testid={`button-cancel-upload-${day.id}`}
+                                    >
+                                      <X className="w-4 h-4" />
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => setShowUploadFor(day.id)}
+                                      className="flex items-center gap-1"
+                                      data-testid={`button-upload-photo-${day.day}`}
+                                    >
+                                      <Camera className="w-4 h-4" />
+                                      {t('detail.upload-photo', 'Upload Photo')}
+                                    </Button>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => handleGeneratePortPhotos(day.id, day.destination)}
+                                      disabled={generatingPhotosFor === day.id}
+                                      className="flex items-center gap-1"
+                                      data-testid={`button-generate-photos-${day.day}`}
+                                    >
+                                      {generatingPhotosFor === day.id ? (
+                                        <>
+                                          <Loader2 className="w-4 h-4 animate-spin" />
+                                          {t('detail.generating', 'Generating...')}
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Wand2 className="w-4 h-4" />
+                                          {t('detail.generate-photos', 'AI Photos')}
+                                        </>
+                                      )}
+                                    </Button>
+                                  </>
+                                )}
+                              </div>
                             </div>
                           )}
 
