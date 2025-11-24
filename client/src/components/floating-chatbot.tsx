@@ -15,12 +15,12 @@ export default function FloatingChatbot() {
   const handleNavigate = (path: string) => {
     setIsVisible(true);
     if (path.includes('type=qa')) {
-      // Set flag to show QA on page load
-      localStorage.setItem('chatbot_show_qa', 'true');
+      // Dispatch event to show QA
+      window.dispatchEvent(new CustomEvent('showChatbotQA'));
       navigate('/chatbot');
     } else {
-      // Remove flag to show chat on page load
-      localStorage.removeItem('chatbot_show_qa');
+      // Dispatch event to show chat
+      window.dispatchEvent(new CustomEvent('showChatbot'));
       navigate('/chatbot');
     }
   };

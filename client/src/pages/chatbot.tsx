@@ -46,14 +46,19 @@ export default function ChatbotPage() {
   const [showQA, setShowQA] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Check localStorage flag for QA mode
+  // Listen for custom events from floating chatbot
   useEffect(() => {
-    const shouldShowQA = localStorage.getItem('chatbot_show_qa') === 'true';
-    setShowQA(shouldShowQA);
-    if (shouldShowQA) {
-      localStorage.removeItem('chatbot_show_qa');
-    }
-  }, [location]);
+    const handleShowQA = () => setShowQA(true);
+    const handleShowChat = () => setShowQA(false);
+
+    window.addEventListener('showChatbotQA', handleShowQA);
+    window.addEventListener('showChatbot', handleShowChat);
+
+    return () => {
+      window.removeEventListener('showChatbotQA', handleShowQA);
+      window.removeEventListener('showChatbot', handleShowChat);
+    };
+  }, []);
 
   const { isLoading: isLoadingHistory } = useQuery<ChatMessage[]>({
     queryKey: ['/api/chat/history'],
