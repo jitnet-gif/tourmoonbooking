@@ -1542,7 +1542,10 @@ Return ONLY the JSON array with exactly 50 items.`;
       
       for (let day = 1; day <= duration; day++) {
         try {
-          const prompt = `크루즈 선상신문을 작성해주세요.
+          let newspaperData;
+          
+          try {
+            const prompt = `크루즈 선상신문을 작성해주세요.
 크루즈 이름: ${cruiseName}
 지역: ${region}
 일정: ${day}일차 (총 ${duration}일)
@@ -1557,17 +1560,39 @@ Return ONLY the JSON array with exactly 50 items.`;
     {"time": "시간", "event": "이벤트"}
   ]
 }`;
-          
-          const result = await model.generateContent(prompt);
-          const responseText = result.response.text();
-          
-          // Extract JSON from response
-          const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-          if (!jsonMatch) {
-            throw new Error('Invalid JSON response from Gemini');
+            
+            const result = await model.generateContent(prompt);
+            const responseText = result.response.text();
+            
+            // Extract JSON from response
+            const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+            if (!jsonMatch) {
+              throw new Error('Invalid JSON response from Gemini');
+            }
+            
+            newspaperData = JSON.parse(jsonMatch[0]);
+          } catch (apiError: any) {
+            // Fallback to default newspaper data if API fails
+            console.log(`Using fallback data for day ${day}:`, apiError.message);
+            newspaperData = {
+              title: `${cruiseName} - Day ${day} Newsletter`,
+              content: `Welcome to Day ${day} of your ${cruiseName} cruise! Today we have exciting activities planned in the ${region} region. Enjoy the onboard amenities and don't miss our evening entertainment at 8 PM in the main theater.`,
+              highlights: [
+                `Port activities and excursions`,
+                `Evening entertainment show`,
+                `Dining experiences`
+              ],
+              schedule: [
+                { time: '08:00', event: 'Breakfast service in main dining room' },
+                { time: '10:00', event: 'Port activities or guided tours' },
+                { time: '12:30', event: 'Lunch buffet on deck' },
+                { time: '14:00', event: 'Onboard activities and classes' },
+                { time: '18:00', event: 'Pre-dinner activities' },
+                { time: '19:30', event: 'Dinner service' },
+                { time: '21:00', event: 'Evening entertainment' }
+              ]
+            };
           }
-          
-          const newspaperData = JSON.parse(jsonMatch[0]);
           
           // Create newspaper entry
           const [newspaper] = await db.insert(shipNewspapers).values({
