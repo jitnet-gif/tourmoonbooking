@@ -323,97 +323,95 @@ export default function CruiseDetail() {
                             </div>
                           </div>
 
-                          {/* Port Photos Section - Always Show for All Days */}
-                          <div className="mt-3 pt-3 border-t">
-                              {/* Photo Gallery */}
-                              {portPhotos[dayIndex]?.length > 0 && (
-                                <div className="mb-3">
-                                  <p className="text-xs font-medium text-muted-foreground mb-2">{t('detail.port-photos', 'Port Photos')}</p>
-                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                                    {portPhotos[dayIndex].map((photo: string, photoIndex: number) => (
-                                      <div key={photoIndex} className="relative group">
-                                        <img
-                                          src={photo}
-                                          alt={`Port ${photoIndex + 1}`}
-                                          className="w-full h-24 object-cover rounded-md"
-                                          data-testid={`port-photo-${dayIndex}-${photoIndex}`}
-                                        />
-                                        <button
-                                          onClick={() => setPortPhotos(prev => ({
-                                            ...prev,
-                                            [dayIndex]: prev[dayIndex]?.filter((_, i) => i !== photoIndex) || []
-                                          }))}
-                                          className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                                          data-testid={`button-delete-photo-${dayIndex}-${photoIndex}`}
-                                        >
-                                          <X className="w-3 h-3" />
-                                        </button>
-                                      </div>
-                                    ))}
-                                  </div>
+                          {/* Port Photos Section */}
+                          <div className="mt-4 space-y-3">
+                            {portPhotos[dayIndex]?.length > 0 && (
+                              <div>
+                                <p className="text-xs font-medium text-muted-foreground mb-2">{t('detail.port-photos', 'Port Photos')}</p>
+                                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                  {portPhotos[dayIndex].map((photo: string, photoIndex: number) => (
+                                    <div key={photoIndex} className="relative group">
+                                      <img
+                                        src={photo}
+                                        alt={`Port ${photoIndex + 1}`}
+                                        className="w-full h-24 object-cover rounded-md"
+                                        data-testid={`port-photo-${dayIndex}-${photoIndex}`}
+                                      />
+                                      <button
+                                        onClick={() => setPortPhotos(prev => ({
+                                          ...prev,
+                                          [dayIndex]: prev[dayIndex]?.filter((_, i) => i !== photoIndex) || []
+                                        }))}
+                                        className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                                        data-testid={`button-delete-photo-${dayIndex}-${photoIndex}`}
+                                      >
+                                        <X className="w-3 h-3" />
+                                      </button>
+                                    </div>
+                                  ))}
                                 </div>
-                              )}
-                              
-                              {/* Upload & Generate Buttons - Always Visible */}
-                              <div className="flex flex-wrap gap-2">
-                                {showUploadFor === dayIndex ? (
-                                  <div className="flex items-center gap-2 w-full">
-                                    <Input
-                                      type="file"
-                                      accept="image/*"
-                                      onChange={(e) => {
-                                        if (e.target.files?.[0]) {
-                                          handleUploadPortPhoto(dayIndex, e.target.files[0]);
-                                        }
-                                      }}
-                                      disabled={uploadingFor === dayIndex}
-                                      data-testid={`input-upload-photo-${dayIndex}`}
-                                      className="h-8 text-xs flex-1"
-                                    />
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => setShowUploadFor(null)}
-                                      data-testid={`button-cancel-upload-${dayIndex}`}
-                                    >
-                                      <X className="w-4 h-4" />
-                                    </Button>
-                                  </div>
-                                ) : (
-                                  <>
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => setShowUploadFor(dayIndex)}
-                                      className="flex items-center gap-1"
-                                      data-testid={`button-upload-photo-${day.day}`}
-                                    >
-                                      <Camera className="w-4 h-4" />
-                                      {t('detail.upload-photo', 'Upload Photo')}
-                                    </Button>
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => handleGeneratePortPhotos(dayIndex, day.destination?.name || day.destination || `Port ${day.day}`)}
-                                      disabled={generatingPhotosFor === dayIndex}
-                                      className="flex items-center gap-1"
-                                      data-testid={`button-generate-photos-${day.day}`}
-                                    >
-                                      {generatingPhotosFor === dayIndex ? (
-                                        <>
-                                          <Loader2 className="w-4 h-4 animate-spin" />
-                                          {t('detail.generating', 'Generating...')}
-                                        </>
-                                      ) : (
-                                        <>
-                                          <Wand2 className="w-4 h-4" />
-                                          {t('detail.generate-photos', 'AI Photos')}
-                                        </>
-                                      )}
-                                    </Button>
-                                  </>
-                                )}
                               </div>
+                            )}
+                            
+                            <div className="flex flex-wrap gap-2 bg-gray-50 dark:bg-gray-900 p-3 rounded-md">
+                              {showUploadFor === dayIndex ? (
+                                <div className="flex items-center gap-2 w-full">
+                                  <Input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                      if (e.target.files?.[0]) {
+                                        handleUploadPortPhoto(dayIndex, e.target.files[0]);
+                                      }
+                                    }}
+                                    disabled={uploadingFor === dayIndex}
+                                    data-testid={`input-upload-photo-${dayIndex}`}
+                                    className="h-8 text-xs flex-1"
+                                  />
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setShowUploadFor(null)}
+                                    data-testid={`button-cancel-upload-${dayIndex}`}
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                              ) : (
+                                <>
+                                  <Button
+                                    variant="default"
+                                    size="sm"
+                                    onClick={() => setShowUploadFor(dayIndex)}
+                                    className="flex items-center gap-1"
+                                    data-testid={`button-upload-photo-${day.day}`}
+                                  >
+                                    <Camera className="w-4 h-4" />
+                                    {t('detail.upload-photo', 'Upload Photo')}
+                                  </Button>
+                                  <Button
+                                    variant="default"
+                                    size="sm"
+                                    onClick={() => handleGeneratePortPhotos(dayIndex, day.destination?.name || day.destination || `Port ${day.day}`)}
+                                    disabled={generatingPhotosFor === dayIndex}
+                                    className="flex items-center gap-1"
+                                    data-testid={`button-generate-photos-${day.day}`}
+                                  >
+                                    {generatingPhotosFor === dayIndex ? (
+                                      <>
+                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                        {t('detail.generating', 'Generating...')}
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Wand2 className="w-4 h-4" />
+                                        {t('detail.generate-photos', 'AI Photos')}
+                                      </>
+                                    )}
+                                  </Button>
+                                </>
+                              )}
+                            </div>
                           </div>
 
                           {day.activities && day.activities.length > 0 && (
