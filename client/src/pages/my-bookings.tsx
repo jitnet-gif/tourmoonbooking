@@ -500,11 +500,17 @@ function ActivityScheduleSection({ bookingId }: { bookingId: string }) {
 function CruiseMapSection({ booking }: { booking: Booking }) {
   const { translateUI } = useCruiseTranslations();
 
-  // Extract ports from booking data
-  const ports = booking.sailing?.itinerary?.ports || [];
+  // Fetch sailing details to get ports
+  const { data: sailingDetails } = useQuery({
+    queryKey: [`/api/cruises/${booking.sailingId}`],
+    enabled: !!booking.sailingId
+  });
+
+  // Extract ports from sailing details
+  const ports = (sailingDetails as any)?.itinerary?.ports || [];
   
   // Get port coordinates (simplified world map approach)
-  const portCoordinates = ports.map((port, idx) => {
+  const portCoordinates = ports.map((port: any, idx: number) => {
     const dest = port.destination;
     const lat = dest?.latitude ? parseFloat(dest.latitude as any) : 0;
     const lng = dest?.longitude ? parseFloat(dest.longitude as any) : 0;
@@ -552,7 +558,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
           </g>
 
           {/* Connection lines between ports */}
-          {portCoordinates.slice(0, -1).map((port, idx) => {
+          {portCoordinates.slice(0, -1).map((port: any, idx: number) => {
             const nextPort = portCoordinates[idx + 1];
             const start = projectToMap(port.lat, port.lng);
             const end = projectToMap(nextPort.lat, nextPort.lng);
@@ -571,7 +577,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
           })}
 
           {/* Port markers with flags */}
-          {portCoordinates.map((port, idx) => {
+          {portCoordinates.map((port: any, idx: number) => {
             const pos = projectToMap(port.lat, port.lng);
             return (
               <g key={`port${idx}`}>
@@ -621,7 +627,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
           {translateUI('선박 경로 상세', 'Port Details')}
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {portCoordinates.map((port, idx) => (
+          {portCoordinates.map((port: any, idx: number) => (
             <div key={idx} className="bg-white dark:bg-slate-800 p-2 rounded border border-slate-200 dark:border-slate-700 text-xs">
               <div className="flex items-start gap-2">
                 <div className="flex-shrink-0">
