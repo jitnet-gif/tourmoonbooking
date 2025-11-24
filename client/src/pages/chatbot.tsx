@@ -254,7 +254,17 @@ export default function ChatbotPage() {
                           <div className="flex items-start justify-between gap-2">
                             <h4 className="font-semibold text-sm leading-tight flex-1">{qa.question}</h4>
                             {selectedCategory === 'booking' && (
-                              <Plane className="w-4 h-4 text-primary flex-shrink-0" />
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  navigate('/my-bookings');
+                                }}
+                                className="flex-shrink-0 p-1 hover:bg-primary/20 rounded transition-colors"
+                                title="일정으로 이동"
+                                data-testid={`button-schedule-icon-${qa.id}`}
+                              >
+                                <Plane className="w-4 h-4 text-primary" />
+                              </button>
                             )}
                           </div>
                           <p className="text-sm text-muted-foreground leading-relaxed">{qa.answer}</p>
