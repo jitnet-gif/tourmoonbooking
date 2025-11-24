@@ -33,10 +33,10 @@ export default function CruiseDetail() {
     infants: 0,
   });
   const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [generatingPhotosFor, setGeneratingPhotosFor] = useState<string | null>(null);
-  const [portPhotos, setPortPhotos] = useState<Record<string, string[]>>({});
-  const [uploadingFor, setUploadingFor] = useState<string | null>(null);
-  const [showUploadFor, setShowUploadFor] = useState<string | null>(null);
+  const [generatingPhotosFor, setGeneratingPhotosFor] = useState<number | null>(null);
+  const [portPhotos, setPortPhotos] = useState<Record<number, string[]>>({});
+  const [uploadingFor, setUploadingFor] = useState<number | null>(null);
+  const [showUploadFor, setShowUploadFor] = useState<number | null>(null);
 
   const { data: cruise, isLoading: cruiseLoading, error } = useQuery<any>({
     queryKey: ["/api/cruises", id],
@@ -99,21 +99,22 @@ export default function CruiseDetail() {
     });
   };
 
-  const handleGeneratePortPhotos = async (portId: string, destination: string) => {
+  const handleGeneratePortPhotos = async (dayIndex: number, destination: string) => {
     try {
-      setGeneratingPhotosFor(portId);
-      const response = await apiRequest("POST", `/api/ports/${portId}/generate-photos`, {
+      setGeneratingPhotosFor(dayIndex);
+      const response = await apiRequest("POST", `/api/ports/${dayIndex}/generate-photos`, {
         destinationName: destination,
       });
       
-      if (response.photos) {
+      if (response && typeof response === 'object' && 'photos' in response && Array.isArray((response as any).photos)) {
+        const photos = (response as any).photos;
         setPortPhotos(prev => ({
           ...prev,
-          [portId]: response.photos
+          [dayIndex]: photos
         }));
         toast({
           title: t('detail.photos-generated', 'Photos Generated'),
-          description: `${response.photos.length} photos created for ${destination}`,
+          description: `${photos.length} photos created for ${destination}`,
         });
       }
     } catch (error) {
@@ -127,19 +128,18 @@ export default function CruiseDetail() {
     }
   };
 
-  const handleUploadPortPhoto = async (portId: string, file: File) => {
+  const handleUploadPortPhoto = async (dayIndex: number, file: File) => {
     try {
-      setUploadingFor(portId);
-      const formData = new FormData();
-      formData.append('file', file);
+      setUploadingFor(dayIndex);
       
       // Convert image to base64 URL for display
       const reader = new FileReader();
-      reader.onload = (e) => {
-        if (e.target?.result && typeof e.target.result === 'string') {
+      reader.onload = (event) => {
+        const result = event.target?.result;
+        if (result && typeof result === 'string') {
           setPortPhotos(prev => ({
             ...prev,
-            [portId]: [...(prev[portId] || []), e.target.result]
+            [dayIndex]: [...(prev[dayIndex] || []), result]
           }));
           toast({
             title: t('detail.photo-uploaded', 'Photo Uploaded'),
@@ -307,14 +307,14 @@ export default function CruiseDetail() {
                   <CardContent className="p-6">
                     <h3 className="text-xl font-semibold mb-4">{t('detail.itinerary', 'Day by Day Itinerary')}</h3>
                     <div className="space-y-6">
-                      {cruise.itinerary.map((day: any, index: number) => (
-                        <div key={index} className="border-l-2 border-primary pl-4 pb-4" data-testid={`itinerary-day-${day.day}`}>
+                      {cruise.itinerary.map((day: any, dayIndex: number) => (
+                        <div key={dayIndex} className="border-l-2 border-primary pl-4 pb-4" data-testid={`itinerary-day-${day.day}`}>
                           <div className="flex items-center space-x-2 mb-3">
                             <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-semibold">
                               {day.day}
                             </div>
                             <div>
-                              <h4 className="font-semibold">{day.isSeaDay ? t('detail.sea-day', 'Sea Day') : translateCruiseData(day.destination)}</h4>
+                              <h4 className="font-semibold">{day.isSeaDay ? t('detail.sea-day', 'Sea Day') : translateCruiseData(day.destination?.name || day.destination || '')}</h4>
                               {day.arrivalTime && day.departureTime && (
                                 <p className="text-sm text-muted-foreground">
                                   {day.arrivalTime} - {day.departureTime}
@@ -326,25 +326,25 @@ export default function CruiseDetail() {
                           {/* Port Photos Section */}
                           {!day.isSeaDay && (
                             <div className="ml-10 mb-3 space-y-2">
-                              {portPhotos[day.id] && portPhotos[day.id].length > 0 && (
+                              {portPhotos[dayIndex] && portPhotos[dayIndex].length > 0 && (
                                 <div>
                                   <p className="text-xs font-medium text-muted-foreground mb-2">{t('detail.port-photos', 'Port Photos')}</p>
                                   <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                                    {portPhotos[day.id].map((photo: string, photoIndex: number) => (
+                                    {portPhotos[dayIndex].map((photo: string, photoIndex: number) => (
                                       <div key={photoIndex} className="relative group">
                                         <img
                                           src={photo}
-                                          alt={`${day.destination} ${photoIndex + 1}`}
+                                          alt={`Port ${photoIndex + 1}`}
                                           className="w-full h-24 object-cover rounded-md"
-                                          data-testid={`port-photo-${day.id}-${photoIndex}`}
+                                          data-testid={`port-photo-${dayIndex}-${photoIndex}`}
                                         />
                                         <button
                                           onClick={() => setPortPhotos(prev => ({
                                             ...prev,
-                                            [day.id]: prev[day.id]?.filter((_, i) => i !== photoIndex) || []
+                                            [dayIndex]: prev[dayIndex]?.filter((_, i) => i !== photoIndex) || []
                                           }))}
                                           className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                                          data-testid={`button-delete-photo-${day.id}-${photoIndex}`}
+                                          data-testid={`button-delete-photo-${dayIndex}-${photoIndex}`}
                                         >
                                           <X className="w-3 h-3" />
                                         </button>
@@ -356,25 +356,25 @@ export default function CruiseDetail() {
                               
                               {/* Upload & Generate Buttons */}
                               <div className="flex flex-wrap gap-2">
-                                {showUploadFor === day.id ? (
+                                {showUploadFor === dayIndex ? (
                                   <div className="flex items-center gap-2 w-full">
                                     <Input
                                       type="file"
                                       accept="image/*"
                                       onChange={(e) => {
                                         if (e.target.files?.[0]) {
-                                          handleUploadPortPhoto(day.id, e.target.files[0]);
+                                          handleUploadPortPhoto(dayIndex, e.target.files[0]);
                                         }
                                       }}
-                                      disabled={uploadingFor === day.id}
-                                      data-testid={`input-upload-photo-${day.id}`}
+                                      disabled={uploadingFor === dayIndex}
+                                      data-testid={`input-upload-photo-${dayIndex}`}
                                       className="h-8 text-xs"
                                     />
                                     <Button
                                       variant="ghost"
                                       size="sm"
                                       onClick={() => setShowUploadFor(null)}
-                                      data-testid={`button-cancel-upload-${day.id}`}
+                                      data-testid={`button-cancel-upload-${dayIndex}`}
                                     >
                                       <X className="w-4 h-4" />
                                     </Button>
@@ -384,7 +384,7 @@ export default function CruiseDetail() {
                                     <Button
                                       variant="outline"
                                       size="sm"
-                                      onClick={() => setShowUploadFor(day.id)}
+                                      onClick={() => setShowUploadFor(dayIndex)}
                                       className="flex items-center gap-1"
                                       data-testid={`button-upload-photo-${day.day}`}
                                     >
@@ -394,12 +394,12 @@ export default function CruiseDetail() {
                                     <Button
                                       variant="outline"
                                       size="sm"
-                                      onClick={() => handleGeneratePortPhotos(day.id, day.destination)}
-                                      disabled={generatingPhotosFor === day.id}
+                                      onClick={() => handleGeneratePortPhotos(dayIndex, day.destination?.name || day.destination || `Port ${day.day}`)}
+                                      disabled={generatingPhotosFor === dayIndex}
                                       className="flex items-center gap-1"
                                       data-testid={`button-generate-photos-${day.day}`}
                                     >
-                                      {generatingPhotosFor === day.id ? (
+                                      {generatingPhotosFor === dayIndex ? (
                                         <>
                                           <Loader2 className="w-4 h-4 animate-spin" />
                                           {t('detail.generating', 'Generating...')}

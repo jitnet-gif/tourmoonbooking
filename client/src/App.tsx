@@ -33,22 +33,24 @@ function Router() {
 
   return (
     <Switch>
+      {/* Admin routes (accessible from both modes) */}
+      <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/login" component={AdminLogin} />
+      <Route path="/admin/cruise-lines" component={AdminCruiseLines} />
+      <Route path="/admin/cruise-import" component={AdminCruiseImport} />
+      <Route path="/admin/ships" component={AdminShips} />
+      <Route path="/admin/destinations" component={AdminDestinations} />
+      <Route path="/admin/itineraries" component={AdminItineraries} />
+      <Route path="/admin/sailings" component={AdminSailings} />
+      <Route path="/admin/sailings/:id/edit" component={AdminSailingsEdit} />
+      <Route path="/admin/bookings" component={AdminBookings} />
+      <Route path="/admin/bloggers" component={AdminBloggers} />
+      <Route path="/admin/chatbot-qa" component={AdminChatbotQA} />
+      
       {isAdminMode ? (
-        // ADMIN MODE ROUTES
+        // ADMIN MODE: Root goes to dashboard
         <>
           <Route path="/" component={AdminDashboard} />
-          <Route path="/admin" component={AdminDashboard} />
-          <Route path="/admin/login" component={AdminLogin} />
-          <Route path="/admin/cruise-lines" component={AdminCruiseLines} />
-          <Route path="/admin/cruise-import" component={AdminCruiseImport} />
-          <Route path="/admin/ships" component={AdminShips} />
-          <Route path="/admin/destinations" component={AdminDestinations} />
-          <Route path="/admin/itineraries" component={AdminItineraries} />
-          <Route path="/admin/sailings" component={AdminSailings} />
-          <Route path="/admin/sailings/:id/edit" component={AdminSailingsEdit} />
-          <Route path="/admin/bookings" component={AdminBookings} />
-          <Route path="/admin/bloggers" component={AdminBloggers} />
-          <Route path="/admin/chatbot-qa" component={AdminChatbotQA} />
         </>
       ) : (
         // USER MODE ROUTES

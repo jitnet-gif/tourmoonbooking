@@ -1198,7 +1198,7 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
         return res.status(400).json({ message: "Gemini API key not configured" });
       }
 
-      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+      const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
       const cruiseQAPrompt = `Generate exactly 100 of the BEST, most practical and frequently asked cruise-related Q&A in Korean for a professional chatbot knowledge base. Focus on real customer questions that cruise companies frequently encounter.
 
@@ -1296,7 +1296,7 @@ Return ONLY the JSON array with exactly 100 items.`;
         return res.status(400).json({ message: "Gemini API key not configured" });
       }
 
-      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+      const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
       // Get existing Q&A to avoid duplicates
       const existingQAs = await storage.getChatbotQA();
@@ -1716,16 +1716,16 @@ Return ONLY the JSON array with exactly 50 items.`;
         return res.status(404).json({ message: 'User not found' });
       }
 
-      const { stripeService } = await import('./stripeService');
+      const { stripeService: stripeServiceInstance } = await import('./stripeService');
       let customerId = user.stripeCustomerId;
 
       if (!customerId) {
-        const customer = await stripeService.stripeService.createCustomer(user.email || 'customer@example.com', userId);
+        const customer = await stripeServiceInstance.createCustomer(user.email || 'customer@example.com', userId);
         await storage.updateUserStripeInfo(userId, { stripeCustomerId: customer.id });
         customerId = customer.id;
       }
 
-      const session = await stripeService.stripeService.createCheckoutSession(
+      const session = await stripeServiceInstance.createCheckoutSession(
         customerId,
         `${req.protocol}://${req.get('host')}/checkout/success?bookingId=${bookingId}`,
         `${req.protocol}://${req.get('host')}/checkout/cancel?bookingId=${bookingId}`,
