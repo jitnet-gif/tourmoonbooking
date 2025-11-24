@@ -48,4 +48,4 @@ integrations = ["javascript_database:1.0.0", "javascript_log_in_with_replit:1.0.
 [userenv]
 
 [userenv.shared]
-VITE_APP_MODE = "admin"
+VITE_APP_MODE = "user"
