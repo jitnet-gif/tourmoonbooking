@@ -251,8 +251,17 @@ export default function ChatbotPage() {
                         data-testid={`qa-item-${qa.id}`}
                       >
                         <div className="space-y-2">
-                          <div className="flex items-start justify-between gap-2">
-                            <h4 className="font-semibold text-sm leading-tight flex-1">{qa.question}</h4>
+                          <div className="flex items-center justify-between gap-2 pb-2 border-b">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-medium px-2 py-1 bg-primary/10 text-primary rounded">
+                                {CATEGORIES.find(c => c.value === selectedCategory)?.labelKo || selectedCategory}
+                              </span>
+                              {qa.keywords && qa.keywords.length > 0 && (
+                                <span className="text-xs font-medium px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
+                                  간편 질문
+                                </span>
+                              )}
+                            </div>
                             {selectedCategory === 'booking' && (
                               <button
                                 onClick={() => navigate('/bookings')}
@@ -264,10 +273,10 @@ export default function ChatbotPage() {
                               </button>
                             )}
                           </div>
+                          <div className="flex items-start justify-between gap-2">
+                            <h4 className="font-semibold text-sm leading-tight flex-1 pt-2">{qa.question}</h4>
+                          </div>
                           <p className="text-sm text-muted-foreground leading-relaxed">{qa.answer}</p>
-                          {selectedCategory === 'schedule' && (
-                            <p className="text-xs text-muted-foreground pt-2">크루즈 일정</p>
-                          )}
                           {qa.keywords && qa.keywords.length > 0 && (
                             <div className="flex flex-wrap gap-1 pt-2">
                               {qa.keywords.map((kw, idx) => (
