@@ -13,12 +13,7 @@ export default function FloatingChatbot() {
   if (!isAuthenticated) return null;
 
   const handleNavigate = (path: string) => {
-    if (location === path || (location.startsWith('/chatbot') && path.startsWith('/chatbot'))) {
-      // If already on the same page or same base path, reload
-      window.location.href = path;
-    } else {
-      navigate(path);
-    }
+    navigate(path);
   };
 
   return (
