@@ -202,6 +202,7 @@ export interface CruiseDetailsResult extends CruiseSearchResult {
 
 export interface BookingResult {
   id: string;
+  sailingId: string;
   bookingReference: string;
   status: string;
   totalPrice: string;
@@ -432,8 +433,8 @@ export class DatabaseStorage implements IStorage {
         images: sailing.shipDetails.images || [],
       },
       itinerary: itinerary.map(port => ({
-        dayNumber: port.dayNumber,
-        destination: port.destination,
+        day: port.dayNumber,
+        destination: port.destination.name,
         arrivalTime: port.arrivalTime || undefined,
         departureTime: port.departureTime || undefined,
         isSeaDay: port.isSeaDay || false,
@@ -528,6 +529,7 @@ export class DatabaseStorage implements IStorage {
     const allBookings = await db
       .select({
         id: bookings.id,
+        sailingId: bookings.sailingId,
         bookingReference: bookings.bookingReference,
         status: bookings.status,
         totalPrice: bookings.totalPrice,
@@ -557,6 +559,7 @@ export class DatabaseStorage implements IStorage {
 
     return allBookings.map(booking => ({
       id: booking.id,
+      sailingId: booking.sailingId,
       bookingReference: booking.bookingReference,
       status: booking.status,
       totalPrice: booking.totalPrice,
@@ -585,6 +588,7 @@ export class DatabaseStorage implements IStorage {
     const booking = await db
       .select({
         id: bookings.id,
+        sailingId: bookings.sailingId,
         bookingReference: bookings.bookingReference,
         status: bookings.status,
         totalPrice: bookings.totalPrice,
@@ -620,6 +624,7 @@ export class DatabaseStorage implements IStorage {
     const b = booking[0];
     return {
       id: b.id,
+      sailingId: b.sailingId,
       bookingReference: b.bookingReference,
       status: b.status,
       totalPrice: b.totalPrice,
