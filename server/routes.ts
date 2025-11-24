@@ -1506,6 +1506,83 @@ Return ONLY the JSON array with exactly 50 items.`;
     }
   });
 
+  // Ship newspaper routes
+  app.get('/api/sailings/:sailingId/newspapers', async (req, res) => {
+    try {
+      const { sailingId } = req.params;
+      const newspapers = await storage.getNewspapersBySailing(sailingId);
+      res.json(newspapers);
+    } catch (error) {
+      console.error('Error fetching newspapers:', error);
+      res.status(500).json({ message: 'Failed to fetch newspapers' });
+    }
+  });
+
+  app.get('/api/sailings/:sailingId/newspapers/:day', async (req, res) => {
+    try {
+      const { sailingId, day } = req.params;
+      const newspaper = await storage.getNewspaperByDay(sailingId, parseInt(day));
+      if (!newspaper) {
+        return res.status(404).json({ message: 'Newspaper not found' });
+      }
+      res.json(newspaper);
+    } catch (error) {
+      console.error('Error fetching newspaper:', error);
+      res.status(500).json({ message: 'Failed to fetch newspaper' });
+    }
+  });
+
+  app.post('/api/admin/sailings/:sailingId/newspapers', isAdmin, async (req: any, res) => {
+    try {
+      const { sailingId } = req.params;
+      const { day, title, content, images, schedule, highlights, date } = req.body;
+      
+      if (!day || !title) {
+        return res.status(400).json({ message: 'day and title are required' });
+      }
+
+      const newspaper = await storage.createShipNewspaper({
+        sailingId,
+        day,
+        title,
+        content,
+        images: images || [],
+        schedule: schedule || null,
+        highlights: highlights || [],
+        date: date || new Date().toISOString().split('T')[0],
+      });
+
+      res.json(newspaper);
+    } catch (error) {
+      console.error('Error creating newspaper:', error);
+      res.status(500).json({ message: 'Failed to create newspaper' });
+    }
+  });
+
+  app.patch('/api/admin/newspapers/:newspaperId', isAdmin, async (req: any, res) => {
+    try {
+      const { newspaperId } = req.params;
+      const data = req.body;
+      
+      const newspaper = await storage.updateShipNewspaper(newspaperId, data);
+      res.json(newspaper);
+    } catch (error) {
+      console.error('Error updating newspaper:', error);
+      res.status(500).json({ message: 'Failed to update newspaper' });
+    }
+  });
+
+  app.delete('/api/admin/newspapers/:newspaperId', isAdmin, async (req: any, res) => {
+    try {
+      const { newspaperId } = req.params;
+      await storage.deleteShipNewspaper(newspaperId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting newspaper:', error);
+      res.status(500).json({ message: 'Failed to delete newspaper' });
+    }
+  });
+
   // Stripe payment routes
   app.post('/api/checkout', isAuthenticated, async (req: any, res) => {
     try {

@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Anchor, Calendar, Users, DollarSign, CreditCard, Loader2, Clock, MapPin, Edit2, Trash2, X, Plus } from "lucide-react";
+import { ArrowLeft, Anchor, Calendar, Users, DollarSign, CreditCard, Loader2, Clock, MapPin, Edit2, Trash2, X, Plus, Newspaper } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import { useI18n } from "@/hooks/useI18n";
@@ -59,6 +59,117 @@ interface Booking {
       }>;
     };
   };
+}
+
+function ShipNewspaperSection({ sailingId }: { sailingId: string }) {
+  const { translateUI } = useCruiseTranslations();
+  const { toast } = useToast();
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+
+  const { data: newspapers = [], isLoading } = useQuery({
+    queryKey: [`/api/sailings/${sailingId}/newspapers`],
+    queryFn: async () => {
+      const res = await apiRequest('GET', `/api/sailings/${sailingId}/newspapers`);
+      return res.json();
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <div className="pt-4 border-t text-center py-8">
+        <Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" />
+        <p className="text-sm text-muted-foreground mt-2">{translateUI('선상신문 로딩 중...', 'Loading newspapers...')}</p>
+      </div>
+    );
+  }
+
+  if (newspapers.length === 0) {
+    return (
+      <div className="pt-4 border-t text-center py-8">
+        <Newspaper className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+        <p className="text-sm text-muted-foreground">{translateUI('이용 가능한 선상신문이 없습니다', 'No newspapers available')}</p>
+      </div>
+    );
+  }
+
+  const selectedNewspaper = selectedDay ? newspapers.find((n: any) => n.day === selectedDay) : newspapers[0];
+
+  return (
+    <div className="pt-4 border-t space-y-3">
+      <h3 className="font-semibold text-sm flex items-center gap-2">
+        <Newspaper className="w-4 h-4" />
+        {translateUI('선상신문', 'Ship Newspapers')}
+      </h3>
+
+      {/* Day Selector */}
+      <div className="flex gap-2 flex-wrap">
+        {newspapers.map((newspaper: any) => (
+          <Button
+            key={newspaper.id}
+            size="sm"
+            variant={selectedDay === newspaper.day ? 'default' : 'outline'}
+            onClick={() => setSelectedDay(newspaper.day)}
+            className="text-xs"
+            data-testid={`button-newspaper-day-${newspaper.day}`}
+          >
+            Day {newspaper.day}
+          </Button>
+        ))}
+      </div>
+
+      {/* Newspaper Content */}
+      {selectedNewspaper && (
+        <div className="bg-slate-50 dark:bg-slate-900/30 p-4 rounded-lg border border-slate-200 dark:border-slate-700 space-y-3">
+          <div>
+            <h4 className="font-semibold text-sm">{selectedNewspaper.title}</h4>
+            {selectedNewspaper.date && (
+              <p className="text-xs text-muted-foreground">{selectedNewspaper.date}</p>
+            )}
+          </div>
+
+          {/* Content */}
+          {selectedNewspaper.content && (
+            <div className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
+              {selectedNewspaper.content}
+            </div>
+          )}
+
+          {/* Highlights */}
+          {selectedNewspaper.highlights && selectedNewspaper.highlights.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">{translateUI('주요 이벤트', 'Highlights')}</p>
+              <ul className="space-y-1 text-xs text-slate-700 dark:text-slate-300">
+                {selectedNewspaper.highlights.map((highlight: string, idx: number) => (
+                  <li key={idx} className="flex gap-2">
+                    <span>•</span>
+                    <span>{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Images */}
+          {selectedNewspaper.images && selectedNewspaper.images.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">{translateUI('사진', 'Photos')}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {selectedNewspaper.images.map((image: string, idx: number) => (
+                  <img
+                    key={idx}
+                    src={image}
+                    alt={`Newspaper ${selectedNewspaper.day} image ${idx}`}
+                    className="w-full h-32 object-cover rounded"
+                    data-testid={`img-newspaper-${selectedNewspaper.day}-${idx}`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function ActivityScheduleSection({ bookingId }: { bookingId: string }) {
@@ -1005,7 +1116,7 @@ export default function MyBookings() {
                   </div>
 
                   {/* Tabs */}
-                  <div className="pt-4 border-t flex gap-2">
+                  <div className="pt-4 border-t flex gap-2 flex-wrap">
                     <Button
                       size="sm"
                       variant={(activeTab[booking.id] || 'schedule') === 'schedule' ? 'default' : 'outline'}
@@ -1024,13 +1135,25 @@ export default function MyBookings() {
                     >
                       {translateUI('지도', 'Map')}
                     </Button>
+                    <Button
+                      size="sm"
+                      variant={(activeTab[booking.id] || 'schedule') === 'newspaper' ? 'default' : 'outline'}
+                      onClick={() => setActiveTab({ ...activeTab, [booking.id]: 'newspaper' })}
+                      className="text-xs"
+                      data-testid={`tab-newspaper-${booking.id}`}
+                    >
+                      <Newspaper className="w-3 h-3 mr-1" />
+                      {translateUI('선상신문', 'Newspaper')}
+                    </Button>
                   </div>
 
                   {/* Tab Content */}
                   {(activeTab[booking.id] || 'schedule') === 'schedule' ? (
                     <ActivityScheduleSection bookingId={booking.id} />
-                  ) : (
+                  ) : (activeTab[booking.id] || 'schedule') === 'map' ? (
                     <CruiseMapSection booking={booking} />
+                  ) : (
+                    <ShipNewspaperSection sailingId={booking.sailingId} />
                   )}
 
                   {/* Action Buttons */}

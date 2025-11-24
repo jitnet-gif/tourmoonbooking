@@ -14,6 +14,7 @@ import {
   chatMessages,
   chatbotQA,
   cruiseActivitySchedules,
+  shipNewspapers,
   type User,
   type UpsertUser,
   type CruiseLine,
@@ -40,6 +41,8 @@ import {
   type InsertChatbotQA,
   type CruiseActivitySchedule,
   type InsertCruiseActivitySchedule,
+  type ShipNewspaper,
+  type InsertShipNewspaper,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, and, or, gte, lte, desc, asc, like, inArray } from "drizzle-orm";
@@ -126,6 +129,13 @@ export interface IStorage {
   getActivitySchedulesByBooking(bookingId: string): Promise<CruiseActivitySchedule[]>;
   updateActivitySchedule(id: string, data: Partial<InsertCruiseActivitySchedule>): Promise<CruiseActivitySchedule>;
   deleteActivitySchedule(id: string): Promise<void>;
+
+  // Ship newspaper operations
+  createShipNewspaper(data: InsertShipNewspaper): Promise<ShipNewspaper>;
+  updateShipNewspaper(id: string, data: Partial<InsertShipNewspaper>): Promise<ShipNewspaper>;
+  deleteShipNewspaper(id: string): Promise<void>;
+  getNewspapersBySailing(sailingId: string): Promise<ShipNewspaper[]>;
+  getNewspaperByDay(sailingId: string, day: number): Promise<ShipNewspaper | undefined>;
 
   // Stripe operations
   getProduct(productId: string): Promise<any>;
@@ -1136,6 +1146,30 @@ export class DatabaseStorage implements IStorage {
 
   async deleteActivitySchedule(id: string): Promise<void> {
     await db.delete(cruiseActivitySchedules).where(eq(cruiseActivitySchedules.id, id));
+  }
+
+  // Ship newspaper operations
+  async createShipNewspaper(data: InsertShipNewspaper): Promise<ShipNewspaper> {
+    const [newspaper] = await db.insert(shipNewspapers).values(data).returning();
+    return newspaper;
+  }
+
+  async updateShipNewspaper(id: string, data: Partial<InsertShipNewspaper>): Promise<ShipNewspaper> {
+    const [newspaper] = await db.update(shipNewspapers).set(data).where(eq(shipNewspapers.id, id)).returning();
+    return newspaper;
+  }
+
+  async deleteShipNewspaper(id: string): Promise<void> {
+    await db.delete(shipNewspapers).where(eq(shipNewspapers.id, id));
+  }
+
+  async getNewspapersBySailing(sailingId: string): Promise<ShipNewspaper[]> {
+    return await db.select().from(shipNewspapers).where(eq(shipNewspapers.sailingId, sailingId)).orderBy(asc(shipNewspapers.day));
+  }
+
+  async getNewspaperByDay(sailingId: string, day: number): Promise<ShipNewspaper | undefined> {
+    const results = await db.select().from(shipNewspapers).where(and(eq(shipNewspapers.sailingId, sailingId), eq(shipNewspapers.day, day))).limit(1);
+    return results[0];
   }
 }
 

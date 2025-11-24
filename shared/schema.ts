@@ -180,6 +180,21 @@ export const cruiseActivitySchedules = pgTable("cruise_activity_schedules", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Ship Newspapers/Brochures (daily ship news and schedules)
+export const shipNewspapers = pgTable("ship_newspapers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sailingId: varchar("sailing_id").notNull().references(() => cruiseSailings.id),
+  day: integer("day").notNull(), // 1 ~ duration
+  title: varchar("title").notNull(), // e.g., "Daily Newsletter Day 3"
+  date: date("date"),
+  content: text("content"), // HTML or markdown content
+  images: text("images").array(), // URLs to newspaper images
+  schedule: jsonb("schedule"), // Daily schedule as JSON array
+  highlights: text("highlights").array(), // Key events/highlights for the day
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const cruiseLinesRelations = relations(cruiseLines, ({ many }) => ({
   ships: many(ships),
@@ -277,6 +292,13 @@ export const cruiseActivitySchedulesRelations = relations(cruiseActivitySchedule
   booking: one(bookings, {
     fields: [cruiseActivitySchedules.bookingId],
     references: [bookings.id],
+  }),
+}));
+
+export const shipNewspapersRelations = relations(shipNewspapers, ({ one }) => ({
+  sailing: one(cruiseSailings, {
+    fields: [shipNewspapers.sailingId],
+    references: [cruiseSailings.id],
   }),
 }));
 
@@ -394,6 +416,12 @@ export const insertCruiseActivityScheduleSchema = createInsertSchema(cruiseActiv
   createdAt: true,
 });
 
+export const insertShipNewspaperSchema = createInsertSchema(shipNewspapers).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Type exports
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -423,3 +451,5 @@ export type InsertChatbotQA = z.infer<typeof insertChatbotQASchema>;
 export type ItineraryPort = typeof itineraryPorts.$inferSelect;
 export type CruiseActivitySchedule = typeof cruiseActivitySchedules.$inferSelect;
 export type InsertCruiseActivitySchedule = z.infer<typeof insertCruiseActivityScheduleSchema>;
+export type ShipNewspaper = typeof shipNewspapers.$inferSelect;
+export type InsertShipNewspaper = z.infer<typeof insertShipNewspaperSchema>;
