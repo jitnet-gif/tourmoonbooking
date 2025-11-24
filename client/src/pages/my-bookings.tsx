@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Anchor, Calendar, Users, DollarSign, CreditCard, Loader2, Clock, MapPin } from "lucide-react";
+import { ArrowLeft, Anchor, Calendar, Users, DollarSign, CreditCard, Loader2, Clock, MapPin, Edit2, Trash2, X } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import { useI18n } from "@/hooks/useI18n";
@@ -11,6 +11,7 @@ import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 interface Booking {
   id: string;
@@ -40,13 +41,63 @@ interface Booking {
 function ActivityScheduleSection({ bookingId }: { bookingId: string }) {
   const { translateUI } = useCruiseTranslations();
   const { toast } = useToast();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState<any>(null);
 
-  const { data: schedules = [], isLoading } = useQuery({
+  const { data: schedules = [], isLoading, refetch } = useQuery({
     queryKey: [`/api/bookings/${bookingId}/activity-schedule`],
     queryFn: async () => {
       const res = await apiRequest('GET', `/api/bookings/${bookingId}/activity-schedule`);
       return res.json();
     },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest('PATCH', `/api/bookings/${bookingId}/activity-schedule/${data.id}`, {
+        day: data.day,
+        time: data.time,
+        type: data.type,
+        title: data.title,
+        description: data.description,
+        venue: data.venue,
+        dressCode: data.dressCode,
+        notes: data.notes
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        description: translateUI('일정이 수정되었습니다', 'Schedule updated'),
+      });
+      setEditingId(null);
+      refetch();
+    },
+    onError: () => {
+      toast({
+        description: translateUI('수정 중 오류가 발생했습니다', 'Error updating schedule'),
+        variant: 'destructive',
+      });
+    }
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (scheduleId: string) => {
+      const res = await apiRequest('DELETE', `/api/bookings/${bookingId}/activity-schedule/${scheduleId}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        description: translateUI('일정이 삭제되었습니다', 'Schedule deleted'),
+      });
+      refetch();
+    },
+    onError: () => {
+      toast({
+        description: translateUI('삭제 중 오류가 발생했습니다', 'Error deleting schedule'),
+        variant: 'destructive',
+      });
+    }
   });
 
   if (isLoading || schedules.length === 0) {
@@ -59,6 +110,11 @@ function ActivityScheduleSection({ bookingId }: { bookingId: string }) {
     acc[schedule.day].push(schedule);
     return acc;
   }, {});
+
+  const startEdit = (schedule: any) => {
+    setEditingId(schedule.id);
+    setEditForm({ ...schedule });
+  };
 
   return (
     <div className="pt-4 border-t space-y-3">
@@ -73,28 +129,125 @@ function ActivityScheduleSection({ bookingId }: { bookingId: string }) {
               {translateUI(`Day ${day}`, `Day ${day}`)}
             </p>
             {daySchedules.map((schedule: any) => (
-              <div key={schedule.id} className="bg-background p-2 rounded text-xs space-y-1">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-3 h-3 text-primary" />
-                    <span className="font-semibold">{schedule.time}</span>
-                    <Badge variant="outline" className="text-xs">{schedule.type}</Badge>
+              <div key={schedule.id}>
+                {editingId === schedule.id ? (
+                  <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded space-y-2 border border-blue-200 dark:border-blue-800">
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="time"
+                        value={editForm.time}
+                        onChange={(e) => setEditForm({ ...editForm, time: e.target.value })}
+                        className="border rounded px-2 py-1 text-xs"
+                        data-testid="input-edit-time"
+                      />
+                      <input
+                        type="text"
+                        placeholder={translateUI('유형', 'Type')}
+                        value={editForm.type}
+                        onChange={(e) => setEditForm({ ...editForm, type: e.target.value })}
+                        className="border rounded px-2 py-1 text-xs"
+                        data-testid="input-edit-type"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder={translateUI('제목', 'Title')}
+                      value={editForm.title}
+                      onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+                      className="border rounded px-2 py-1 text-xs w-full"
+                      data-testid="input-edit-title"
+                    />
+                    <input
+                      type="text"
+                      placeholder={translateUI('장소', 'Venue')}
+                      value={editForm.venue}
+                      onChange={(e) => setEditForm({ ...editForm, venue: e.target.value })}
+                      className="border rounded px-2 py-1 text-xs w-full"
+                      data-testid="input-edit-venue"
+                    />
+                    <input
+                      type="text"
+                      placeholder={translateUI('드레스코드', 'Dress Code')}
+                      value={editForm.dressCode}
+                      onChange={(e) => setEditForm({ ...editForm, dressCode: e.target.value })}
+                      className="border rounded px-2 py-1 text-xs w-full"
+                      data-testid="input-edit-dresscode"
+                    />
+                    <textarea
+                      placeholder={translateUI('메모', 'Notes')}
+                      value={editForm.notes}
+                      onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                      className="border rounded px-2 py-1 text-xs w-full"
+                      rows={2}
+                      data-testid="input-edit-notes"
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() => updateMutation.mutate(editForm)}
+                        disabled={updateMutation.isPending}
+                        className="text-xs"
+                        data-testid="button-save-schedule"
+                      >
+                        {updateMutation.isPending ? translateUI('저장 중...', 'Saving...') : translateUI('저장', 'Save')}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setEditingId(null)}
+                        className="text-xs"
+                        data-testid="button-cancel-schedule"
+                      >
+                        {translateUI('취소', 'Cancel')}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-                <div className="font-medium">{schedule.title}</div>
-                {schedule.venue && (
-                  <div className="flex items-center gap-1 text-muted-foreground">
-                    <MapPin className="w-3 h-3" />
-                    {schedule.venue}
+                ) : (
+                  <div className="bg-background p-2 rounded text-xs space-y-1 border hover:border-primary transition-colors">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-3 h-3 text-primary" />
+                        <span className="font-semibold">{schedule.time}</span>
+                        <Badge variant="outline" className="text-xs">{schedule.type}</Badge>
+                      </div>
+                      <div className="flex gap-1">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => startEdit(schedule)}
+                          className="h-6 w-6 p-0"
+                          data-testid={`button-edit-schedule-${schedule.id}`}
+                        >
+                          <Edit2 className="w-3 h-3 text-blue-600" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => deleteMutation.mutate(schedule.id)}
+                          disabled={deleteMutation.isPending}
+                          className="h-6 w-6 p-0"
+                          data-testid={`button-delete-schedule-${schedule.id}`}
+                        >
+                          <Trash2 className="w-3 h-3 text-red-600" />
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="font-medium">{schedule.title}</div>
+                    {schedule.venue && (
+                      <div className="flex items-center gap-1 text-muted-foreground">
+                        <MapPin className="w-3 h-3" />
+                        {schedule.venue}
+                      </div>
+                    )}
+                    {schedule.dressCode && (
+                      <div className="text-muted-foreground">
+                        👔 {translateUI('드레스코드', 'Dress code')}: {schedule.dressCode}
+                      </div>
+                    )}
+                    {schedule.notes && (
+                      <div className="text-muted-foreground italic">{schedule.notes}</div>
+                    )}
                   </div>
-                )}
-                {schedule.dressCode && (
-                  <div className="text-muted-foreground">
-                    👔 {translateUI('드레스코드', 'Dress code')}: {schedule.dressCode}
-                  </div>
-                )}
-                {schedule.notes && (
-                  <div className="text-muted-foreground italic">{schedule.notes}</div>
                 )}
               </div>
             ))}
