@@ -504,6 +504,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const [mapRotation, setMapRotation] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
 
   // Fetch sailing details to get ports
   const { data: sailingDetails, isLoading } = useQuery({
@@ -575,6 +576,10 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
 
     // Add zoom control explicitly
     L.control.zoom({ position: 'topright' }).addTo(map);
+
+    // Add drag event listeners for visual feedback
+    map.on('dragstart', () => setIsDragging(true));
+    map.on('dragend', () => setIsDragging(false));
 
     // Add port markers
     portCoordinates.forEach((port: any, idx: number) => {
@@ -740,8 +745,18 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
       
       <div 
         ref={mapContainerRef} 
-        className="rounded-lg border border-blue-200 dark:border-blue-800 overflow-hidden bg-white dark:bg-slate-800"
-        style={{ height: '600px', width: '100%', minHeight: '500px', transform: `rotate(${mapRotation}deg)`, transition: 'transform 0.3s ease' }}
+        className="rounded-lg overflow-hidden bg-white dark:bg-slate-800"
+        style={{ 
+          height: '600px', 
+          width: '100%', 
+          minHeight: '500px', 
+          transform: `rotate(${mapRotation}deg)`, 
+          transition: isDragging ? 'all 0.1s ease' : 'all 0.3s ease',
+          borderWidth: '2px',
+          borderColor: isDragging ? '#10b981' : '#93c5fd',
+          boxShadow: isDragging ? '0 0 12px rgba(16, 185, 129, 0.5)' : '0 0 8px rgba(147, 197, 253, 0.3)',
+          cursor: isDragging ? 'grabbing' : 'grab'
+        }}
       />
       
       {/* Port details list */}
