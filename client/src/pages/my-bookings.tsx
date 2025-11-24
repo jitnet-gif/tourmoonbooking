@@ -501,13 +501,37 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
   const { translateUI } = useCruiseTranslations();
 
   // Fetch sailing details to get ports
-  const { data: sailingDetails } = useQuery({
+  const { data: sailingDetails, isLoading } = useQuery({
     queryKey: [`/api/cruises/${booking.sailingId}`],
+    queryFn: async () => {
+      const res = await apiRequest('GET', `/api/cruises/${booking.sailingId}`);
+      return res.json();
+    },
     enabled: !!booking.sailingId
   });
 
   // Extract ports from sailing details (API returns itinerary array directly)
   const ports = (sailingDetails as any)?.itinerary || [];
+  
+  if (isLoading) {
+    return (
+      <div className="pt-4 border-t space-y-3">
+        <div className="text-sm text-muted-foreground text-center py-8">
+          {translateUI('지도 로딩 중...', 'Loading map...')}
+        </div>
+      </div>
+    );
+  }
+
+  if (ports.length === 0) {
+    return (
+      <div className="pt-4 border-t space-y-3">
+        <div className="text-sm text-muted-foreground text-center py-8">
+          {translateUI('포트 정보를 불러올 수 없습니다', 'Port information unavailable')}
+        </div>
+      </div>
+    );
+  }
   
   // Get port coordinates (simplified world map approach)
   const portCoordinates = ports.map((port: any, idx: number) => {
@@ -523,10 +547,6 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
       departure: port.departureTime
     };
   });
-
-  if (ports.length === 0) {
-    return null;
-  }
 
   // Simple mercator projection for world map
   const projectToMap = (lat: number, lng: number) => {
