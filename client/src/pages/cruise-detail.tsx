@@ -325,10 +325,10 @@ export default function CruiseDetail() {
 
                           {/* Port Photos Section */}
                           {!day.isSeaDay && (
-                            <>
+                            <div className="mt-3 pt-3 border-t">
                               {/* Photo Gallery */}
                               {portPhotos[dayIndex]?.length > 0 && (
-                                <div className="ml-10 mb-3">
+                                <div className="mb-3">
                                   <p className="text-xs font-medium text-muted-foreground mb-2">{t('detail.port-photos', 'Port Photos')}</p>
                                   <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                                     {portPhotos[dayIndex].map((photo: string, photoIndex: number) => (
@@ -356,7 +356,7 @@ export default function CruiseDetail() {
                               )}
                               
                               {/* Upload & Generate Buttons - Always Visible */}
-                              <div className="ml-10 flex flex-wrap gap-2 mb-3">
+                              <div className="flex flex-wrap gap-2">
                                 {showUploadFor === dayIndex ? (
                                   <div className="flex items-center gap-2 w-full">
                                     <Input
@@ -369,7 +369,7 @@ export default function CruiseDetail() {
                                       }}
                                       disabled={uploadingFor === dayIndex}
                                       data-testid={`input-upload-photo-${dayIndex}`}
-                                      className="h-8 text-xs"
+                                      className="h-8 text-xs flex-1"
                                     />
                                     <Button
                                       variant="ghost"
@@ -415,7 +415,7 @@ export default function CruiseDetail() {
                                   </>
                                 )}
                               </div>
-                            </>
+                            </div>
                           )}
 
                           {day.activities && day.activities.length > 0 && (
