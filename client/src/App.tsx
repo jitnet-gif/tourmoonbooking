@@ -32,28 +32,12 @@ function Router() {
 
   return (
     <Switch>
-      {isLoading ? (
+      <Route path="/" component={isAuthenticated ? Home : Landing} />
+      <Route path="/search" component={CruiseSearch} />
+      <Route path="/cruise/:id" component={CruiseDetail} />
+      <Route path="/blogger/:id" component={BloggerProfile} />
+      {isAuthenticated && (
         <>
-          <Route path="/" component={Landing} />
-          <Route path="/search" component={CruiseSearch} />
-          <Route path="/cruise/:id" component={CruiseDetail} />
-          <Route path="/bookings" component={MyBookings} />
-          <Route path="/chatbot" component={Chatbot} />
-          <Route path="/payment" component={Payment} />
-          <Route path="/blogger/:id" component={BloggerProfile} />
-        </>
-      ) : !isAuthenticated ? (
-        <>
-          <Route path="/" component={Landing} />
-          <Route path="/search" component={CruiseSearch} />
-          <Route path="/cruise/:id" component={CruiseDetail} />
-        </>
-      ) : (
-        <>
-          <Route path="/" component={Home} />
-          <Route path="/search" component={CruiseSearch} />
-          <Route path="/cruise/:id" component={CruiseDetail} />
-          <Route path="/blogger/:id" component={BloggerProfile} />
           <Route path="/bookings" component={MyBookings} />
           <Route path="/chatbot" component={Chatbot} />
           <Route path="/payment" component={Payment} />

@@ -581,6 +581,19 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
     map.on('dragstart', () => setIsDragging(true));
     map.on('dragend', () => setIsDragging(false));
 
+    // Apply rotation to map panes only (not the container)
+    const applyRotation = (rotation: number) => {
+      const panes = map._container.querySelectorAll('.leaflet-pane');
+      panes.forEach((pane: any) => {
+        pane.style.transform = `rotate(${rotation}deg)`;
+        pane.style.transformOrigin = 'center center';
+        pane.style.transition = 'transform 0.2s ease';
+      });
+    };
+    
+    // Store the rotation function for later use
+    (mapRef.current as any)._applyRotation = applyRotation;
+
     // Add port markers
     portCoordinates.forEach((port: any, idx: number) => {
       const isStart = idx === 0;
@@ -677,11 +690,17 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
   const handleRotateMap = () => {
     const newRotation = (mapRotation + 10) % 360;
     setMapRotation(newRotation);
+    if (mapRef.current && (mapRef.current as any)._applyRotation) {
+      (mapRef.current as any)._applyRotation(newRotation);
+    }
   };
 
   const handleRotateMapReverse = () => {
     const newRotation = (mapRotation - 10 + 360) % 360;
     setMapRotation(newRotation);
+    if (mapRef.current && (mapRef.current as any)._applyRotation) {
+      (mapRef.current as any)._applyRotation(newRotation);
+    }
   };
 
   const handleDownloadScreenshot = async () => {
@@ -750,12 +769,11 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
           height: '600px', 
           width: '100%', 
           minHeight: '500px', 
-          transform: `rotate(${mapRotation}deg)`, 
-          transition: isDragging ? 'all 0.1s ease' : 'all 0.3s ease',
           borderWidth: '2px',
           borderColor: isDragging ? '#10b981' : '#93c5fd',
           boxShadow: isDragging ? '0 0 12px rgba(16, 185, 129, 0.5)' : '0 0 8px rgba(147, 197, 253, 0.3)',
-          cursor: isDragging ? 'grabbing' : 'grab'
+          cursor: isDragging ? 'grabbing' : 'grab',
+          transition: isDragging ? 'all 0.1s ease' : 'all 0.3s ease'
         }}
       />
       
