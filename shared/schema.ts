@@ -165,6 +165,21 @@ export const bookings = pgTable("bookings", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Cruise Activity Schedule (for daily activities during the cruise)
+export const cruiseActivitySchedules = pgTable("cruise_activity_schedules", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  bookingId: varchar("booking_id").notNull().references(() => bookings.id),
+  day: integer("day").notNull(), // 1 ~ duration
+  time: varchar("time").notNull(), // Format: "HH:MM"
+  type: varchar("type").notNull(), // "lunch", "dinner", "breakfast", "activity", "show", "meeting", "shorex"
+  title: varchar("title").notNull(),
+  description: text("description"),
+  venue: varchar("venue"),
+  dressCode: varchar("dress_code"), // "casual", "smart_casual", "formal", "elegant", "etc"
+  notes: text("notes"), // Additional AI-generated tips
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const cruiseLinesRelations = relations(cruiseLines, ({ many }) => ({
   ships: many(ships),
@@ -242,7 +257,7 @@ export const sailingCabinPricesRelations = relations(sailingCabinPrices, ({ one 
   }),
 }));
 
-export const bookingsRelations = relations(bookings, ({ one }) => ({
+export const bookingsRelations = relations(bookings, ({ one, many }) => ({
   user: one(users, {
     fields: [bookings.userId],
     references: [users.id],
@@ -254,6 +269,14 @@ export const bookingsRelations = relations(bookings, ({ one }) => ({
   cabinCategory: one(cabinCategories, {
     fields: [bookings.cabinCategoryId],
     references: [cabinCategories.id],
+  }),
+  activitySchedules: many(cruiseActivitySchedules),
+}));
+
+export const cruiseActivitySchedulesRelations = relations(cruiseActivitySchedules, ({ one }) => ({
+  booking: one(bookings, {
+    fields: [cruiseActivitySchedules.bookingId],
+    references: [bookings.id],
   }),
 }));
 
@@ -366,6 +389,11 @@ export const insertChatbotQASchema = createInsertSchema(chatbotQA).omit({
   updatedAt: true,
 });
 
+export const insertCruiseActivityScheduleSchema = createInsertSchema(cruiseActivitySchedules).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Type exports
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -393,3 +421,5 @@ export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 export type ChatbotQA = typeof chatbotQA.$inferSelect;
 export type InsertChatbotQA = z.infer<typeof insertChatbotQASchema>;
 export type ItineraryPort = typeof itineraryPorts.$inferSelect;
+export type CruiseActivitySchedule = typeof cruiseActivitySchedules.$inferSelect;
+export type InsertCruiseActivitySchedule = z.infer<typeof insertCruiseActivityScheduleSchema>;

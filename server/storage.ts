@@ -13,6 +13,7 @@ import {
   blogs,
   chatMessages,
   chatbotQA,
+  cruiseActivitySchedules,
   type User,
   type UpsertUser,
   type CruiseLine,
@@ -37,6 +38,8 @@ import {
   type InsertChatMessage,
   type ChatbotQA,
   type InsertChatbotQA,
+  type CruiseActivitySchedule,
+  type InsertCruiseActivitySchedule,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, and, or, gte, lte, desc, asc, like, inArray } from "drizzle-orm";
@@ -117,6 +120,12 @@ export interface IStorage {
   deleteChatbotQA(id: string): Promise<void>;
   getChatbotQA(): Promise<ChatbotQA[]>;
   searchChatbotQA(query: string): Promise<ChatbotQA[]>;
+
+  // Cruise activity schedule operations
+  createActivitySchedule(data: InsertCruiseActivitySchedule): Promise<CruiseActivitySchedule>;
+  getActivitySchedulesByBooking(bookingId: string): Promise<CruiseActivitySchedule[]>;
+  updateActivitySchedule(id: string, data: Partial<InsertCruiseActivitySchedule>): Promise<CruiseActivitySchedule>;
+  deleteActivitySchedule(id: string): Promise<void>;
 
   // Stripe operations
   getProduct(productId: string): Promise<any>;
@@ -1083,6 +1092,34 @@ export class DatabaseStorage implements IStorage {
   async updateUserStripeInfo(userId: string, stripeInfo: { stripeCustomerId?: string; stripeSubscriptionId?: string }): Promise<User> {
     const [user] = await db.update(users).set(stripeInfo).where(eq(users.id, userId)).returning();
     return user;
+  }
+
+  // Cruise activity schedule operations
+  async createActivitySchedule(data: InsertCruiseActivitySchedule): Promise<CruiseActivitySchedule> {
+    const [schedule] = await db.insert(cruiseActivitySchedules).values(data).returning();
+    return schedule;
+  }
+
+  async getActivitySchedulesByBooking(bookingId: string): Promise<CruiseActivitySchedule[]> {
+    const schedules = await db
+      .select()
+      .from(cruiseActivitySchedules)
+      .where(eq(cruiseActivitySchedules.bookingId, bookingId))
+      .orderBy(asc(cruiseActivitySchedules.day), asc(cruiseActivitySchedules.time));
+    return schedules;
+  }
+
+  async updateActivitySchedule(id: string, data: Partial<InsertCruiseActivitySchedule>): Promise<CruiseActivitySchedule> {
+    const [schedule] = await db
+      .update(cruiseActivitySchedules)
+      .set(data)
+      .where(eq(cruiseActivitySchedules.id, id))
+      .returning();
+    return schedule;
+  }
+
+  async deleteActivitySchedule(id: string): Promise<void> {
+    await db.delete(cruiseActivitySchedules).where(eq(cruiseActivitySchedules.id, id));
   }
 }
 

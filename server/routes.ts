@@ -830,6 +830,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cruise activity schedule routes
+  app.post('/api/bookings/:bookingId/activity-schedule', isAuthenticated, async (req: any, res) => {
+    try {
+      const { bookingId } = req.params;
+      const scheduleData = req.body;
+
+      const schedule = await storage.createActivitySchedule({
+        bookingId,
+        ...scheduleData
+      });
+
+      res.status(201).json(schedule);
+    } catch (error) {
+      console.error("Error creating activity schedule:", error);
+      res.status(500).json({ message: "Failed to create activity schedule" });
+    }
+  });
+
+  app.get('/api/bookings/:bookingId/activity-schedule', isAuthenticated, async (req: any, res) => {
+    try {
+      const { bookingId } = req.params;
+      const schedules = await storage.getActivitySchedulesByBooking(bookingId);
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching activity schedules:", error);
+      res.status(500).json({ message: "Failed to fetch activity schedules" });
+    }
+  });
+
+  app.patch('/api/bookings/:bookingId/activity-schedule/:scheduleId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { scheduleId } = req.params;
+      const schedule = await storage.updateActivitySchedule(scheduleId, req.body);
+      res.json(schedule);
+    } catch (error) {
+      console.error("Error updating activity schedule:", error);
+      res.status(500).json({ message: "Failed to update activity schedule" });
+    }
+  });
+
+  app.delete('/api/bookings/:bookingId/activity-schedule/:scheduleId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { scheduleId } = req.params;
+      await storage.deleteActivitySchedule(scheduleId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting activity schedule:", error);
+      res.status(500).json({ message: "Failed to delete activity schedule" });
+    }
+  });
+
   // Blogger routes (admin only)
   app.post('/api/bloggers', isAuthenticated, isAdmin, async (req: any, res) => {
     try {

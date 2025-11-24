@@ -3,13 +3,14 @@ import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Anchor, Calendar, Users, DollarSign, CreditCard, Loader2 } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { ArrowLeft, Anchor, Calendar, Users, DollarSign, CreditCard, Loader2, Clock, MapPin } from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import { useI18n } from "@/hooks/useI18n";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
+import { useToast } from "@/hooks/use-toast";
 
 interface Booking {
   id: string;
@@ -34,6 +35,74 @@ interface Booking {
     returnDate: string;
     basePrice: string;
   };
+}
+
+function ActivityScheduleSection({ bookingId }: { bookingId: string }) {
+  const { translateUI } = useCruiseTranslations();
+  const { toast } = useToast();
+
+  const { data: schedules = [], isLoading } = useQuery({
+    queryKey: [`/api/bookings/${bookingId}/activity-schedule`],
+    queryFn: async () => {
+      const res = await apiRequest('GET', `/api/bookings/${bookingId}/activity-schedule`);
+      return res.json();
+    },
+  });
+
+  if (isLoading || schedules.length === 0) {
+    return null;
+  }
+
+  // Group by day
+  const groupedByDay = schedules.reduce((acc: any, schedule: any) => {
+    if (!acc[schedule.day]) acc[schedule.day] = [];
+    acc[schedule.day].push(schedule);
+    return acc;
+  }, {});
+
+  return (
+    <div className="pt-4 border-t space-y-3">
+      <h3 className="font-semibold text-sm flex items-center gap-2">
+        <Calendar className="w-4 h-4" />
+        {translateUI('크루즈 일정', 'Daily Schedule')}
+      </h3>
+      <div className="space-y-2">
+        {Object.entries(groupedByDay).map(([day, daySchedules]: [string, any]) => (
+          <div key={day} className="bg-muted p-3 rounded-lg space-y-2">
+            <p className="font-medium text-xs text-muted-foreground">
+              {translateUI(`Day ${day}`, `Day ${day}`)}
+            </p>
+            {daySchedules.map((schedule: any) => (
+              <div key={schedule.id} className="bg-background p-2 rounded text-xs space-y-1">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-3 h-3 text-primary" />
+                    <span className="font-semibold">{schedule.time}</span>
+                    <Badge variant="outline" className="text-xs">{schedule.type}</Badge>
+                  </div>
+                </div>
+                <div className="font-medium">{schedule.title}</div>
+                {schedule.venue && (
+                  <div className="flex items-center gap-1 text-muted-foreground">
+                    <MapPin className="w-3 h-3" />
+                    {schedule.venue}
+                  </div>
+                )}
+                {schedule.dressCode && (
+                  <div className="text-muted-foreground">
+                    👔 {translateUI('드레스코드', 'Dress code')}: {schedule.dressCode}
+                  </div>
+                )}
+                {schedule.notes && (
+                  <div className="text-muted-foreground italic">{schedule.notes}</div>
+                )}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function PayNowButton({ bookingId, totalPrice, cruiseName }: { bookingId: string; totalPrice: string; cruiseName: string }) {
@@ -226,6 +295,9 @@ export default function MyBookings() {
                   <div className="pt-4 border-t text-xs text-muted-foreground">
                     {translateUI('예약 번호', 'Booking Reference')}일: {booking.createdAt ? dateFormatter.format(new Date(booking.createdAt)) : translateUI('미정', 'Pending')}
                   </div>
+
+                  {/* Activity Schedule */}
+                  <ActivityScheduleSection bookingId={booking.id} />
 
                   {/* Action Buttons */}
                   {booking.status === 'pending' && (
