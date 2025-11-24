@@ -12,7 +12,7 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect, useRef } from "react";
-import { Map, Anchor as AnchorIcon, MapPin as MapPinIcon } from "lucide-react";
+import { Map, Anchor as AnchorIcon, MapPin as MapPinIcon, RotateCw, Download } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -503,6 +503,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
   const { translateUI } = useCruiseTranslations();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const [mapRotation, setMapRotation] = useState(0);
 
   // Fetch sailing details to get ports
   const { data: sailingDetails, isLoading } = useQuery({
@@ -555,7 +556,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
 
     // Create bounds from all ports with padding
     const bounds = L.latLngBounds(
-      portCoordinates.map(p => [p.lat, p.lng] as [number, number])
+      portCoordinates.map((p: any) => [p.lat, p.lng] as [number, number])
     );
 
     // Initialize map with center
@@ -576,7 +577,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
     L.control.zoom({ position: 'topright' }).addTo(map);
 
     // Add port markers
-    portCoordinates.forEach((port, idx) => {
+    portCoordinates.forEach((port: any, idx: number) => {
       const isStart = idx === 0;
       const isEnd = idx === portCoordinates.length - 1;
       
@@ -623,7 +624,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
 
     // Add route lines
     L.polyline(
-      portCoordinates.map(p => [p.lat, p.lng] as [number, number]),
+      portCoordinates.map((p: any) => [p.lat, p.lng] as [number, number]),
       { 
         color: '#3b82f6', 
         weight: 3, 
@@ -662,17 +663,64 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
     );
   }
 
+  const handleRotateMap = () => {
+    const newRotation = (mapRotation + 45) % 360;
+    setMapRotation(newRotation);
+  };
+
+  const handleDownloadScreenshot = async () => {
+    if (!mapContainerRef.current) return;
+    try {
+      const html2canvas = (await import('html2canvas')).default;
+      const canvas = await html2canvas(mapContainerRef.current, {
+        allowTaint: true,
+        useCORS: true,
+        backgroundColor: '#ffffff'
+      });
+      const link = document.createElement('a');
+      link.href = canvas.toDataURL('image/png');
+      link.download = `cruise-route-${new Date().toISOString().split('T')[0]}.png`;
+      link.click();
+    } catch (error) {
+      console.error('스크린샷 다운로드 실패:', error);
+    }
+  };
+
   return (
     <div className="pt-4 border-t space-y-3">
-      <h3 className="font-semibold text-sm flex items-center gap-2">
-        <Map className="w-4 h-4" />
-        {translateUI('크루즈 경로', 'Cruise Route')}
-      </h3>
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold text-sm flex items-center gap-2">
+          <Map className="w-4 h-4" />
+          {translateUI('크루즈 경로', 'Cruise Route')}
+        </h3>
+        <div className="flex items-center gap-2">
+          <Button 
+            size="sm" 
+            variant="outline"
+            onClick={handleRotateMap}
+            className="gap-2"
+            data-testid="button-rotate-map"
+          >
+            <RotateCw className="w-3 h-3" />
+            {translateUI('회전', 'Rotate')}
+          </Button>
+          <Button 
+            size="sm" 
+            variant="outline"
+            onClick={handleDownloadScreenshot}
+            className="gap-2"
+            data-testid="button-download-map"
+          >
+            <Download className="w-3 h-3" />
+            {translateUI('다운로드', 'Screenshot')}
+          </Button>
+        </div>
+      </div>
       
       <div 
         ref={mapContainerRef} 
         className="rounded-lg border border-blue-200 dark:border-blue-800 overflow-hidden bg-white dark:bg-slate-800"
-        style={{ height: '600px', width: '100%', minHeight: '500px' }}
+        style={{ height: '600px', width: '100%', minHeight: '500px', transform: `rotate(${mapRotation}deg)`, transition: 'transform 0.3s ease' }}
       />
       
       {/* Port details list */}
@@ -682,7 +730,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
           {translateUI('선박 경로 상세', 'Port Details')}
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {portCoordinates.map((port) => {
+          {portCoordinates.map((port: any) => {
             const isStart = port.index === 0;
             const isEnd = port.index === portCoordinates.length - 1;
             const badgeColor = isStart ? 'bg-green-500' : isEnd ? 'bg-red-500' : 'bg-blue-500';
