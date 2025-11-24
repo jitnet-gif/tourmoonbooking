@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, MapPin, Ship, Users, Clock, Star, Anchor, Utensils, Wifi, Car } from "lucide-react";
+import { Calendar, MapPin, Ship, Users, Clock, Star, Anchor, Utensils, Wifi, Car, Wand2, Loader2 } from "lucide-react";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import { useI18n } from "@/hooks/useI18n";
 
@@ -33,6 +33,8 @@ export default function CruiseDetail() {
     infants: 0,
   });
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [generatingPhotosFor, setGeneratingPhotosFor] = useState<string | null>(null);
+  const [portPhotos, setPortPhotos] = useState<Record<string, string[]>>({});
 
   const { data: cruise, isLoading: cruiseLoading, error } = useQuery<any>({
     queryKey: ["/api/cruises", id],
@@ -93,6 +95,34 @@ export default function CruiseDetail() {
       children: bookingData.children,
       infants: bookingData.infants,
     });
+  };
+
+  const handleGeneratePortPhotos = async (portId: string, destination: string) => {
+    try {
+      setGeneratingPhotosFor(portId);
+      const response = await apiRequest("POST", `/api/ports/${portId}/generate-photos`, {
+        destinationName: destination,
+      });
+      
+      if (response.photos) {
+        setPortPhotos(prev => ({
+          ...prev,
+          [portId]: response.photos
+        }));
+        toast({
+          title: t('detail.photos-generated', 'Photos Generated'),
+          description: `${response.photos.length} photos created for ${destination}`,
+        });
+      }
+    } catch (error) {
+      toast({
+        title: t('detail.generation-failed', 'Generation Failed'),
+        description: "Failed to generate photos. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setGeneratingPhotosFor(null);
+    }
   };
 
   if (cruiseLoading) {
@@ -241,10 +271,10 @@ export default function CruiseDetail() {
                 <Card>
                   <CardContent className="p-6">
                     <h3 className="text-xl font-semibold mb-4">{t('detail.itinerary', 'Day by Day Itinerary')}</h3>
-                    <div className="space-y-4">
+                    <div className="space-y-6">
                       {cruise.itinerary.map((day: any, index: number) => (
                         <div key={index} className="border-l-2 border-primary pl-4 pb-4" data-testid={`itinerary-day-${day.day}`}>
-                          <div className="flex items-center space-x-2 mb-2">
+                          <div className="flex items-center space-x-2 mb-3">
                             <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-semibold">
                               {day.day}
                             </div>
@@ -257,6 +287,50 @@ export default function CruiseDetail() {
                               )}
                             </div>
                           </div>
+
+                          {/* Port Photos Section */}
+                          {!day.isSeaDay && (
+                            <div className="ml-10 mb-3">
+                              {portPhotos[day.id] && portPhotos[day.id].length > 0 ? (
+                                <div className="space-y-2">
+                                  <p className="text-xs font-medium text-muted-foreground">{t('detail.port-photos', 'Port Photos')}</p>
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                    {portPhotos[day.id].map((photo: string, photoIndex: number) => (
+                                      <img
+                                        key={photoIndex}
+                                        src={photo}
+                                        alt={`${day.destination} ${photoIndex + 1}`}
+                                        className="w-full h-24 object-cover rounded-md"
+                                        data-testid={`port-photo-${day.id}-${photoIndex}`}
+                                      />
+                                    ))}
+                                  </div>
+                                </div>
+                              ) : (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleGeneratePortPhotos(day.id, day.destination)}
+                                  disabled={generatingPhotosFor === day.id}
+                                  className="ml-0"
+                                  data-testid={`button-generate-photos-${day.day}`}
+                                >
+                                  {generatingPhotosFor === day.id ? (
+                                    <>
+                                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                      {t('detail.generating', 'Generating...')}
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Wand2 className="w-4 h-4 mr-2" />
+                                      {t('detail.generate-photos', 'Generate AI Photos')}
+                                    </>
+                                  )}
+                                </Button>
+                              )}
+                            </div>
+                          )}
+
                           {day.activities && day.activities.length > 0 && (
                             <ul className="text-sm text-muted-foreground space-y-1 ml-10">
                               {day.activities.map((activity: string, actIndex: number) => (

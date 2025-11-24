@@ -107,6 +107,7 @@ export const itineraryPorts = pgTable("itinerary_ports", {
   departureTime: varchar("departure_time"),
   isSeaDay: boolean("is_sea_day").default(false),
   activities: text("activities").array(),
+  userPhotos: text("user_photos").array(), // AI-generated port photos
 });
 
 // Cruise Sailings

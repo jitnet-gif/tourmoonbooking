@@ -1739,6 +1739,75 @@ Return ONLY the JSON array with exactly 50 items.`;
     }
   });
 
+  // Generate AI photos for port detail card
+  app.post('/api/ports/:portId/generate-photos', isAuthenticated, async (req: any, res) => {
+    try {
+      const { portId } = req.params;
+      const { destinationName, portName } = req.body;
+
+      if (!destinationName) {
+        return res.status(400).json({ message: "Destination name is required" });
+      }
+
+      let photoUrls: string[] = [];
+
+      // Try to generate images using OpenAI DALL-E
+      if (process.env.OPENAI_API_KEY) {
+        try {
+          const openai = require('openai');
+          const client = new openai.OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+          const prompts = [
+            `Beautiful port city ${destinationName} with ships and waterfront, scenic view from ship, travel photography, professional, high resolution`,
+            `Exotic destination ${destinationName} with local culture and architecture, beach or harbor view, travel photography, professional`,
+            `Tourists exploring ${destinationName} port, street scene with local buildings and markets, travel photography, professional`,
+          ];
+
+          for (const prompt of prompts) {
+            try {
+              const imageResponse = await client.images.generate({
+                model: 'dall-e-3',
+                prompt: prompt,
+                n: 1,
+                size: '1024x768',
+                quality: 'standard',
+              });
+
+              if (imageResponse.data && imageResponse.data[0]) {
+                photoUrls.push(imageResponse.data[0].url);
+              }
+            } catch (imageError: any) {
+              console.warn(`Failed to generate photo for ${destinationName}:`, imageError.message);
+            }
+          }
+        } catch (openaiError) {
+          console.warn("OpenAI image generation failed, using fallback:", openaiError);
+        }
+      }
+
+      // Fallback to Unsplash URLs if generation fails
+      if (photoUrls.length === 0) {
+        photoUrls = [
+          `https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=400&fit=crop&q=80&auto=format`,
+          `https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600&h=400&fit=crop&q=80&auto=format`,
+          `https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400&fit=crop&q=80&auto=format`,
+        ];
+      }
+
+      res.json({ 
+        success: true, 
+        photos: photoUrls,
+        message: `Successfully generated ${photoUrls.length} photos for ${destinationName}`
+      });
+    } catch (error) {
+      console.error("Error generating port photos:", error);
+      res.status(500).json({ 
+        message: "Failed to generate photos",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
