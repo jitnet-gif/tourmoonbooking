@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Anchor, Calendar, Users, DollarSign, CreditCard, Loader2, Clock, MapPin, Edit2, Trash2, X } from "lucide-react";
+import { ArrowLeft, Anchor, Calendar, Users, DollarSign, CreditCard, Loader2, Clock, MapPin, Edit2, Trash2, X, Plus } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import { useI18n } from "@/hooks/useI18n";
@@ -45,6 +45,17 @@ function ActivityScheduleSection({ bookingId }: { bookingId: string }) {
   const [editForm, setEditForm] = useState<any>(null);
   const [draggedItem, setDraggedItem] = useState<any>(null);
   const [schedulesList, setSchedulesList] = useState<any[]>([]);
+  const [isAddingNew, setIsAddingNew] = useState(false);
+  const [newForm, setNewForm] = useState<any>({
+    day: 1,
+    time: '09:00',
+    type: 'activity',
+    title: '',
+    description: '',
+    venue: '',
+    dressCode: 'casual',
+    notes: ''
+  });
 
   const { data: schedules = [], isLoading, refetch } = useQuery({
     queryKey: [`/api/bookings/${bookingId}/activity-schedule`],
@@ -107,6 +118,45 @@ function ActivityScheduleSection({ bookingId }: { bookingId: string }) {
     }
   });
 
+  const addMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest('POST', `/api/bookings/${bookingId}/activity-schedule`, {
+        day: parseInt(data.day),
+        time: data.time,
+        type: data.type,
+        title: data.title,
+        description: data.description,
+        venue: data.venue,
+        dressCode: data.dressCode,
+        notes: data.notes
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        description: translateUI('일정이 추가되었습니다', 'Schedule added'),
+      });
+      setIsAddingNew(false);
+      setNewForm({
+        day: 1,
+        time: '09:00',
+        type: 'activity',
+        title: '',
+        description: '',
+        venue: '',
+        dressCode: 'casual',
+        notes: ''
+      });
+      refetch();
+    },
+    onError: () => {
+      toast({
+        description: translateUI('추가 중 오류가 발생했습니다', 'Error adding schedule'),
+        variant: 'destructive',
+      });
+    }
+  });
+
   if (isLoading || schedulesList.length === 0) {
     return null;
   }
@@ -153,11 +203,128 @@ function ActivityScheduleSection({ bookingId }: { bookingId: string }) {
 
   return (
     <div className="pt-4 border-t space-y-3">
-      <h3 className="font-semibold text-sm flex items-center gap-2">
-        <Calendar className="w-4 h-4" />
-        {translateUI('크루즈 일정', 'Cruise Full Schedule')}
-      </h3>
-      <p className="text-xs text-muted-foreground">{translateUI('드래그하여 일정 순서를 변경할 수 있습니다', 'Drag to reorder activities')}</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="font-semibold text-sm flex items-center gap-2">
+            <Calendar className="w-4 h-4" />
+            {translateUI('크루즈 일정', 'Cruise Full Schedule')}
+          </h3>
+          <p className="text-xs text-muted-foreground mt-1">{translateUI('드래그하여 일정 순서를 변경할 수 있습니다', 'Drag to reorder activities')}</p>
+        </div>
+        <Button
+          size="sm"
+          onClick={() => setIsAddingNew(true)}
+          disabled={isAddingNew}
+          className="gap-1 bg-green-600 hover:bg-green-700 text-white"
+          data-testid="button-add-schedule"
+        >
+          <Plus className="w-4 h-4" />
+          {translateUI('일정 추가', 'Add Activity')}
+        </Button>
+      </div>
+
+      {isAddingNew && (
+        <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded border border-green-200 dark:border-green-800 space-y-3">
+          <h4 className="font-semibold text-sm">{translateUI('새 일정 추가', 'Add New Activity')}</h4>
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              value={newForm.day}
+              onChange={(e) => setNewForm({ ...newForm, day: e.target.value })}
+              className="border rounded px-2 py-1 text-xs"
+              data-testid="select-add-day"
+            >
+              {[1, 2, 3, 4, 5, 6].map(d => (
+                <option key={d} value={d}>Day {d}</option>
+              ))}
+            </select>
+            <input
+              type="time"
+              value={newForm.time}
+              onChange={(e) => setNewForm({ ...newForm, time: e.target.value })}
+              className="border rounded px-2 py-1 text-xs"
+              data-testid="input-add-time"
+            />
+            <select
+              value={newForm.type}
+              onChange={(e) => setNewForm({ ...newForm, type: e.target.value })}
+              className="border rounded px-2 py-1 text-xs"
+              data-testid="select-add-type"
+            >
+              <option value="breakfast">Breakfast</option>
+              <option value="lunch">Lunch</option>
+              <option value="dinner">Dinner</option>
+              <option value="activity">Activity</option>
+              <option value="shorex">Shore Excursion</option>
+              <option value="show">Show</option>
+              <option value="meeting">Meeting</option>
+            </select>
+            <select
+              value={newForm.dressCode}
+              onChange={(e) => setNewForm({ ...newForm, dressCode: e.target.value })}
+              className="border rounded px-2 py-1 text-xs"
+              data-testid="select-add-dresscode"
+            >
+              <option value="casual">Casual</option>
+              <option value="smart_casual">Smart Casual</option>
+              <option value="formal">Formal</option>
+              <option value="elegant">Elegant</option>
+            </select>
+          </div>
+          <input
+            type="text"
+            placeholder={translateUI('제목', 'Title')}
+            value={newForm.title}
+            onChange={(e) => setNewForm({ ...newForm, title: e.target.value })}
+            className="border rounded px-2 py-1 text-xs w-full"
+            data-testid="input-add-title"
+          />
+          <input
+            type="text"
+            placeholder={translateUI('장소', 'Venue')}
+            value={newForm.venue}
+            onChange={(e) => setNewForm({ ...newForm, venue: e.target.value })}
+            className="border rounded px-2 py-1 text-xs w-full"
+            data-testid="input-add-venue"
+          />
+          <textarea
+            placeholder={translateUI('설명', 'Description')}
+            value={newForm.description}
+            onChange={(e) => setNewForm({ ...newForm, description: e.target.value })}
+            className="border rounded px-2 py-1 text-xs w-full"
+            rows={2}
+            data-testid="input-add-description"
+          />
+          <textarea
+            placeholder={translateUI('메모', 'Notes')}
+            value={newForm.notes}
+            onChange={(e) => setNewForm({ ...newForm, notes: e.target.value })}
+            className="border rounded px-2 py-1 text-xs w-full"
+            rows={2}
+            data-testid="input-add-notes"
+          />
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              onClick={() => addMutation.mutate(newForm)}
+              disabled={addMutation.isPending || !newForm.title}
+              className="text-xs bg-green-600 hover:bg-green-700"
+              data-testid="button-save-new-schedule"
+            >
+              {addMutation.isPending ? translateUI('추가 중...', 'Adding...') : translateUI('추가', 'Add')}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsAddingNew(false)}
+              className="text-xs"
+              data-testid="button-cancel-add-schedule"
+            >
+              {translateUI('취소', 'Cancel')}
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className="space-y-3">
         {Object.entries(groupedByDay)
           .sort((a, b) => parseInt(a[0]) - parseInt(b[0]))
