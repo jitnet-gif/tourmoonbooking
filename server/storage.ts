@@ -468,6 +468,7 @@ export class DatabaseStorage implements IStorage {
     const userBookings = await db
       .select({
         id: bookings.id,
+        sailingId: bookings.sailingId,
         bookingReference: bookings.bookingReference,
         status: bookings.status,
         totalPrice: bookings.totalPrice,
@@ -498,6 +499,7 @@ export class DatabaseStorage implements IStorage {
 
     return userBookings.map(booking => ({
       id: booking.id,
+      sailingId: booking.sailingId,
       bookingReference: booking.bookingReference,
       status: booking.status,
       totalPrice: booking.totalPrice,
