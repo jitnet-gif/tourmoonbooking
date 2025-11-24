@@ -306,7 +306,8 @@ export default function ChatbotPage() {
                                       role: 'assistant', 
                                       content: qa.answer, 
                                       createdAt: new Date().toISOString(),
-                                      category: selectedCategory
+                                      category: selectedCategory,
+                                      question: qa.question
                                     }]);
                                     setShowQA(false);
                                   }}
