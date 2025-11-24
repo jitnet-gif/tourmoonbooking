@@ -2,15 +2,10 @@ import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { MessageCircle, X, ArrowLeft, HelpCircle } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
 
 export default function FloatingChatbot() {
-  const { isAuthenticated } = useAuth();
   const [location, navigate] = useLocation();
   const [isVisible, setIsVisible] = useState(true);
-
-  // Don't show if not authenticated
-  if (!isAuthenticated) return null;
 
   const handleNavigate = (path: string) => {
     setIsVisible(true);

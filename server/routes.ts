@@ -924,9 +924,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Chat routes
-  app.post('/api/chat', isAuthenticated, async (req: any, res) => {
+  app.post('/api/chat', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      // Support both authenticated and anonymous users
+      const userId = req.user?.claims?.sub || req.sessionID || 'anonymous';
       const { message } = req.body;
 
       // Save user message
@@ -1011,9 +1012,10 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
     }
   });
 
-  app.get('/api/chat/history', isAuthenticated, async (req: any, res) => {
+  app.get('/api/chat/history', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      // Support both authenticated and anonymous users
+      const userId = req.user?.claims?.sub || req.sessionID || 'anonymous';
       const history = await storage.getUserChatHistory(userId, 100);
       res.json(history);
     } catch (error) {
@@ -1023,7 +1025,7 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
   });
 
   // Get all Q&A knowledge base (public, for chatbot UI)
-  app.get('/api/chat/qa', isAuthenticated, async (req: any, res) => {
+  app.get('/api/chat/qa', async (req: any, res) => {
     try {
       const allQA = await storage.getChatbotQA();
       const category = req.query.category as string | undefined;
