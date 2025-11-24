@@ -13,19 +13,15 @@ export default function FloatingChatbot() {
   if (!isAuthenticated) return null;
 
   const handleNavigate = (path: string) => {
-    // Update state directly based on path
+    setIsVisible(true);
     if (path.includes('type=qa')) {
-      // Open Q&A page - navigate and show QA tab
-      setIsVisible(true);
+      // Set flag to show QA on page load
+      localStorage.setItem('chatbot_show_qa', 'true');
       navigate('/chatbot');
-      // Use setTimeout to ensure state updates after navigate
-      setTimeout(() => {
-        window.history.pushState(null, '', path);
-      }, 0);
     } else {
-      // Open main chat page - navigate normally
-      setIsVisible(true);
-      navigate(path);
+      // Remove flag to show chat on page load
+      localStorage.removeItem('chatbot_show_qa');
+      navigate('/chatbot');
     }
   };
 

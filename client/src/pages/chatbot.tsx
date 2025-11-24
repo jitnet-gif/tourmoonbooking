@@ -46,15 +46,14 @@ export default function ChatbotPage() {
   const [showQA, setShowQA] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Check URL params for auto-show QA - trigger on location and window search change
+  // Check localStorage flag for QA mode
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('type') === 'qa') {
-      setShowQA(true);
-    } else {
-      setShowQA(false);
+    const shouldShowQA = localStorage.getItem('chatbot_show_qa') === 'true';
+    setShowQA(shouldShowQA);
+    if (shouldShowQA) {
+      localStorage.removeItem('chatbot_show_qa');
     }
-  }, [location, window.location.search]);
+  }, [location]);
 
   const { isLoading: isLoadingHistory } = useQuery<ChatMessage[]>({
     queryKey: ['/api/chat/history'],
