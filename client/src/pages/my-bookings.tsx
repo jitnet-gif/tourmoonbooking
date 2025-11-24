@@ -614,6 +614,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
   const { translateUI } = useCruiseTranslations();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const polylineRef = useRef<L.Polyline | null>(null);
   const [mapRotation, setMapRotation] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -758,17 +759,17 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
     });
 
     // Add route lines
-    L.polyline(
-      portCoordinates.map((p: any) => [p.lat, p.lng] as [number, number]),
-      { 
-        color: '#3b82f6', 
-        weight: 3, 
-        opacity: 0.8,
-        dashArray: '10, 5',
-        lineCap: 'round',
-        lineJoin: 'round'
-      }
-    ).addTo(map);
+    const polylineCoordinates = portCoordinates.map((p: any) => [p.lat, p.lng] as [number, number]);
+    const polyline = L.polyline(polylineCoordinates, { 
+      color: '#3b82f6', 
+      weight: 3, 
+      opacity: 0.8,
+      dashArray: '10, 5',
+      lineCap: 'round',
+      lineJoin: 'round'
+    }).addTo(map);
+    
+    polylineRef.current = polyline;
 
     return () => {
       if (mapRef.current) {
@@ -776,7 +777,7 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
         mapRef.current = null;
       }
     };
-  }, [portCoordinates.length]);
+  }, [portCoordinates.length, portCoordinates]);
   
   if (isLoading) {
     return (
@@ -801,16 +802,28 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
   const handleRotateMap = () => {
     const newRotation = (mapRotation + 10) % 360;
     setMapRotation(newRotation);
-    if (mapRef.current && (mapRef.current as any)._applyRotation) {
-      (mapRef.current as any)._applyRotation(newRotation);
+    if (mapRef.current) {
+      // Reapply rotation to all panes
+      const panes = mapRef.current._container.querySelectorAll('.leaflet-pane');
+      panes.forEach((pane: any) => {
+        pane.style.transform = `rotate(${newRotation}deg)`;
+        pane.style.transformOrigin = 'center center';
+        pane.style.transition = 'transform 0.2s ease';
+      });
     }
   };
 
   const handleRotateMapReverse = () => {
     const newRotation = (mapRotation - 10 + 360) % 360;
     setMapRotation(newRotation);
-    if (mapRef.current && (mapRef.current as any)._applyRotation) {
-      (mapRef.current as any)._applyRotation(newRotation);
+    if (mapRef.current) {
+      // Reapply rotation to all panes
+      const panes = mapRef.current._container.querySelectorAll('.leaflet-pane');
+      panes.forEach((pane: any) => {
+        pane.style.transform = `rotate(${newRotation}deg)`;
+        pane.style.transformOrigin = 'center center';
+        pane.style.transition = 'transform 0.2s ease';
+      });
     }
   };
 
