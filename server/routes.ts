@@ -13,7 +13,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { upload, processCruiseFile } from "./cruiseImport";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { db } from "./db";
 import { cruiseSailings, cruiseItineraries, shipNewspapers } from "@shared/schema";
 import { eq } from "drizzle-orm";
@@ -1531,7 +1531,11 @@ Return ONLY the JSON array with exactly 50 items.`;
       const region = itinerary[0].region;
       
       // Use Google Gemini to generate newspapers for each day
-      const genai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(400).json({ message: 'GEMINI_API_KEY not configured' });
+      }
+      
+      const genai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
       const model = genai.getGenerativeModel({ model: 'gemini-2.0-flash' });
       
       const newspapers = [];
