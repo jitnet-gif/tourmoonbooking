@@ -117,6 +117,11 @@ export interface IStorage {
   deleteChatbotQA(id: string): Promise<void>;
   getChatbotQA(): Promise<ChatbotQA[]>;
   searchChatbotQA(query: string): Promise<ChatbotQA[]>;
+
+  // Stripe operations
+  getProduct(productId: string): Promise<any>;
+  getPrice(priceId: string): Promise<any>;
+  updateUserStripeInfo(userId: string, stripeInfo: { stripeCustomerId?: string; stripeSubscriptionId?: string }): Promise<User>;
 }
 
 export interface SearchCruisesParams {
@@ -1054,6 +1059,30 @@ export class DatabaseStorage implements IStorage {
       qa.answer.toLowerCase().includes(lowerQuery) ||
       (qa.keywords && qa.keywords.some(kw => kw?.toLowerCase().includes(lowerQuery)))
     );
+  }
+
+  // Stripe operations
+  async getProduct(productId: string): Promise<any> {
+    try {
+      const result = await db.execute(sql`SELECT * FROM stripe.products WHERE id = ${productId}`);
+      return result.rows[0] || null;
+    } catch {
+      return null;
+    }
+  }
+
+  async getPrice(priceId: string): Promise<any> {
+    try {
+      const result = await db.execute(sql`SELECT * FROM stripe.prices WHERE id = ${priceId}`);
+      return result.rows[0] || null;
+    } catch {
+      return null;
+    }
+  }
+
+  async updateUserStripeInfo(userId: string, stripeInfo: { stripeCustomerId?: string; stripeSubscriptionId?: string }): Promise<User> {
+    const [user] = await db.update(users).set(stripeInfo).where(eq(users.id, userId)).returning();
+    return user;
   }
 }
 

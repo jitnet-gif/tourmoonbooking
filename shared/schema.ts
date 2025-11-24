@@ -36,6 +36,8 @@ export const users = pgTable("users", {
   role: varchar("role").notNull().default('user'), // 'user' or 'admin'
   language: varchar("language").default('en'), // User's preferred language
   currency: varchar("currency").default('USD'), // User's preferred currency
+  stripeCustomerId: varchar("stripe_customer_id"), // Stripe customer ID
+  stripeSubscriptionId: varchar("stripe_subscription_id"), // Stripe subscription ID
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

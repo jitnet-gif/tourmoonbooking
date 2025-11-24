@@ -1,9 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Anchor, Calendar, Users, DollarSign } from "lucide-react";
+import { ArrowLeft, Anchor, Calendar, Users, DollarSign, CreditCard, Loader2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 import { format } from "date-fns";
 import { useI18n } from "@/hooks/useI18n";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
@@ -33,6 +34,48 @@ interface Booking {
     returnDate: string;
     basePrice: string;
   };
+}
+
+function PayNowButton({ bookingId, totalPrice, cruiseName }: { bookingId: string; totalPrice: string; cruiseName: string }) {
+  const { translateUI } = useCruiseTranslations();
+  
+  const paymentMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest('POST', '/api/checkout', {
+        bookingId,
+        amount: Math.round(parseFloat(totalPrice) * 100),
+        currency: 'USD',
+        cruiseName
+      });
+      return res.json();
+    },
+    onSuccess: (data) => {
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    }
+  });
+
+  return (
+    <Button
+      onClick={() => paymentMutation.mutate()}
+      disabled={paymentMutation.isPending}
+      className="gap-2 bg-green-600 hover:bg-green-700 text-white"
+      data-testid="button-pay-now"
+    >
+      {paymentMutation.isPending ? (
+        <>
+          <Loader2 className="w-4 h-4 animate-spin" />
+          {translateUI('결제 중...', 'Processing...')}
+        </>
+      ) : (
+        <>
+          <CreditCard className="w-4 h-4" />
+          {translateUI('지금 결제', 'Pay Now')}
+        </>
+      )}
+    </Button>
+  );
 }
 
 export default function MyBookings() {
@@ -183,6 +226,13 @@ export default function MyBookings() {
                   <div className="pt-4 border-t text-xs text-muted-foreground">
                     {translateUI('예약 번호', 'Booking Reference')}일: {booking.createdAt ? dateFormatter.format(new Date(booking.createdAt)) : translateUI('미정', 'Pending')}
                   </div>
+
+                  {/* Action Buttons */}
+                  {booking.status === 'pending' && (
+                    <div className="pt-4 flex gap-2">
+                      <PayNowButton bookingId={booking.id} totalPrice={booking.totalPrice} cruiseName={booking.cruise?.name || 'Cruise'} />
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             ))}

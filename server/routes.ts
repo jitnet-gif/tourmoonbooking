@@ -1451,6 +1451,44 @@ Return ONLY the JSON array with exactly 50 items.`;
     }
   });
 
+  // Stripe payment routes
+  app.post('/api/checkout', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { bookingId, amount, currency, cruiseName } = req.body;
+
+      if (!bookingId || !amount || !currency || !cruiseName) {
+        return res.status(400).json({ message: 'bookingId, amount, currency, and cruiseName are required' });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      const { stripeService } = await import('./stripeService');
+      let customerId = user.stripeCustomerId;
+
+      if (!customerId) {
+        const customer = await stripeService.stripeService.createCustomer(user.email || 'customer@example.com', userId);
+        await storage.updateUserStripeInfo(userId, { stripeCustomerId: customer.id });
+        customerId = customer.id;
+      }
+
+      const session = await stripeService.stripeService.createCheckoutSession(
+        customerId,
+        `${req.protocol}://${req.get('host')}/checkout/success?bookingId=${bookingId}`,
+        `${req.protocol}://${req.get('host')}/checkout/cancel?bookingId=${bookingId}`,
+        { amount, currency, productName: cruiseName }
+      );
+
+      res.json({ url: session.url });
+    } catch (error) {
+      console.error('Checkout error:', error);
+      res.status(500).json({ message: 'Failed to create checkout session' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
