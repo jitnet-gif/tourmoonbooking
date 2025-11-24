@@ -955,8 +955,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Search Q&A knowledge base
       const qaMatches = await storage.searchChatbotQA(message);
       let qaAnswer = '';
+      let matchedQA = null;
       if (qaMatches.length > 0) {
-        qaAnswer = `\n\n관련 정보:\n${qaMatches[0].answer}`;
+        matchedQA = qaMatches[0];
+        qaAnswer = `\n\n관련 정보:\n${matchedQA.answer}`;
       }
 
       // Get chat history for context
@@ -1003,6 +1005,8 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
         userId,
         role: 'assistant',
         content: aiResponse,
+        category: matchedQA?.category,
+        question: matchedQA?.question,
       });
 
       res.json(assistantMessage);

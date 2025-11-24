@@ -325,6 +325,8 @@ export const chatMessages = pgTable("chat_messages", {
   userId: varchar("user_id").notNull().references(() => users.id),
   role: varchar("role").notNull(), // 'user' or 'assistant'
   content: text("content").notNull(),
+  category: varchar("category"), // 'booking', 'schedule', 'amenities', 'pricing', 'general', 'policies'
+  question: text("question"), // Related Q&A question matched from knowledge base
   cruiseContext: jsonb("cruise_context"), // Context about cruise questions
   createdAt: timestamp("created_at").defaultNow(),
 });

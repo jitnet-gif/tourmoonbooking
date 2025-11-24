@@ -16,6 +16,7 @@ interface ChatMessage {
   content: string;
   createdAt: string;
   category?: string;
+  question?: string;
 }
 
 interface QAItem {
@@ -163,13 +164,11 @@ export default function ChatbotPage() {
                 >
                   <div className="max-w-xs w-full">
                     {msg.role === 'assistant' && msg.category && (
-                      <div className="bg-blue-900 text-white px-4 py-2 rounded-t-lg mb-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-medium">
-                              {CATEGORIES.find(c => c.value === msg.category)?.labelKo || msg.category}
-                            </span>
-                          </div>
+                      <div className="bg-blue-900 text-white px-4 py-3 rounded-t-lg mb-0">
+                        <div className="flex items-start justify-between gap-2 mb-1">
+                          <span className="text-xs font-medium">
+                            {CATEGORIES.find(c => c.value === msg.category)?.labelKo || msg.category}
+                          </span>
                           {msg.category === 'schedule' && (
                             <button
                               onClick={() => navigate('/bookings')}
@@ -181,6 +180,9 @@ export default function ChatbotPage() {
                             </button>
                           )}
                         </div>
+                        {msg.question && (
+                          <p className="text-sm font-semibold leading-tight">{msg.question}</p>
+                        )}
                       </div>
                     )}
                     <div
