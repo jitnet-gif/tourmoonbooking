@@ -68,10 +68,10 @@ export default function Header() {
             {isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 sm:h-9 sm:w-9 rounded-full flex-shrink-0" data-testid="button-user-menu">
+                  <Button variant="ghost" className="relative h-8 w-8 sm:h-9 sm:w-9 rounded-full flex-shrink-0 hover:bg-primary hover:text-white dark:hover:bg-primary dark:hover:text-white transition-all duration-200" data-testid="button-user-menu">
                     <Avatar className="h-8 w-8 sm:h-9 sm:w-9">
                       <AvatarImage src={user?.profileImageUrl} alt={user?.firstName || 'User'} />
-                      <AvatarFallback className="text-xs sm:text-sm">
+                      <AvatarFallback className="text-xs sm:text-sm font-semibold bg-slate-200 dark:bg-slate-700 text-foreground dark:text-slate-200 group-hover:bg-primary group-hover:text-white">
                         {user?.firstName?.charAt(0) || user?.email?.charAt(0) || 'U'}
                       </AvatarFallback>
                     </Avatar>
