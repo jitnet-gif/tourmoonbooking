@@ -664,12 +664,12 @@ function CruiseMapSection({ booking }: { booking: Booking }) {
   }
 
   const handleRotateMap = () => {
-    const newRotation = (mapRotation + 45) % 360;
+    const newRotation = (mapRotation + 10) % 360;
     setMapRotation(newRotation);
   };
 
   const handleRotateMapReverse = () => {
-    const newRotation = (mapRotation - 45 + 360) % 360;
+    const newRotation = (mapRotation - 10 + 360) % 360;
     setMapRotation(newRotation);
   };
 
