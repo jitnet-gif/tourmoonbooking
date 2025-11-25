@@ -1083,7 +1083,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getChatbotQA(): Promise<ChatbotQA[]> {
-    return await db.select().from(chatbotQA).where(eq(chatbotQA.isActive, true)).orderBy(desc(chatbotQA.priority)).limit(50);
+    return await db.select().from(chatbotQA).where(eq(chatbotQA.isActive, true)).orderBy(desc(chatbotQA.priority), desc(chatbotQA.createdAt));
   }
 
   async searchChatbotQA(query: string): Promise<ChatbotQA[]> {
