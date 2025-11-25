@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, MapPin, Clock, Coins, Ship, Users, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useMemo } from "react";
+import { useLocation } from "wouter";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import { useI18n } from "@/hooks/useI18n";
 
@@ -13,6 +14,7 @@ interface CruiseCardProps {
 
 export default function CruiseCard({ cruise, featured = false }: CruiseCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [, setLocation] = useLocation();
   const { translateCruiseData, translateUI } = useCruiseTranslations();
   const { formatCurrency, currentLanguage, currentCurrency } = useI18n();
   
@@ -86,7 +88,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
       className={`overflow-hidden hover:shadow-xl transition-shadow duration-300 cursor-pointer ${
         featured ? 'border-secondary/20' : ''
       }`}
-      onClick={() => window.location.href = `/cruise/${cruise.id}`}
+      onClick={() => setLocation(`/cruise/${cruise.id}`)}
       data-testid={`cruise-card-${cruise.id}`}
       style={{ position: 'relative' }}
     >
@@ -278,7 +280,7 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
             className="w-full bg-gradient-to-r from-secondary to-primary hover:from-secondary/90 hover:to-primary/90 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300"
             onClick={(e) => {
               e.stopPropagation();
-              window.location.href = `/cruise/${cruise.id}`;
+              setLocation(`/cruise/${cruise.id}`);
             }}
             data-testid={`button-view-details-${cruise.id}`}
           >
