@@ -1161,7 +1161,7 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
     }
   });
 
-  app.get('/api/admin/chatbot-qa', isAuthenticated, isAdmin, async (req: any, res) => {
+  app.get('/api/admin/chatbot-qa', isAdmin, async (req: any, res) => {
     try {
       const qaList = await storage.getChatbotQA();
       res.json(qaList);
@@ -1171,7 +1171,7 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
     }
   });
 
-  app.patch('/api/admin/chatbot-qa/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+  app.patch('/api/admin/chatbot-qa/:id', isAdmin, async (req: any, res) => {
     try {
       const qa = await storage.updateChatbotQA(req.params.id, req.body);
       res.json(qa);
@@ -1181,7 +1181,7 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
     }
   });
 
-  app.delete('/api/admin/chatbot-qa/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+  app.delete('/api/admin/chatbot-qa/:id', isAdmin, async (req: any, res) => {
     try {
       await storage.deleteChatbotQA(req.params.id);
       res.json({ success: true });
