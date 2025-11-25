@@ -71,12 +71,14 @@ export default function ChatbotPage() {
     },
   });
 
-  const { data: qaList = [], isLoading: isLoadingQA } = useQuery<QAItem[]>({
+  const { data: qaList = [], isLoading: isLoadingQA, error: qaError, isError: isQAError } = useQuery<QAItem[]>({
     queryKey: ['/api/chat/qa', selectedCategory],
     queryFn: async () => {
       const res = await apiRequest('GET', `/api/chat/qa?category=${selectedCategory}`);
       return res.json();
     },
+    staleTime: 1000 * 60 * 10, // Cache for 10 minutes
+    refetchOnWindowFocus: false,
   });
 
   const chatMutation = useMutation<ChatMessage, Error, string>({
@@ -244,8 +246,15 @@ export default function ChatbotPage() {
                       </div>
                     )}
 
-                    {!isLoadingQA && qaList.length === 0 && (
-                      <div className="text-center py-8 text-muted-foreground">
+                    {isQAError && !isLoadingQA && (
+                      <div className="text-center py-8 text-destructive bg-destructive/10 rounded-lg p-4">
+                        <p className="font-medium">{translateUI('Failed to load Q&A', 'Q&A 로드 실패')}</p>
+                        <p className="text-sm">{qaError?.message || translateUI('Unable to load Q&A data. Please try again.', 'Q&A 데이터를 불러올 수 없습니다. 다시 시도해주세요.')}</p>
+                      </div>
+                    )}
+
+                    {!isLoadingQA && !isQAError && qaList.length === 0 && (
+                      <div className="text-center py-8 text-muted-foreground bg-muted rounded-lg p-4">
                         <p>{translateUI('No Q&A available for this category', '이 카테고리에 이용 가능한 Q&A가 없습니다')}</p>
                       </div>
                     )}

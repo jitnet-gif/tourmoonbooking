@@ -10,8 +10,10 @@ import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 export default function FeaturedTrips() {
   const { currentLanguage, currentCurrency } = useI18n();
   const { translateUI } = useCruiseTranslations();
-  const { data: featuredCruises, isLoading } = useQuery({
+  const { data: featuredCruises, isLoading, error, isError } = useQuery({
     queryKey: ["/api/cruises/featured"],
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+    refetchOnWindowFocus: false,
   });
 
   // Show only first 6 cruises on the main page
@@ -48,7 +50,20 @@ export default function FeaturedTrips() {
               </Card>
             ))}
           </div>
-        ) : displayedCruises.length > 0 ? (
+        ) : isError ? (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <Ship className="w-12 h-12 text-destructive mx-auto mb-4" />
+              <h3 className="text-lg font-semibold mb-2">{translateUI('데이터 로드 오류', 'Error Loading Featured Cruises')}</h3>
+              <p className="text-muted-foreground mb-4">
+                {error?.message || translateUI('추천 크루즈를 불러올 수 없습니다. 나중에 다시 시도해주세요.', 'Unable to load featured cruises. Please try again later.')}
+              </p>
+              <Button asChild data-testid="button-browse-all-cruises">
+                <a href="/search">{translateUI('모든 크루즈 둘러보기', 'Browse All Cruises')}</a>
+              </Button>
+            </CardContent>
+          </Card>
+        ) : displayedCruises && displayedCruises.length > 0 ? (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {displayedCruises.map((cruise: any) => (
