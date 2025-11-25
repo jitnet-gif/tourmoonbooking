@@ -27,6 +27,8 @@ export default function CruiseDetail() {
   const { formatCurrency, currentLanguage, currentCurrency, t } = useI18n();
   
   const [selectedCabin, setSelectedCabin] = useState('');
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'stripe' | 'crypto'>('stripe');
+  const [selectedCrypto, setSelectedCrypto] = useState('USDC');
   const [bookingData, setBookingData] = useState({
     adults: 2,
     children: 0,
@@ -644,6 +646,53 @@ export default function CruiseDetail() {
                       </DialogHeader>
                       
                       <div className="space-y-4">
+                        {/* Payment Method Selection */}
+                        <div>
+                          <Label className="text-sm font-medium">{t('detail.payment-method', 'Payment Method')}</Label>
+                          <div className="grid grid-cols-2 gap-2 mt-2">
+                            <Button 
+                              variant={selectedPaymentMethod === 'stripe' ? 'default' : 'outline'}
+                              size="sm"
+                              onClick={() => setSelectedPaymentMethod('stripe')}
+                              className="flex items-center gap-2"
+                              data-testid="button-payment-stripe"
+                            >
+                              <span>💳</span>
+                              <span>Card/Stripe</span>
+                            </Button>
+                            <Button 
+                              variant={selectedPaymentMethod === 'crypto' ? 'default' : 'outline'}
+                              size="sm"
+                              onClick={() => setSelectedPaymentMethod('crypto')}
+                              className="flex items-center gap-2"
+                              data-testid="button-payment-crypto"
+                            >
+                              <span>₿</span>
+                              <span>Crypto</span>
+                            </Button>
+                          </div>
+                        </div>
+
+                        {/* Crypto Selection */}
+                        {selectedPaymentMethod === 'crypto' && (
+                          <div>
+                            <Label htmlFor="crypto-select" className="text-sm font-medium">
+                              {t('detail.select-crypto', 'Select Cryptocurrency')}
+                            </Label>
+                            <Select value={selectedCrypto} onValueChange={setSelectedCrypto}>
+                              <SelectTrigger data-testid="select-crypto-type">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="BTC" data-testid="option-crypto-BTC">₿ Bitcoin (BTC)</SelectItem>
+                                <SelectItem value="USDC" data-testid="option-crypto-USDC">💵 USD Coin (USDC)</SelectItem>
+                                <SelectItem value="USDT" data-testid="option-crypto-USDT">💵 Tether (USDT)</SelectItem>
+                                <SelectItem value="DAI" data-testid="option-crypto-DAI">💵 DAI (DAI)</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        )}
+
                         <div>
                           <Label htmlFor="cabin-select" className="text-sm font-medium">
                             {t('detail.select-cabin', 'Select Cabin Category')}

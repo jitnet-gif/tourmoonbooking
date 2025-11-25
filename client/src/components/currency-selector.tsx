@@ -9,6 +9,13 @@ import { DollarSign, ChevronDown } from "lucide-react";
 import { useI18n } from "@/hooks/useI18n";
 
 const currencies = [
+  // Cryptocurrencies (Top)
+  { code: 'BTC', symbol: '₿', name: 'Bitcoin', category: 'Crypto' },
+  { code: 'USDC', symbol: 'USDC', name: 'USD Coin (Stablecoin)', category: 'Crypto' },
+  { code: 'USDT', symbol: 'USDT', name: 'Tether (Stablecoin)', category: 'Crypto' },
+  { code: 'DAI', symbol: 'DAI', name: 'DAI (Stablecoin)', category: 'Crypto' },
+  
+  // Fiat currencies
   { code: 'USD', symbol: '$', name: 'US Dollar' },
   { code: 'EUR', symbol: '€', name: 'Euro' },
   { code: 'GBP', symbol: '£', name: 'British Pound' },
@@ -66,35 +73,66 @@ export default function CurrencySelector() {
           <ChevronDown className="w-3 h-3" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48" data-testid="dropdown-currency-menu">
+      <DropdownMenuContent align="end" className="w-56" data-testid="dropdown-currency-menu">
         {exchangeRatesLastUpdated && (
           <div className="px-2 py-2 text-xs text-muted-foreground border-b">
             {exchangeRatesLastUpdated}
           </div>
         )}
-        {currencies.map((currency) => (
-          <DropdownMenuItem
-            key={currency.code}
-            className="flex items-center justify-between cursor-pointer"
-            onClick={async () => {
-              setCurrency(currency.code);
-              localStorage.setItem('preferred-currency', currency.code);
-              console.log('💾 Saved currency to localStorage:', currency.code);
-              await new Promise(resolve => setTimeout(resolve, 300));
-              // Force hard reload with query parameter to prevent caching
-              console.log('🔄 Force reloading page...');
-              window.location.href = `${window.location.pathname}?currency=${Date.now()}`;
-            }}
-            data-testid={`option-currency-${currency.code}`}
-          >
-            <span className={currentCurrency === currency.code ? 'font-medium' : ''}>
-              {currency.name}
-            </span>
-            <span className="text-muted-foreground">
-              {currency.code} {currency.symbol}
-            </span>
-          </DropdownMenuItem>
-        ))}
+        
+        {/* Cryptocurrency Section */}
+        <div className="px-2 py-2">
+          <div className="text-xs font-semibold text-muted-foreground mb-1 px-1">💳 Cryptocurrencies</div>
+          {currencies.filter(c => c.category === 'Crypto').map((currency) => (
+            <DropdownMenuItem
+              key={currency.code}
+              className="flex items-center justify-between cursor-pointer bg-blue-50 dark:bg-blue-900/20 mb-1"
+              onClick={async () => {
+                setCurrency(currency.code);
+                localStorage.setItem('preferred-currency', currency.code);
+                console.log('💾 Saved crypto to localStorage:', currency.code);
+                await new Promise(resolve => setTimeout(resolve, 300));
+                window.location.href = `${window.location.pathname}?currency=${Date.now()}`;
+              }}
+              data-testid={`option-currency-${currency.code}`}
+            >
+              <span className={currentCurrency === currency.code ? 'font-medium text-blue-600' : ''}>
+                {currency.name}
+              </span>
+              <span className="text-muted-foreground font-mono">
+                {currency.code}
+              </span>
+            </DropdownMenuItem>
+          ))}
+        </div>
+        
+        <div className="border-t my-1"></div>
+        
+        {/* Fiat Currency Section */}
+        <div className="px-2 py-2">
+          <div className="text-xs font-semibold text-muted-foreground mb-1 px-1">💱 Fiat Currencies</div>
+          {currencies.filter(c => !c.category).map((currency) => (
+            <DropdownMenuItem
+              key={currency.code}
+              className="flex items-center justify-between cursor-pointer"
+              onClick={async () => {
+                setCurrency(currency.code);
+                localStorage.setItem('preferred-currency', currency.code);
+                console.log('💾 Saved currency to localStorage:', currency.code);
+                await new Promise(resolve => setTimeout(resolve, 300));
+                window.location.href = `${window.location.pathname}?currency=${Date.now()}`;
+              }}
+              data-testid={`option-currency-${currency.code}`}
+            >
+              <span className={currentCurrency === currency.code ? 'font-medium' : ''}>
+                {currency.name}
+              </span>
+              <span className="text-muted-foreground">
+                {currency.code} {currency.symbol}
+              </span>
+            </DropdownMenuItem>
+          ))}
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   );

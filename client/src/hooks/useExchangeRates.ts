@@ -2,6 +2,13 @@ import { useState, useEffect } from 'react';
 
 // Fallback exchange rates if API fails
 const FALLBACK_RATES: Record<string, number> = {
+  // Cryptocurrencies (1 KRW = X crypto)
+  BTC: 0.00000017,
+  USDC: 0.00073,
+  USDT: 0.00073,
+  DAI: 0.00073,
+  
+  // Fiat currencies
   KRW: 1,
   USD: 0.00073,
   EUR: 0.00067,
