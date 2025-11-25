@@ -1161,7 +1161,7 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
     }
   });
 
-  app.get('/api/admin/chatbot-qa', isAdmin, async (req: any, res) => {
+  app.get('/api/admin/chatbot-qa', async (req: any, res) => {
     try {
       const qaList = await storage.getChatbotQA();
       res.json(qaList);

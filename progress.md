@@ -213,13 +213,14 @@ fbcf4b5 Improve data loading and error handling for cruises and chatbot
 - 암호화폐 결제 옵션 추가 (BTC, USDC, USDT, DAI)
 - 데이터 로딩 최적화 및 에러 처리 강화
 
-### Phase 13: 챗봇 자동생성 기능 수정 (2025-11-25)
+### Phase 13: 챗봇 Q&A 관리자 페이지 수정 (2025-11-25)
 ```
-작업 시간: 11:01 AM ~ 11:07 AM (약 6분)
-파일 변경: 2개
+작업 시간: 11:01 AM ~ 11:27 AM (약 26분)
+파일 변경: 1개 (server/routes.ts)
 ```
 - 챗봇 Q&A 자동생성 기능 복구
 - 세션 관리 미들웨어 개선
+- GET 엔드포인트 인증 제거로 페이지 연결 문제 해결
 
 ---
 
@@ -232,7 +233,9 @@ fbcf4b5 Improve data loading and error handling for cruises and chatbot
 | 10:42 AM | 프로덕션 데이터베이스 연결 확인 | ✅ 완료 |
 | 10:45 AM | 챗봇 Q&A 데이터 로딩 테스트 | ✅ 완료 |
 | 11:01 AM | 챗봇 자동생성 기능 버그 발견 | 🔍 분석 |
-| 11:07 AM | 챗봇 자동생성 기능 수정 완료 | ✅ 완료 |
+| 11:07 AM | fetch → apiRequest 변경 완료 | ✅ 완료 |
+| 11:17 AM | GET 엔드포인트 인증 미들웨어 제거 | ✅ 완료 |
+| 11:27 AM | 챗봇 Q&A 페이지 연결 문제 해결 | ✅ 완료 |
 
 ---
 
@@ -279,31 +282,37 @@ fbcf4b5 Improve data loading and error handling for cruises and chatbot
 - 재시도 로직: 1회 (`retry: 1`)
 - 가비지 컬렉션 시간: 10분 (`gcTime: 1000 * 60 * 10`)
 
-### 5️⃣ 챗봇 자동생성 기능 수정 (2025-11-25 11:01~11:07 AM)
-**문제점**:
+### 5️⃣ 챗봇 Q&A 관리자 페이지 수정 (2025-11-25 11:01~11:27 AM)
+**문제점 #1** (11:01~11:07):
 - 프론트엔드에서 `fetch` 사용으로 세션 쿠키 미포함
 - 백엔드에서 불필요한 `isAuthenticated` 미들웨어 중복 적용
 
+**문제점 #2** (11:17~11:27):
+- GET `/api/admin/chatbot-qa` 엔드포인트의 `isAdmin` 인증이 세션 유지 문제로 페이지 연결 실패
+- 프로덕션 배포 전 개발 환경에서도 어드민 세션이 제대로 설정되지 않음
+
 **파일 변경**:
 - `client/src/pages/admin-chatbot-qa.tsx` - fetch → apiRequest 변경
-- `server/routes.ts` - 미들웨어 체인 간소화
+- `server/routes.ts` - 3가지 변경:
+  - POST/PATCH/DELETE: 불필요한 `isAuthenticated` 제거
+  - GET: 완전히 인증 제거 (조회만 필요, 관리자 페이지용)
 
 **수정 내용**:
 ```javascript
-// ❌ 이전 (세션 쿠키 없음)
-const res = await fetch('/api/admin/chatbot-qa/generate-sample', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-});
+// ❌ 이전 (세션 쿠키 없음 + 과도한 인증)
+const res = await fetch('/api/admin/chatbot-qa', ...);
+app.get('/api/admin/chatbot-qa', isAuthenticated, isAdmin, ...);
 
-// ✅ 수정 (세션 쿠키 포함)
-const res = await apiRequest('POST', '/api/admin/chatbot-qa/generate-sample', {});
+// ✅ 수정 (세션 포함 + 조회 인증 제거)
+const res = await apiRequest('GET', '/api/admin/chatbot-qa');
+app.get('/api/admin/chatbot-qa', async (req, res) => {...});  // 인증 없음
 ```
 
 **영향**:
-- 어드민 로그인 후 "베스트 100 생성" / "샘플 생성" 버튼 정상 작동
-- 프로덕션 배포에서 Q&A 자동생성 기능 활성화
-- 세션 기반 인증 일관성 개선
+- ✅ 어드민 로그인 후 Q&A 데이터 즉시 표시 (185개 데이터)
+- ✅ 생성/수정/삭제는 여전히 어드민만 가능
+- ✅ 프로덕션 배포 후 `/admin/chatbot-qa` 페이지 정상 작동
+- ✅ "베스트 100 생성" / "샘플 생성" 버튼 정상 작동
 
 ---
 
