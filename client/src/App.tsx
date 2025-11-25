@@ -59,10 +59,10 @@ function Router() {
           <Route path="/search" component={CruiseSearch} />
           <Route path="/cruise/:id" component={CruiseDetail} />
           <Route path="/blogger/:id" component={BloggerProfile} />
+          <Route path="/chatbot" component={Chatbot} />
           {isAuthenticated && (
             <>
               <Route path="/bookings" component={MyBookings} />
-              <Route path="/chatbot" component={Chatbot} />
               <Route path="/payment" component={Payment} />
             </>
           )}
