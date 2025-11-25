@@ -126,11 +126,7 @@ export default function AdminChatbotQAPage() {
 
   const generateSampleMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch('/api/admin/chatbot-qa/generate-sample', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      if (!res.ok) throw new Error('Failed to generate samples');
+      const res = await apiRequest('POST', '/api/admin/chatbot-qa/generate-sample', {});
       return res.json();
     },
     onSuccess: (data) => {
@@ -144,11 +140,7 @@ export default function AdminChatbotQAPage() {
 
   const generateBest100Mutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch('/api/admin/chatbot-qa/generate-best-100', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      if (!res.ok) throw new Error('Failed to generate best Q&As');
+      const res = await apiRequest('POST', '/api/admin/chatbot-qa/generate-best-100', {});
       return res.json();
     },
     onSuccess: (data) => {

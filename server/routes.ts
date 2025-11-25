@@ -1192,7 +1192,7 @@ ${qaAnswer ? 'Related information: ' + qaAnswer : ''}`;
   });
 
   // Generate best 100 cruise Q&A using Gemini with detailed prompts
-  app.post('/api/admin/chatbot-qa/generate-best-100', isAuthenticated, isAdmin, async (req: any, res) => {
+  app.post('/api/admin/chatbot-qa/generate-best-100', isAdmin, async (req: any, res) => {
     try {
       if (!process.env.GEMINI_API_KEY) {
         return res.status(400).json({ message: "Gemini API key not configured" });
@@ -1290,7 +1290,7 @@ Return ONLY the JSON array with exactly 100 items.`;
   });
 
   // Generate top 50 Q&A from recent cruise passengers (avoiding duplicates)
-  app.post('/api/admin/chatbot-qa/generate-sample', isAuthenticated, isAdmin, async (req: any, res) => {
+  app.post('/api/admin/chatbot-qa/generate-sample', isAdmin, async (req: any, res) => {
     try {
       if (!process.env.GEMINI_API_KEY) {
         return res.status(400).json({ message: "Gemini API key not configured" });
