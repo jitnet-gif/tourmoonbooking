@@ -5,7 +5,7 @@
 **프로젝트명**: TourMoon (크루즈마켓)  
 **목표**: 다국어 및 다중 통화를 지원하는 포괄적인 크루즈 예약 플랫폼  
 **상태**: 진행 중 (개발 및 기능 확장 중)  
-**최종 업데이트**: 2025년 11월 25일
+**최종 업데이트**: 2025년 11월 25일 (작업 종료시간: 11:07 AM)
 
 ---
 
@@ -125,12 +125,18 @@
 - Q&A 지식 베이스 관리
 - 일반 사용자와 분리된 `/admin` 라우트
 
-#### 17. **데이터 로딩 최적화** (최신)
+#### 17. **데이터 로딩 최적화**
 - TanStack Query 캐싱 전략 개선
 - 기본 캐시 시간: 5분
 - 에러 처리 UI 추가 (Featured Trips, Chatbot)
 - 재시도 로직 (1회)
 - 로딩 상태 표시 개선
+
+#### 18. **챗봇 자동생성 기능 수정** (최신)
+- 프론트엔드: `fetch` → `apiRequest` 변경 (세션 쿠키 포함)
+- 백엔드: 불필요한 `isAuthenticated` 미들웨어 제거
+- `/api/admin/chatbot-qa/generate-sample` 엔드포인트 정상화
+- `/api/admin/chatbot-qa/generate-best-100` 엔드포인트 정상화
 
 ---
 
@@ -207,9 +213,30 @@ fbcf4b5 Improve data loading and error handling for cruises and chatbot
 - 암호화폐 결제 옵션 추가 (BTC, USDC, USDT, DAI)
 - 데이터 로딩 최적화 및 에러 처리 강화
 
+### Phase 13: 챗봇 자동생성 기능 수정 (2025-11-25)
+```
+작업 시간: 11:01 AM ~ 11:07 AM (약 6분)
+파일 변경: 2개
+```
+- 챗봇 Q&A 자동생성 기능 복구
+- 세션 관리 미들웨어 개선
+
 ---
 
-## 🚀 최신 변경사항 (2025년 11월 25일)
+## 🚀 최신 변경사항
+
+### 작업 세션 타임라인 (2025년 11월 25일)
+| 시간 | 작업 내용 | 상태 |
+|------|---------|------|
+| 10:41 AM | 개발 환경 로그 분석 | ✅ 완료 |
+| 10:42 AM | 프로덕션 데이터베이스 연결 확인 | ✅ 완료 |
+| 10:45 AM | 챗봇 Q&A 데이터 로딩 테스트 | ✅ 완료 |
+| 11:01 AM | 챗봇 자동생성 기능 버그 발견 | 🔍 분석 |
+| 11:07 AM | 챗봇 자동생성 기능 수정 완료 | ✅ 완료 |
+
+---
+
+## 📝 2025년 11월 25일 변경사항
 
 ### 1️⃣ 암호화폐 결제 통합
 **파일 변경**: 
@@ -251,6 +278,32 @@ fbcf4b5 Improve data loading and error handling for cruises and chatbot
 - 기본 캐시 시간: 5분 (`staleTime: 1000 * 60 * 5`)
 - 재시도 로직: 1회 (`retry: 1`)
 - 가비지 컬렉션 시간: 10분 (`gcTime: 1000 * 60 * 10`)
+
+### 5️⃣ 챗봇 자동생성 기능 수정 (2025-11-25 11:01~11:07 AM)
+**문제점**:
+- 프론트엔드에서 `fetch` 사용으로 세션 쿠키 미포함
+- 백엔드에서 불필요한 `isAuthenticated` 미들웨어 중복 적용
+
+**파일 변경**:
+- `client/src/pages/admin-chatbot-qa.tsx` - fetch → apiRequest 변경
+- `server/routes.ts` - 미들웨어 체인 간소화
+
+**수정 내용**:
+```javascript
+// ❌ 이전 (세션 쿠키 없음)
+const res = await fetch('/api/admin/chatbot-qa/generate-sample', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+});
+
+// ✅ 수정 (세션 쿠키 포함)
+const res = await apiRequest('POST', '/api/admin/chatbot-qa/generate-sample', {});
+```
+
+**영향**:
+- 어드민 로그인 후 "베스트 100 생성" / "샘플 생성" 버튼 정상 작동
+- 프로덕션 배포에서 Q&A 자동생성 기능 활성화
+- 세션 기반 인증 일관성 개선
 
 ---
 
