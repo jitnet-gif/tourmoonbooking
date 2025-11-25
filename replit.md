@@ -1,76 +1,76 @@
-# Overview
+# 개요
 
-TourMoon is a comprehensive cruise booking platform designed to facilitate the search, browsing, and booking of ocean and river cruises. It features a modern React frontend and a robust Express.js backend. The platform supports user authentication, advanced search functionalities, and comprehensive booking management across various cruise lines, destinations, and ship configurations. Key capabilities include multi-language and multi-currency support, AI-powered cruise data import, integration with country-specific power bloggers, and a 24/7 AI chatbot for cruise consultation.
+TourMoon은 해양 및 강 크루즈의 검색, 탐색, 예약을 용이하게 하도록 설계된 포괄적인 크루즈 예약 플랫폼입니다. 현대적인 React 프론트엔드와 견고한 Express.js 백엔드를 갖추고 있습니다. 플랫폼은 사용자 인증, 고급 검색 기능, 다양한 크루즈 라인, 목적지, 선박 구성에 걸친 포괄적인 예약 관리를 지원합니다. 핵심 기능으로는 다국어 및 다중 통화 지원, AI 기반 크루즈 데이터 임포트, 국가별 파워 블로거 통합, 그리고 24/7 AI 챗봇을 통한 크루즈 상담이 포함됩니다.
 
-# User Preferences
+# 사용자 선호도
 
-Preferred communication style: Simple, everyday language.
+선호하는 소통 방식: 간단하고 일상적인 언어.
 
-# System Architecture
+# 시스템 아키텍처
 
-## Frontend
--   **React 18** with TypeScript, utilizing **Vite** for building.
--   **Wouter** for routing and **TanStack Query** for server state management.
--   **shadcn/ui** (built on Radix UI) and **Tailwind CSS** for UI components and styling.
--   A component-based architecture ensures reusability.
--   A floating chatbot button is fixed on the right-middle of the screen, visible on all authenticated pages.
--   Responsive design for mobile, tablet, and desktop, using a mobile-first approach.
+## 프론트엔드
+- **React 18** TypeScript 포함, **Vite**를 빌드 도구로 사용
+- 라우팅을 위한 **Wouter**, 서버 상태 관리를 위한 **TanStack Query**
+- UI 컴포넌트 및 스타일링을 위한 **shadcn/ui** (Radix UI 기반) 및 **Tailwind CSS**
+- 컴포넌트 기반 아키텍처로 재사용성 보장
+- 플로팅 챗봇 버튼이 화면 우중단에 고정, 모든 인증된 페이지에서 표시
+- 모바일-첫 방식을 사용한 모바일, 태블릿, 데스크톱의 반응형 디자인
 
-## Backend
--   **Express.js** with TypeScript, adhering to a RESTful API design.
--   Session-based authentication integrated with Replit's OpenID Connect.
--   PostgreSQL for session storage.
--   Modular storage layer and request/response logging middleware.
+## 백엔드
+- **Express.js** TypeScript 포함, RESTful API 설계 준수
+- Replit의 OpenID Connect와 통합된 세션 기반 인증
+- 세션 저장을 위한 PostgreSQL
+- 모듈식 저장소 계층 및 요청/응답 로깅 미들웨어
 
-## Database
--   **PostgreSQL** managed with **Drizzle ORM** and **Drizzle Kit** for migrations, following a schema-first approach.
--   Supports user management, cruise details (lines, ships, destinations, itineraries), cabin categories, pricing, and bookings.
+## 데이터베이스
+- **PostgreSQL**을 **Drizzle ORM** 및 **Drizzle Kit**로 관리, 스키마 우선 방식 준수
+- 사용자 관리, 크루즈 상세정보(라인, 선박, 목적지, 일정), 선실 카테고리, 가격 책정, 예약 지원
 
-## Authentication
--   Integrates **Replit OpenID Connect** via **Passport.js** for session-based authentication with a PostgreSQL store.
--   Features automatic user profile management and protected route middleware.
+## 인증
+- Replit OpenID Connect를 **Passport.js**를 통해 통합, PostgreSQL 저장소를 사용한 세션 기반 인증
+- 자동 사용자 프로필 관리 및 보호된 라우트 미들웨어 기능
 
-## Blogger & Blog System
--   Admin panel for managing country-specific power bloggers.
--   Bloggers can publish cruise-related articles with images and links to cruises.
+## 블로거 및 블로그 시스템
+- 국가별 파워 블로거 관리를 위한 관리자 패널
+- 블로거는 이미지 및 크루즈 링크가 포함된 크루즈 관련 기사 발행 가능
 
-## AI Chatbot
--   A 24/7 cruise consultation chatbot powered by OpenAI GPT-3.5.
--   Maintains chat history, provides context-aware recommendations, and performs automatic cruise schedule searches.
--   Integrates a Q&A knowledge base with keyword matching and falls back gracefully if the API is unavailable.
--   An admin interface (`/admin/chatbot-qa`) allows for managing Q&A pairs with categories, priorities, and keywords.
+## AI 챗봇
+- OpenAI GPT-3.5 기반의 24/7 크루즈 상담 챗봇
+- 채팅 이력 유지, 문맥을 고려한 권장사항 제공, 자동 크루즈 일정 검색 수행
+- 키워드 매칭이 포함된 Q&A 지식 베이스와 통합, API 사용 불가 시 우아한 폴백
+- 관리자 인터페이스(`/admin/chatbot-qa`)로 카테고리, 우선순위, 키워드가 포함된 Q&A 쌍 관리 가능
 
-## State Management
--   **TanStack Query** for server state and caching.
--   React hooks for local state and localStorage for global preferences.
--   **react-hook-form** and **Zod** for form state and validation.
+## 상태 관리
+- 서버 상태 및 캐싱을 위한 **TanStack Query**
+- 로컬 상태를 위한 React 훅 및 전역 선호도를 위한 localStorage
+- 폼 상태 및 검증을 위한 **react-hook-form** 및 **Zod**
 
-## Internationalization & Localization
--   Supports 33 languages with full translations for major languages and graceful fallbacks.
--   Multi-currency support (37+ currencies) with real-time KRW-based conversion.
--   User language and currency preferences are persisted in the database and localStorage.
--   A unified translation system and custom i18n hooks are implemented.
--   Specific translation rules: Cruise line names in English, ship names with Korean pronunciation, all other data translated.
+## 국제화 및 로컬라이제이션
+- 주요 언어의 전체 번역 및 우아한 폴백과 함께 33개 언어 지원
+- 실시간 KRW 기반 변환이 포함된 37개 이상 통화의 다중 통화 지원
+- 사용자 언어 및 통화 선호도는 데이터베이스 및 localStorage에 유지
+- 통합 번역 시스템 및 사용자 정의 i18n 훅 구현
+- 특정 번역 규칙: 크루즈 라인명은 영어, 선박명은 한국어 발음 표기, 기타 모든 데이터 번역
 
-## Search & Filtering
--   Advanced search capabilities with multiple filters, sorting, and pagination.
--   Features real-time search with query parameter synchronization, a featured content system, and dynamic region-based filtering.
+## 검색 및 필터링
+- 다중 필터, 정렬, 페이지네이션이 포함된 고급 검색 기능
+- 쿼리 파라미터 동기화, 추천 콘텐츠 시스템, 동적 지역 기반 필터링이 포함된 실시간 검색 기능
 
-## AI-Powered Cruise Import & Generation
--   Administrators can upload PDF, PPTX, and Excel files for cruise data extraction using **OpenAI** GPT-3.5 Turbo.
--   Supports automatic parsing of cruise data from spreadsheets with template validation.
--   Includes built-in sample templates and an Excel export feature for cruise data.
--   An admin review interface allows for corrections before saving data.
--   **AI Ship Newspaper Generation**: Uses Google Gemini 2.0 Flash to generate daily ship newspapers.
--   **AI Image Generation**: Employs OpenAI DALL-E 3 for automatic cruise image creation, with Unsplash as a fallback.
+## AI 기반 크루즈 임포트 및 생성
+- 관리자는 **OpenAI** GPT-3.5 Turbo를 사용하여 크루즈 데이터 추출을 위해 PDF, PPTX, Excel 파일 업로드 가능
+- 템플릿 검증을 통한 스프레드시트에서 크루즈 데이터의 자동 파싱 지원
+- 크루즈 데이터용 내장 샘플 템플릿 및 Excel 내보내기 기능 포함
+- 관리자 검토 인터페이스로 데이터 저장 전 수정 가능
+- **AI 선상신문 생성**: Google Gemini 2.0 Flash를 사용하여 일일 선상신문 생성
+- **AI 이미지 생성**: 폴백으로 Unsplash를 사용하는 자동 크루즈 이미지 생성을 위해 OpenAI DALL-E 3 활용
 
-## AI Execution
--   All AI functionalities (cruise data extraction, ship newspaper generation, image generation, and chatbot) are processed on the backend.
--   The client-side handles UI and server communication, without directly running AI models.
+## AI 실행
+- 모든 AI 기능(크루즈 데이터 추출, 선상신문 생성, 이미지 생성, 챗봇)은 백엔드에서 처리
+- 클라이언트측은 AI 모델을 직접 실행하지 않고 UI 및 서버 통신만 처리
 
-## AI 작동 위치 (Backend vs Frontend)
+## AI 작동 위치 (백엔드 vs 프론트엔드)
 
-### 🔧 **서버쪽 AI (Backend - 서버에서만 실행)**
+### 🔧 **서버쪽 AI (백엔드 - 서버에서만 실행)**
 모든 AI 기능은 서버에서 처리되며, 클라이언트는 결과를 받기만 합니다:
 
 1. **크루즈 데이터 AI 추출** (파일 업로드)
@@ -79,7 +79,7 @@ Preferred communication style: Simple, everyday language.
    - 작동: 관리자가 PDF/PPTX/Excel 파일 업로드 → 서버에서 AI가 파일 분석 → 크루즈 데이터 추출
    - 결과: 추출된 데이터가 UI에 표시되어 관리자가 검토 후 저장
 
-2. **AI 선상신문 생성** (Ship Newspaper)
+2. **AI 선상신문 생성** (선상신문)
    - 위치: `/api/admin/sailings/:sailingId/generate-newspapers` (POST 요청)
    - AI 모델: Google Gemini 2.0 Flash
    - 작동: 관리자가 "AI 선상신문 생성" 버튼 클릭 → 서버에서 각 day별로 Gemini AI 호출 → JSON 형식의 선상신문 생성 → 데이터베이스에 저장
@@ -91,13 +91,13 @@ Preferred communication style: Simple, everyday language.
    - 작동: 관리자가 "이미지 생성" 버튼 클릭 → 서버에서 DALL-E 호출 → 3개 이미지 생성 → 데이터베이스에 저장
    - 폴백: 생성 실패 시 Unsplash URL 사용
 
-4. **24/7 AI 챗봇** (Cruise Consultation)
+4. **24/7 AI 챗봇** (크루즈 상담)
    - 위치: `/api/chatbot/message` (POST 요청)
    - AI 모델: OpenAI GPT-3.5 Turbo
    - 작동: 사용자가 메시지 전송 → 서버에서 OpenAI API 호출 → AI 응답 생성 → 데이터베이스에 저장 및 UI에 표시
    - 기능: 크루즈 질문에 대한 자동 응답, Q&A 기반 지식베이스 통합
 
-### 📱 **클라이언트쪽 (Frontend - 핸드폰/터미널/브라우저에서 실행)**
+### 📱 **클라이언트쪽 (프론트엔드 - 핸드폰/터미널/브라우저에서 실행)**
 클라이언트는 AI 모델을 직접 실행하지 않습니다. 오직 UI와 서버 통신만 담당:
 
 1. **관리자 UI**
@@ -119,7 +119,7 @@ Preferred communication style: Simple, everyday language.
     ↓
 HTTP 요청 전송
     ↓
-서버 (Backend)
+서버 (백엔드)
     ↓
 AI API 호출 (OpenAI, Google Gemini)
     ↓
@@ -130,79 +130,79 @@ AI API 호출 (OpenAI, Google Gemini)
 클라이언트에서 결과 표시
 ```
 
-# External Dependencies
+# 외부 의존성
 
-## Database & ORM
--   **@neondatabase/serverless**: Serverless PostgreSQL connection pooling.
--   **drizzle-orm**: TypeScript ORM.
--   **drizzle-kit**: Database migrations.
+## 데이터베이스 및 ORM
+- **@neondatabase/serverless**: 서버리스 PostgreSQL 연결 풀링
+- **drizzle-orm**: TypeScript ORM
+- **drizzle-kit**: 데이터베이스 마이그레이션
 
-## Authentication & Session Management
--   **openid-client**: OpenID Connect client.
--   **passport**: Authentication middleware.
--   **express-session**: Session management.
--   **connect-pg-simple**: PostgreSQL session store.
+## 인증 및 세션 관리
+- **openid-client**: OpenID Connect 클라이언트
+- **passport**: 인증 미들웨어
+- **express-session**: 세션 관리
+- **connect-pg-simple**: PostgreSQL 세션 저장소
 
-## Frontend Framework & UI
--   **react**, **react-dom**: Core React.
--   **@tanstack/react-query**: Server state management.
--   **wouter**: Client-side routing.
--   **@radix-ui/**: Headless UI components.
--   **tailwindcss**: CSS framework.
+## 프론트엔드 프레임워크 및 UI
+- **react**, **react-dom**: 핵심 React
+- **@tanstack/react-query**: 서버 상태 관리
+- **wouter**: 클라이언트측 라우팅
+- **@radix-ui/**: 헤드리스 UI 컴포넌트
+- **tailwindcss**: CSS 프레임워크
 
-## Development & Build Tools
--   **vite**: Frontend build tool.
--   **typescript**: Type safety.
--   **tsx**: TypeScript execution.
--   **esbuild**: JavaScript bundler.
+## 개발 및 빌드 도구
+- **vite**: 프론트엔드 빌드 도구
+- **typescript**: 타입 안정성
+- **tsx**: TypeScript 실행
+- **esbuild**: JavaScript 번들러
 
-## Utility Libraries
--   **zod**: Schema validation.
--   **date-fns**: Date manipulation.
--   **clsx**, **tailwind-merge**: CSS class utilities.
--   **lucide-react**: Icon library.
--   **multer**: File upload handling.
--   **pdf-parse**: PDF text extraction.
--   **officeparser**: Office document (PPTX) text extraction.
--   **xlsx**: Excel file parsing and generation for import/export.
+## 유틸리티 라이브러리
+- **zod**: 스키마 검증
+- **date-fns**: 날짜 조작
+- **clsx**, **tailwind-merge**: CSS 클래스 유틸리티
+- **lucide-react**: 아이콘 라이브러리
+- **multer**: 파일 업로드 처리
+- **pdf-parse**: PDF 텍스트 추출
+- **officeparser**: Office 문서 (PPTX) 텍스트 추출
+- **xlsx**: 임포트/내보내기를 위한 Excel 파일 파싱 및 생성
 
-## External APIs
--   **OpenAI API**: Used for chatbot responses (GPT-3.5 Turbo), cruise data extraction (GPT-3.5 Turbo), and image generation (DALL-E 3).
--   **Google Gemini API**: Used for ship newspaper content generation (Gemini 2.0 Flash).
--   **Stripe API**: For payment processing during cruise bookings.
--   **Unsplash API**: Serves as a fallback for image generation when DALL-E fails.
+## 외부 API
+- **OpenAI API**: 챗봇 응답(GPT-3.5 Turbo), 크루즈 데이터 추출(GPT-3.5 Turbo), 이미지 생성(DALL-E 3)에 사용
+- **Google Gemini API**: 선상신문 콘텐츠 생성(Gemini 2.0 Flash)에 사용
+- **Stripe API**: 크루즈 예약 중 결제 처리
+- **Unsplash API**: DALL-E 실패 시 이미지 생성의 폴백 역할
 
-# External API 사용 현황
+# 외부 API 사용 현황
 
 ## 📊 사용 중인 외부 API
 
 ### 1. **OpenAI API** 💰
-| 기능 | 모델 | 용도 | 부하수(Rate Limit) | 가격 |
+| 기능 | 모델 | 용도 | 부하수(요청 제한) | 가격 |
 |------|------|------|-------------------|------|
-| 챗봇 응답 | GPT-3.5 Turbo | 사용자 크루즈 질문 응답 | 3,500 요청/분 (Free Tier) | $0.0005 / 1K input tokens, $0.0015 / 1K output tokens |
-| 데이터 추출 | GPT-3.5 Turbo | PDF/PPTX/Excel 파일에서 크루즈 데이터 추출 | 3,500 요청/분 (Free Tier) | 동일 |
-| 이미지 생성 | DALL-E 3 | 크루즈 선실/외부 이미지 생성 | 50 요청/분 (Free Tier) | $0.080 / 이미지 (1024x1024) |
+| 챗봇 응답 | GPT-3.5 Turbo | 사용자 크루즈 질문 응답 | 3,500 요청/분 (무료 티어) | $0.0005 / 1K 입력 토큰, $0.0015 / 1K 출력 토큰 |
+| 데이터 추출 | GPT-3.5 Turbo | PDF/PPTX/Excel 파일에서 크루즈 데이터 추출 | 3,500 요청/분 (무료 티어) | 동일 |
+| 이미지 생성 | DALL-E 3 | 크루즈 선실/외부 이미지 생성 | 50 요청/분 (무료 티어) | $0.080 / 이미지 (1024x1024) |
 
 ### 2. **Google Gemini API** 🎨
-| 기능 | 모델 | 용도 | 부하수(Rate Limit) | 가격 |
+| 기능 | 모델 | 용도 | 부하수(요청 제한) | 가격 |
 |------|------|------|-------------------|------|
-| 선상신문 생성 | Gemini 2.0 Flash | 일정별 선상신문 콘텐츠 생성 | **15 요청/분 (Free Tier)** ⚠️ | Free Tier: 제한있음, Pro: $0.075 / 1M input tokens |
+| 선상신문 생성 | Gemini 2.0 Flash | 일정별 선상신문 콘텐츠 생성 | **15 요청/분 (무료 티어)** ⚠️ | 무료 티어: 제한있음, Pro: $0.075 / 1M 입력 토큰 |
 | - | - | 각 크루즈당 day별로 호출 | 폴백: 할당량 초과 시 기본 템플릿 사용 | - |
 
 ### 3. **Stripe API** 💳
-| 기능 | 용도 | 부하수(Rate Limit) | 가격 |
+| 기능 | 용도 | 부하수(요청 제한) | 가격 |
 |------|------|-------------------|------|
 | 결제 처리 | 크루즈 예약 결제 | 100 요청/초 | 2.9% + $0.30 / 거래 |
 
 ### 4. **Unsplash API** (폴백) 🖼️
-| 기능 | 용도 | 부하수(Rate Limit) | 가격 |
+| 기능 | 용도 | 부하수(요청 제한) | 가격 |
 |------|------|-------------------|------|
 | 이미지 폴백 | DALL-E 실패 시 사용 | 50 요청/시간 | 무료 |
 
 ## ⚠️ 주요 주의사항
 
 ### API 할당량 관리
-1. **Google Gemini Free Tier 한계**
+1. **Google Gemini 무료 티어 한계**
    - **현재 상태**: 15 요청/분 제한으로 인해 긴 크루즈(7일+)에서 할당량 초과 발생
    - **해결방법**: 
      - 폴백 로직: API 실패 시 기본 템플릿 데이터로 자동 생성
@@ -216,7 +216,7 @@ AI API 호출 (OpenAI, Google Gemini)
 ### 비용 최적화 팁
 - **Gemini API**: 할당량 초과 시 자동으로 기본 템플릿 사용 (비용 0)
 - **DALL-E**: 이미지 생성 실패 시 Unsplash 무료 이미지 자동 사용
-- **OpenAI**: 사전에 usage limits 설정 가능
+- **OpenAI**: 사전에 사용 한도 설정 가능
 
 ## 🔄 API 호출 흐름 (상세)
 
