@@ -855,6 +855,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Export existing cruise lines data for import - 선사명, 크루즈명, 이미지url(1-5), 선상신문url
+  app.get('/api/admin/cruise-lines/export-import', isAdmin, async (req, res) => {
+    try {
+      const XLSX = require('xlsx');
+      
+      const cruiseLines = await storage.getCruiseLines();
+      const cruises = await storage.getAllCruises();
+      
+      const exportData = cruiseLines.map((line: any) => {
+        const lineShips = cruises.filter((c: any) => c.cruiseLineId === line.id);
+        const images = lineShips.slice(0, 5).map((s: any) => s.images?.[0] || '').filter(Boolean);
+        
+        // Pad images to 5 columns
+        const imageUrls = [
+          images[0] || '',
+          images[1] || '',
+          images[2] || '',
+          images[3] || '',
+          images[4] || ''
+        ];
+        
+        return {
+          '선사명': line.name || '',
+          '크루즈명': lineShips[0]?.name || '',
+          '이미지url(1)': imageUrls[0],
+          '이미지url(2)': imageUrls[1],
+          '이미지url(3)': imageUrls[2],
+          '이미지url(4)': imageUrls[3],
+          '이미지url(5)': imageUrls[4],
+          '선상신문url': lineShips[0]?.newspapers?.[0]?.url || ''
+        };
+      });
+      
+      if (exportData.length === 0) {
+        return res.status(404).json({ message: "No cruise line data to export" });
+      }
+      
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'CruiseLines');
+      
+      // Set column widths
+      worksheet['!cols'] = [
+        { wch: 20 }, { wch: 20 }, { wch: 35 }, { wch: 35 }, { wch: 35 },
+        { wch: 35 }, { wch: 35 }, { wch: 40 }
+      ];
+      
+      const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
+      
+      res.set({
+        'Content-Disposition': 'attachment; filename=cruise-line-data.xlsx',
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      res.send(buffer);
+    } catch (error) {
+      console.error("Error exporting cruise line data:", error);
+      res.status(500).json({ 
+        message: "Failed to export cruise line data",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Booking routes (protected)
   app.post('/api/bookings', isAuthenticated, async (req: any, res) => {
     try {

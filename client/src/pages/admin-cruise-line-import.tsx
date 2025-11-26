@@ -25,33 +25,41 @@ export default function AdminCruiseLineImport() {
   const [file, setFile] = useState<File | null>(null);
   const [importResults, setImportResults] = useState<ImportResult[]>([]);
 
-  const downloadSampleFile = async () => {
+  const downloadFile = async (apiEndpoint: string, fileName: string, fileType: 'sample' | 'existing') => {
     try {
-      const response = await fetch("/api/admin/cruise-line-import-sample");
+      const response = await fetch(apiEndpoint);
       if (!response.ok) throw new Error("다운로드 실패");
       
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "cruise-line-import-sample.xlsx";
+      link.download = fileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
       
+      const title = fileType === 'sample' ? "샘플 파일 다운로드 완료" : "기존 데이터 다운로드 완료";
+      const description = fileType === 'sample' ? "샘플 파일이 다운로드되었습니다." : "기존 데이터가 다운로드되었습니다.";
+      
       toast({
-        title: "다운로드 완료",
-        description: "샘플 파일이 다운로드되었습니다.",
+        title,
+        description,
       });
     } catch (error) {
+      const title = fileType === 'sample' ? "샘플 파일 다운로드 실패" : "기존 데이터 다운로드 실패";
       toast({
-        title: "다운로드 실패",
-        description: "샘플 파일 다운로드 중 오류가 발생했습니다.",
+        title,
+        description: "파일 다운로드 중 오류가 발생했습니다.",
         variant: "destructive",
       });
     }
   };
+
+  const downloadSampleFile = () => downloadFile("/api/admin/cruise-line-import-sample", "cruise-line-import-sample.xlsx", 'sample');
+  
+  const downloadExistingData = () => downloadFile("/api/admin/cruise-lines/export-import", "cruise-line-data.xlsx", 'existing');
 
   const importMutation = useMutation({
     mutationFn: async (formData: FormData) => {
@@ -173,7 +181,7 @@ export default function AdminCruiseLineImport() {
                 </tbody>
               </table>
             </div>
-            <div className="flex justify-center pt-4">
+            <div className="flex justify-center gap-3 pt-4">
               <Button 
                 type="button"
                 variant="outline"
@@ -183,6 +191,16 @@ export default function AdminCruiseLineImport() {
               >
                 <Download className="w-4 h-4" />
                 샘플 파일 다운로드
+              </Button>
+              <Button 
+                type="button"
+                variant="outline"
+                className="gap-2"
+                onClick={downloadExistingData}
+                data-testid="button-download-existing"
+              >
+                <Download className="w-4 h-4" />
+                기존 데이터 다운로드
               </Button>
             </div>
           </CardContent>
