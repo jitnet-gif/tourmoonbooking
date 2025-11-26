@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Star, Anchor, ArrowRight, Calendar, Users } from "lucide-react";
+import { useLocation } from "wouter";
 import cruiseImg1 from "@assets/stock_images/massive_mega_cruise__20096183.jpg";
 import cruiseImg2 from "@assets/stock_images/massive_mega_cruise__4f6cf54a.jpg";
 import cruiseImg3 from "@assets/stock_images/giant_cruise_ship_ae_01808f2e.jpg";
@@ -91,6 +92,8 @@ const popularDestinations = [
 ];
 
 export default function PopularDestinationsSection() {
+  const [, setLocation] = useLocation();
+
   return (
     <section className="py-16 bg-gradient-to-b from-white to-slate-50">
       <div className="container mx-auto px-4">
@@ -192,6 +195,7 @@ export default function PopularDestinationsSection() {
                 
                 <Button 
                   className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 group/btn"
+                  onClick={() => setLocation(`/search?destination=${destination.id}`)}
                   data-testid={`button-destination-${destination.id}`}
                 >
                   크루즈 둘러보기
@@ -207,6 +211,7 @@ export default function PopularDestinationsSection() {
           <Button 
             size="lg"
             className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white font-semibold px-8 py-3 shadow-lg hover:shadow-xl transition-all duration-300"
+            onClick={() => setLocation('/search')}
             data-testid="button-view-all-destinations"
           >
             모든 크루즈 도시 보기

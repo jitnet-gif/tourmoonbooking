@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Compass, Heart, Crown, Sunset, Star, ArrowRight } from "lucide-react";
+import { useLocation } from "wouter";
 import megaCruise1 from "@assets/stock_images/massive_mega_cruise__4b963792.jpg";
 import megaCruise2 from "@assets/stock_images/massive_mega_cruise__7e039058.jpg";
 import megaCruise3 from "@assets/stock_images/massive_mega_cruise__6fcfa1c6.jpg";
@@ -51,6 +52,8 @@ const themeTravel = [
 ];
 
 export default function ThemeTravelSection() {
+  const [, setLocation] = useLocation();
+
   return (
     <section className="py-16 bg-gradient-to-b from-slate-50 to-white">
       <div className="container mx-auto px-4">
@@ -126,6 +129,7 @@ export default function ThemeTravelSection() {
                   
                   <Button 
                     className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 group/btn"
+                    onClick={() => setLocation(`/search?theme=${theme.id}`)}
                     data-testid={`button-theme-${theme.id}`}
                   >
                     자세히 보기
@@ -142,6 +146,7 @@ export default function ThemeTravelSection() {
           <Button 
             size="lg"
             className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white font-semibold px-8 py-3 shadow-lg hover:shadow-xl transition-all duration-300"
+            onClick={() => setLocation('/search')}
             data-testid="button-view-all-themes"
           >
             모든 테마 크루즈 보기
