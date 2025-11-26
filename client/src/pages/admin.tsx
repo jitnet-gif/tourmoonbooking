@@ -91,6 +91,15 @@ export default function AdminDashboard() {
       stats: "AI 기반"
     },
     {
+      id: "cruise-line-import",
+      title: "크루즈선사 데이터 일괄 임포트",
+      description: "엑셀에서 선사 이미지와 선상신문 한번에 임포트",
+      icon: Upload,
+      color: "bg-emerald-500",
+      route: "/admin/cruise-line-import",
+      stats: "Excel 기반"
+    },
+    {
       id: "cruise-lines",
       title: "크루즈 라인 관리",
       description: "크루즈 라인 추가, 수정, 삭제",
