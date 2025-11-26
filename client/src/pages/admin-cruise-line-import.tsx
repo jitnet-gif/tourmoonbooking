@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Upload, CheckCircle, AlertCircle } from "lucide-react";
+import { ArrowLeft, Upload, CheckCircle, AlertCircle, Download } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface ImportResult {
@@ -24,6 +24,34 @@ export default function AdminCruiseLineImport() {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const [importResults, setImportResults] = useState<ImportResult[]>([]);
+
+  const downloadSampleFile = async () => {
+    try {
+      const response = await fetch("/api/admin/cruise-line-import-sample");
+      if (!response.ok) throw new Error("다운로드 실패");
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "cruise-line-import-sample.xlsx";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "다운로드 완료",
+        description: "샘플 파일이 다운로드되었습니다.",
+      });
+    } catch (error) {
+      toast({
+        title: "다운로드 실패",
+        description: "샘플 파일 다운로드 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    }
+  };
 
   const importMutation = useMutation({
     mutationFn: async (formData: FormData) => {
@@ -144,6 +172,18 @@ export default function AdminCruiseLineImport() {
                   </tr>
                 </tbody>
               </table>
+            </div>
+            <div className="flex justify-center pt-4">
+              <Button 
+                type="button"
+                variant="outline"
+                className="gap-2"
+                onClick={downloadSampleFile}
+                data-testid="button-download-sample"
+              >
+                <Download className="w-4 h-4" />
+                샘플 파일 다운로드
+              </Button>
             </div>
           </CardContent>
         </Card>
