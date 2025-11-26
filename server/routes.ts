@@ -791,6 +791,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cruise Line Import Sample - 선사명, 크루즈명, 이미지url(1-5), 선상신문url
+  app.get('/api/admin/cruise-line-import-sample', isAdmin, async (req, res) => {
+    try {
+      const XLSX = require('xlsx');
+      
+      const sampleData = [
+        {
+          '선사명': 'Royal Caribbean',
+          '크루즈명': 'Oasis of the Seas',
+          '이미지url(1)': 'https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?w=800',
+          '이미지url(2)': 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800',
+          '이미지url(3)': 'https://images.unsplash.com/photo-1551524164-0fcbbde89f68?w=800',
+          '이미지url(4)': 'https://images.unsplash.com/photo-1488081801699-a79a6b260e87?w=800',
+          '이미지url(5)': 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800',
+          '선상신문url': 'https://example.com/newspapers/royal-caribbean-daily.pdf'
+        },
+        {
+          '선사명': 'Disney Cruise Line',
+          '크루즈명': 'Disney Wonder',
+          '이미지url(1)': 'https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?w=800',
+          '이미지url(2)': 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800',
+          '이미지url(3)': 'https://images.unsplash.com/photo-1488081801699-a79a6b260e87?w=800',
+          '이미지url(4)': 'https://images.unsplash.com/photo-1551524164-0fcbbde89f68?w=800',
+          '이미지url(5)': 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800',
+          '선상신문url': 'https://example.com/newspapers/disney-daily.pdf'
+        },
+        {
+          '선사명': 'Cunard',
+          '크루즈명': 'Queen Mary 2',
+          '이미지url(1)': 'https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?w=800',
+          '이미지url(2)': 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800',
+          '이미지url(3)': 'https://images.unsplash.com/photo-1551524164-0fcbbde89f68?w=800',
+          '이미지url(4)': 'https://images.unsplash.com/photo-1488081801699-a79a6b260e87?w=800',
+          '이미지url(5)': 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800',
+          '선상신문url': 'https://example.com/newspapers/cunard-daily.pdf'
+        }
+      ];
+      
+      const worksheet = XLSX.utils.json_to_sheet(sampleData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'CruiseLines');
+      
+      // Set column widths
+      worksheet['!cols'] = [
+        { wch: 20 }, { wch: 20 }, { wch: 35 }, { wch: 35 }, { wch: 35 },
+        { wch: 35 }, { wch: 35 }, { wch: 40 }
+      ];
+      
+      const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
+      
+      res.set({
+        'Content-Disposition': 'attachment; filename=cruise-line-import-sample.xlsx',
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      res.send(buffer);
+    } catch (error) {
+      console.error("Error creating cruise-line import sample:", error);
+      res.status(500).json({ 
+        message: "Failed to create cruise-line import sample",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Booking routes (protected)
   app.post('/api/bookings', isAuthenticated, async (req: any, res) => {
     try {
