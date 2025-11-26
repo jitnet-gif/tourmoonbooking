@@ -658,7 +658,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Export cruises to PowerPoint
   app.get('/api/admin/cruise/export/ppt', isAdmin, async (req, res) => {
-    let tempFile: string | null = null;
     try {
       const cruises = await storage.searchCruises({ limit: 100 });
       
@@ -693,19 +692,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         slide.addTable(cruiseInfo, { x: 0.5, y: 1.2, w: 9, h: 2.8, border: { pt: 1, color: '1F4E78' }, rowH: 0.4 });
       });
       
-      // Use stream method to write PPT
-      tempFile = path.join('/tmp', `cruise_export_${Date.now()}.pptx`);
-      const writeStream = fs.createWriteStream(tempFile);
+      // Collect stream data into memory buffer
+      const chunks: Buffer[] = [];
+      const stream = (pres as any).stream();
       
-      await new Promise<void>((resolve, reject) => {
-        const stream = (pres as any).stream();
-        stream.pipe(writeStream);
-        stream.on('error', reject);
-        writeStream.on('finish', resolve);
-        writeStream.on('error', reject);
+      stream.on('data', (chunk: any) => {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
       });
       
-      const buffer = fs.readFileSync(tempFile);
+      await new Promise<void>((resolve, reject) => {
+        stream.on('end', resolve);
+        stream.on('error', reject);
+      });
+      
+      const buffer = Buffer.concat(chunks);
       
       res.set({
         'Content-Disposition': 'attachment; filename=cruises_export.pptx',
@@ -718,11 +718,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Failed to export cruises",
         error: error instanceof Error ? error.message : "Unknown error"
       });
-    } finally {
-      // Clean up temp file
-      if (tempFile && fs.existsSync(tempFile)) {
-        fs.unlinkSync(tempFile);
-      }
     }
   });
 
@@ -779,7 +774,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Download PowerPoint sample template
   app.get('/api/admin/cruise/sample/ppt', isAdmin, async (req, res) => {
-    let tempFile: string | null = null;
     try {
       const pres = new PptxGenJS();
       
@@ -840,19 +834,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       slide.addText('이 슬라이드에 크루즈 상품에 대한 상세 설명, 특징, 포함사항 등을 입력하세요.', 
         { x: 0.5, y: 1.2, w: 9, h: 1.5, fontSize: 14, color: '333333' });
       
-      // Use stream method to write PPT
-      tempFile = path.join('/tmp', `cruise_sample_${Date.now()}.pptx`);
-      const writeStream = fs.createWriteStream(tempFile);
+      // Collect stream data into memory buffer
+      const chunks: Buffer[] = [];
+      const stream = (pres as any).stream();
       
-      await new Promise<void>((resolve, reject) => {
-        const stream = (pres as any).stream();
-        stream.pipe(writeStream);
-        stream.on('error', reject);
-        writeStream.on('finish', resolve);
-        writeStream.on('error', reject);
+      stream.on('data', (chunk: any) => {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
       });
       
-      const buffer = fs.readFileSync(tempFile);
+      await new Promise<void>((resolve, reject) => {
+        stream.on('end', resolve);
+        stream.on('error', reject);
+      });
+      
+      const buffer = Buffer.concat(chunks);
       
       res.set({
         'Content-Disposition': 'attachment; filename=cruise_sample_template.pptx',
@@ -865,11 +860,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Failed to create PPT sample",
         error: error instanceof Error ? error.message : "Unknown error"
       });
-    } finally {
-      // Clean up temp file
-      if (tempFile && fs.existsSync(tempFile)) {
-        fs.unlinkSync(tempFile);
-      }
     }
   });
 
