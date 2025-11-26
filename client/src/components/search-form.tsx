@@ -256,7 +256,7 @@ export default function SearchForm() {
           </div>
           
           {/* Search Button */}
-          <div className="mt-6 flex justify-center">
+          <div className="mt-6 mb-8 sm:mb-10 md:mb-12 flex justify-center">
             <Button 
               onClick={handleSearch}
               className="bg-gradient-to-r from-secondary via-secondary to-primary hover:from-secondary/90 hover:via-secondary/90 hover:to-primary/90 text-white px-10 py-4 rounded-lg font-bold text-lg shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 flex items-center space-x-3 min-w-max"

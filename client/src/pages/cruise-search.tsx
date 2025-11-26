@@ -153,7 +153,7 @@ export default function CruiseSearch() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-6 sm:py-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-6 sm:py-8 pb-12 sm:pb-16 md:pb-20">
         <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 md:gap-8">
           {/* Filters Sidebar */}
           <div className="lg:w-80">
