@@ -1238,10 +1238,8 @@ Priority: booking/schedule policies = 9-10, other policies = 6-8, amenities/gene
 
 Return ONLY the JSON array with exactly 100 items.`;
 
-      const geminiResponse = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: cruiseQAPrompt,
-      });
+      const model = ai.getGenerativeModel({ model: 'gemini-2.0-flash' });
+      const geminiResponse = await model.generateContent(cruiseQAPrompt);
 
       let qaList = [];
       try {
@@ -1329,10 +1327,8 @@ Categories and focus areas:
 Focus on the MOST ASKED questions from actual passengers.
 Return ONLY the JSON array with exactly 50 items.`;
 
-      const geminiResponse = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: cruiseQAPrompt,
-      });
+      const model = ai.getGenerativeModel({ model: 'gemini-2.0-flash' });
+      const geminiResponse = await model.generateContent(cruiseQAPrompt);
 
       let qaList = [];
       try {
