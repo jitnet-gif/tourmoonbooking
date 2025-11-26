@@ -692,20 +692,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         slide.addTable(cruiseInfo, { x: 0.5, y: 1.2, w: 9, h: 2.8, border: { pt: 1, color: '1F4E78' }, rowH: 0.4 });
       });
       
-      // Collect stream data into memory buffer
-      const chunks: Buffer[] = [];
-      const stream = (pres as any).stream();
-      
-      stream.on('data', (chunk: any) => {
-        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-      });
-      
-      await new Promise<void>((resolve, reject) => {
-        stream.on('end', resolve);
-        stream.on('error', reject);
-      });
-      
-      const buffer = Buffer.concat(chunks);
+      // Use generateAsync to create blob, then convert to buffer
+      const blob = await (pres as any).generateAsync();
+      const buffer = Buffer.from(await blob.arrayBuffer());
       
       res.set({
         'Content-Disposition': 'attachment; filename=cruises_export.pptx',
@@ -834,20 +823,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       slide.addText('이 슬라이드에 크루즈 상품에 대한 상세 설명, 특징, 포함사항 등을 입력하세요.', 
         { x: 0.5, y: 1.2, w: 9, h: 1.5, fontSize: 14, color: '333333' });
       
-      // Collect stream data into memory buffer
-      const chunks: Buffer[] = [];
-      const stream = (pres as any).stream();
-      
-      stream.on('data', (chunk: any) => {
-        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-      });
-      
-      await new Promise<void>((resolve, reject) => {
-        stream.on('end', resolve);
-        stream.on('error', reject);
-      });
-      
-      const buffer = Buffer.concat(chunks);
+      // Use generateAsync to create blob, then convert to buffer
+      const blob = await (pres as any).generateAsync();
+      const buffer = Buffer.from(await blob.arrayBuffer());
       
       res.set({
         'Content-Disposition': 'attachment; filename=cruise_sample_template.pptx',
