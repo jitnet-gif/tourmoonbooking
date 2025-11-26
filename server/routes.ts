@@ -690,7 +690,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         slide.addTable(cruiseInfo, { x: 0.5, y: 1.2, w: 9, h: 2.8, border: { pt: 1, color: '1F4E78' }, rowH: 0.4 });
       });
       
-      const buffer = await pres.toBuffer();
+      const buffer = Buffer.from(pres.toBinary() as any, 'binary');
       
       res.set({
         'Content-Disposition': 'attachment; filename=cruises_export.pptx',
@@ -761,7 +761,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/cruise/sample/ppt', isAdmin, async (req, res) => {
     try {
       const pres = new PptxGenJS();
-      pres.defineLayout({ name: 'LAYOUT1', master: 'MASTER1' });
       
       // Title slide
       let slide = pres.addSlide();
@@ -820,10 +819,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       slide.addText('이 슬라이드에 크루즈 상품에 대한 상세 설명, 특징, 포함사항 등을 입력하세요.', 
         { x: 0.5, y: 1.2, w: 9, h: 1.5, fontSize: 14, color: '333333' });
       
-      // Set slide size
-      pres.defineLayout({ name: 'LAYOUT1' });
-      
-      const buffer = await pres.toBuffer();
+      const buffer = Buffer.from(pres.toBinary() as any, 'binary');
       
       res.set({
         'Content-Disposition': 'attachment; filename=cruise_sample_template.pptx',
