@@ -17,6 +17,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { db } from "./db";
 import { cruiseSailings, cruiseItineraries, shipNewspapers } from "@shared/schema";
 import { eq } from "drizzle-orm";
+import * as XLSX from 'xlsx';
 
 // Extend session interface to include admin auth
 declare module 'express-session' {
@@ -655,7 +656,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Export cruises to Excel
   app.get('/api/admin/cruise/export/excel', isAdmin, async (req, res) => {
     try {
-      const XLSX = require('xlsx');
       const cruises = await storage.searchCruises({ limit: 1000 });
       
       // Transform cruise data for Excel export
@@ -707,7 +707,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Download Excel sample template
   app.get('/api/admin/cruise/sample/excel', isAdmin, async (req, res) => {
     try {
-      const XLSX = require('xlsx');
       
       // Create sample data
       const sampleData = [
@@ -794,7 +793,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Cruise Line Import Sample - 선사명, 크루즈명, 이미지url(1-5), 선상신문url
   app.get('/api/admin/cruise-line-import-sample', isAdmin, async (req, res) => {
     try {
-      const XLSX = require('xlsx');
       
       const sampleData = [
         {
@@ -858,10 +856,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Export existing cruise lines data for import - 선사명, 크루즈명, 이미지url(1-5), 선상신문url
   app.get('/api/admin/cruise-lines/export-import', isAdmin, async (req, res) => {
     try {
-      const XLSX = require('xlsx');
-      
       const cruiseLines = await storage.getCruiseLines();
-      const cruises = await storage.getAllCruises();
+      const cruises = await storage.searchCruises({ limit: 10000 });
       
       const exportData = cruiseLines.map((line: any) => {
         const lineShips = cruises.filter((c: any) => c.cruiseLineId === line.id);
