@@ -346,72 +346,71 @@ export default function PaymentPage() {
                   </Form>
                 )}
 
-                {/* GCash Form */}
                 {paymentMethod === 'gcash' && (
-                <Form {...gcashForm}>
-                  <form onSubmit={gcashForm.handleSubmit(onSubmitGCash)} className="space-y-6">
-                    {/* GCash Name */}
-                    <FormField
-                      control={gcashForm.control}
-                      name="gcashName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{translateUI('이름', 'Full Name')}</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Juan Dela Cruz" {...field} data-testid="input-gcash-name" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                  <Form {...gcashForm}>
+                    <form onSubmit={gcashForm.handleSubmit(onSubmitGCash)} className="space-y-6">
+                        {/* GCash Name */}
+                      <FormField
+                        control={gcashForm.control}
+                        name="gcashName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{translateUI('이름', 'Full Name')}</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Juan Dela Cruz" {...field} data-testid="input-gcash-name" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
 
-                    {/* GCash Number */}
-                    <FormField
-                      control={gcashForm.control}
-                      name="gcashNumber"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>GCash {translateUI('번호', 'Number')}</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="09171234567" 
-                              maxLength={11}
-                              {...field} 
-                              data-testid="input-gcash-number"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                      {/* GCash Number */}
+                      <FormField
+                        control={gcashForm.control}
+                        name="gcashNumber"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>GCash {translateUI('번호', 'Number')}</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="09171234567" 
+                                maxLength={11}
+                                {...field} 
+                                data-testid="input-gcash-number"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
 
-                    {/* Security Features */}
-                    <div className="bg-green-50 dark:bg-green-950 p-4 rounded-lg flex items-start gap-3">
-                      <Shield className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
-                      <div className="text-sm">
-                        <p className="font-semibold text-green-900 dark:text-green-100">
-                          {translateUI('GCash 안전 결제', 'Secure GCash Payment')}
-                        </p>
-                        <p className="text-green-800 dark:text-green-200 mt-1">
-                          {translateUI('GCash 앱에서 결제를 확인해주세요', 'Please confirm the payment in your GCash app')}
-                        </p>
+                      {/* Security Features */}
+                      <div className="bg-green-50 dark:bg-green-950 p-4 rounded-lg flex items-start gap-3">
+                        <Shield className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                        <div className="text-sm">
+                          <p className="font-semibold text-green-900 dark:text-green-100">
+                            {translateUI('GCash 안전 결제', 'Secure GCash Payment')}
+                          </p>
+                          <p className="text-green-800 dark:text-green-200 mt-1">
+                            {translateUI('GCash 앱에서 결제를 확인해주세요', 'Please confirm the payment in your GCash app')}
+                          </p>
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Submit Button */}
-                    <Button 
-                      type="submit" 
-                      className="w-full"
-                      disabled={gcashForm.formState.isSubmitting}
-                      data-testid="button-pay-gcash"
-                    >
-                      <Zap className="w-4 h-4 mr-2" />
-                      {gcashForm.formState.isSubmitting 
-                        ? translateUI('처리 중...', 'Processing...')
-                        : 'GCash로 결제하기'}
-                    </Button>
-                  </form>
-                </Form>
+                      {/* Submit Button */}
+                      <Button 
+                        type="submit" 
+                        className="w-full"
+                        disabled={gcashForm.formState.isSubmitting}
+                        data-testid="button-pay-gcash"
+                      >
+                        <Zap className="w-4 h-4 mr-2" />
+                        {gcashForm.formState.isSubmitting 
+                          ? translateUI('처리 중...', 'Processing...')
+                          : 'GCash로 결제하기'}
+                      </Button>
+                    </form>
+                  </Form>
                 )}
               </CardContent>
             </Card>

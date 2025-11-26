@@ -991,7 +991,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           '이미지url(3)': imageUrls[2],
           '이미지url(4)': imageUrls[3],
           '이미지url(5)': imageUrls[4],
-          '선상신문url': lineShips[0]?.newspapers?.[0]?.url || ''
+          '선상신문url': ''
         };
       });
       
