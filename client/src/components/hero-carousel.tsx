@@ -50,7 +50,7 @@ export default function HeroCarousel() {
   };
 
   return (
-    <section className="relative h-[600px] overflow-hidden" data-testid="hero-carousel">
+    <section className="relative h-[600px] sm:h-[700px] md:h-[750px] overflow-visible pb-32 sm:pb-40 md:pb-48" data-testid="hero-carousel">
       {/* Background Images */}
       {heroImages.map((image, index) => (
         <div

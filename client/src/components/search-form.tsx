@@ -66,7 +66,7 @@ export default function SearchForm() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
+    <div className="w-full max-w-4xl mx-auto relative z-30">
       {/* Search Tabs */}
       <div className="bg-white rounded-t-lg p-1 mb-0 inline-flex" data-testid="search-tabs">
         {searchTabs.map((tab) => {
