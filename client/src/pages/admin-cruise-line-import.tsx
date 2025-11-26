@@ -111,8 +111,9 @@ export default function AdminCruiseLineImport() {
               <p className="font-semibold mb-2">필수 컬럼:</p>
               <ul className="space-y-1 text-sm ml-4">
                 <li>• <strong>선사명</strong> (예: Royal Caribbean, Disney Cruise Line)</li>
-                <li>• <strong>이미지URL</strong> (쉼표로 구분된 여러 URL, 예: url1,url2,url3)</li>
-                <li>• <strong>선상신문</strong> (JSON 형식 또는 텍스트)</li>
+                <li>• <strong>크루즈명</strong> (예: Oasis of the Seas, Quantum of the Seas)</li>
+                <li>• <strong>이미지url(1)</strong> ~ <strong>이미지url(5)</strong> (5개의 개별 이미지 URL)</li>
+                <li>• <strong>선상신문url</strong> (선상신문 콘텐츠 URL 또는 경로)</li>
               </ul>
             </div>
             <div>
@@ -121,15 +122,25 @@ export default function AdminCruiseLineImport() {
                 <thead>
                   <tr className="bg-blue-100">
                     <th className="border p-2 text-left">선사명</th>
-                    <th className="border p-2 text-left">이미지URL</th>
-                    <th className="border p-2 text-left">선상신문</th>
+                    <th className="border p-2 text-left">크루즈명</th>
+                    <th className="border p-2 text-left">이미지url(1)</th>
+                    <th className="border p-2 text-left">이미지url(2)</th>
+                    <th className="border p-2 text-left">이미지url(3)</th>
+                    <th className="border p-2 text-left">이미지url(4)</th>
+                    <th className="border p-2 text-left">이미지url(5)</th>
+                    <th className="border p-2 text-left">선상신문url</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td className="border p-2">Royal Caribbean</td>
-                    <td className="border p-2">https://...1.jpg,https://...2.jpg</td>
-                    <td className="border p-2">일일 선상신문 내용...</td>
+                    <td className="border p-2">Oasis of the Seas</td>
+                    <td className="border p-2">https://...1.jpg</td>
+                    <td className="border p-2">https://...2.jpg</td>
+                    <td className="border p-2">https://...3.jpg</td>
+                    <td className="border p-2">https://...4.jpg</td>
+                    <td className="border p-2">https://...5.jpg</td>
+                    <td className="border p-2">https://.../newspaper.pdf</td>
                   </tr>
                 </tbody>
               </table>
