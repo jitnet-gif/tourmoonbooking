@@ -291,6 +291,72 @@ export default function AdminCruiseImport() {
           </div>
         </div>
 
+        {/* Existing Data Download Section */}
+        <div className="mb-6 flex items-center justify-between gap-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+          <div>
+            <p className="text-sm font-medium text-green-900">
+              📥 기존 크루즈 데이터 다운로드
+            </p>
+            <p className="text-xs text-green-700 mt-1">
+              데이터베이스에 저장된 크루즈 상품을 Excel 또는 PowerPoint 형식으로 내려받을 수 있습니다.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={async () => {
+                try {
+                  const response = await fetch("/api/admin/cruise/export/excel");
+                  if (!response.ok) throw new Error("Download failed");
+                  
+                  const blob = await response.blob();
+                  const url = window.URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'cruises_export.xlsx';
+                  document.body.appendChild(a);
+                  a.click();
+                  window.URL.revokeObjectURL(url);
+                  document.body.removeChild(a);
+                } catch (error) {
+                  console.error("Download error:", error);
+                }
+              }}
+              data-testid="button-download-excel-export"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Excel 다운로드
+            </Button>
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={async () => {
+                try {
+                  const response = await fetch("/api/admin/cruise/export/ppt");
+                  if (!response.ok) throw new Error("Download failed");
+                  
+                  const blob = await response.blob();
+                  const url = window.URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'cruises_export.pptx';
+                  document.body.appendChild(a);
+                  a.click();
+                  window.URL.revokeObjectURL(url);
+                  document.body.removeChild(a);
+                } catch (error) {
+                  console.error("Download error:", error);
+                }
+              }}
+              data-testid="button-download-ppt-export"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              PowerPoint 다운로드
+            </Button>
+          </div>
+        </div>
+
         {/* Step 1: File Upload */}
         {!extractedData && (
           <Card>
