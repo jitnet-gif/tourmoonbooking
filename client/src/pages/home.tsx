@@ -7,6 +7,7 @@ import { useLocation } from "wouter";
 import Header from "@/components/header";
 import HeroCarousel from "@/components/hero-carousel";
 import FeaturedTrips from "@/components/featured-trips";
+import ThemeTravelSection from "@/components/theme-travel-section";
 import Footer from "@/components/footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -158,6 +159,7 @@ export default function Home() {
 
       <HeroCarousel />
       <FeaturedTrips />
+      <ThemeTravelSection />
       <Footer />
     </div>
   );
