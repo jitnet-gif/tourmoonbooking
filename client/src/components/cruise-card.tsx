@@ -6,6 +6,7 @@ import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
 import { useI18n } from "@/hooks/useI18n";
+import { ResponsiveImage, getWebPPath } from "@/utils/image";
 
 interface CruiseCardProps {
   cruise: any;
@@ -94,18 +95,21 @@ export default function CruiseCard({ cruise, featured = false }: CruiseCardProps
     >
       {/* Simple Cruise Image */}
       <div style={{ position: 'relative', width: '100%', height: '192px', overflow: 'hidden', backgroundColor: '#e5e7eb' }}>
-        <img
-          src={currentImage}
-          alt={cruiseName}
-          style={{
-            display: 'block',
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover'
-          }}
-          onError={(e) => { (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250'; }}
-          data-testid={`img-cruise-${cruise.id}`}
-        />
+        <picture>
+          <source srcSet={getWebPPath(currentImage)} type="image/webp" />
+          <img
+            src={currentImage}
+            alt={cruiseName}
+            style={{
+              display: 'block',
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover'
+            }}
+            onError={(e) => { (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1570115038989-3be5c5b47f5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250'; }}
+            data-testid={`img-cruise-${cruise.id}`}
+          />
+        </picture>
       
         {/* Image Navigation - Only show if multiple images */}
         {images.length > 1 && (

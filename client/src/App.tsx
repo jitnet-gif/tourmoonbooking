@@ -13,6 +13,7 @@ import CruiseDetail from "@/pages/cruise-detail";
 import AdminDashboard from "@/pages/admin";
 import AdminCruiseLines from "@/pages/admin-cruise-lines";
 import AdminCruiseImport from "@/pages/admin-cruise-import";
+import AdminCruiseLineImport from "@/pages/admin-cruise-line-import";
 import AdminLogin from "@/pages/admin-login";
 import AdminShips from "@/pages/admin-ships";
 import AdminDestinations from "@/pages/admin-destinations";
@@ -38,6 +39,7 @@ function Router() {
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/cruise-lines" component={AdminCruiseLines} />
       <Route path="/admin/cruise-import" component={AdminCruiseImport} />
+      <Route path="/admin/cruise-line-import" component={AdminCruiseLineImport} />
       <Route path="/admin/ships" component={AdminShips} />
       <Route path="/admin/destinations" component={AdminDestinations} />
       <Route path="/admin/itineraries" component={AdminItineraries} />

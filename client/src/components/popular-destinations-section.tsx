@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Star, Anchor, ArrowRight, Calendar, Users } from "lucide-react";
 import { useLocation } from "wouter";
+import { ResponsiveImage } from "@/utils/image";
 import cruiseImg1 from "@assets/stock_images/massive_mega_cruise__20096183.jpg";
 import cruiseImg2 from "@assets/stock_images/massive_mega_cruise__4f6cf54a.jpg";
 import cruiseImg3 from "@assets/stock_images/giant_cruise_ship_ae_01808f2e.jpg";
@@ -118,8 +119,8 @@ export default function PopularDestinationsSection() {
               data-testid={`destination-card-${destination.id}`}
             >
               <div className="relative">
-                <img
-                  src={destination.image}
+                <ResponsiveImage
+                  jpgSrc={destination.image}
                   alt={destination.name}
                   className="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-700"
                   data-testid={`destination-image-${destination.id}`}

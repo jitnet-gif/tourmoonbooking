@@ -4,6 +4,7 @@ import FeaturedTrips from "@/components/featured-trips";
 import ThemeTravelSection from "@/components/theme-travel-section";
 import PopularDestinationsSection from "@/components/popular-destinations-section";
 import Footer from "@/components/footer";
+import { ResponsiveImage } from "@/utils/image";
 import cruiseShip1 from "@assets/stock_images/massive_mega_cruise__4f6cf54a.jpg";
 import cruiseShip2 from "@assets/stock_images/giant_cruise_ship_ae_01808f2e.jpg";
 
@@ -18,8 +19,8 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="relative overflow-hidden rounded-xl group cursor-pointer">
-              <img 
-                src={cruiseShip1}
+              <ResponsiveImage 
+                jpgSrc={cruiseShip1}
                 alt="Oasis Class Mega Ship" 
                 className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
               />
@@ -35,8 +36,8 @@ export default function Landing() {
             </div>
             
             <div className="relative overflow-hidden rounded-xl group cursor-pointer">
-              <img 
-                src={cruiseShip2}
+              <ResponsiveImage 
+                jpgSrc={cruiseShip2}
                 alt="Quantum Class Mega Ship" 
                 className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
               />

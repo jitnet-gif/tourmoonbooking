@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/hooks/useI18n";
 import { useCruiseTranslations } from "@/hooks/useCruiseTranslations";
+import { ResponsiveImage } from "@/utils/image";
 import SearchForm from "./search-form";
 import heroImage1 from "@assets/stock_images/massive_mega_cruise__4b963792.jpg";
 import heroImage2 from "@assets/stock_images/massive_mega_cruise__7e039058.jpg";
@@ -60,8 +61,8 @@ export default function HeroCarousel() {
           }`}
           data-testid={`hero-slide-${index}`}
         >
-          <img
-            src={image.url}
+          <ResponsiveImage
+            jpgSrc={image.url}
             alt={image.alt}
             className="w-full h-full object-cover"
           />

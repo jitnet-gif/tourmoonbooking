@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Compass, Heart, Crown, Sunset, Star, ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
+import { ResponsiveImage } from "@/utils/image";
 import megaCruise1 from "@assets/stock_images/massive_mega_cruise__4b963792.jpg";
 import megaCruise2 from "@assets/stock_images/massive_mega_cruise__7e039058.jpg";
 import megaCruise3 from "@assets/stock_images/massive_mega_cruise__6fcfa1c6.jpg";
@@ -80,8 +81,8 @@ export default function ThemeTravelSection() {
                 data-testid={`theme-card-${theme.id}`}
               >
                 <div className="relative">
-                  <img
-                    src={theme.image}
+                  <ResponsiveImage
+                    jpgSrc={theme.image}
                     alt={theme.title}
                     className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500"
                     data-testid={`theme-image-${theme.id}`}
