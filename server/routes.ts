@@ -828,6 +828,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ];
       
       const worksheet = XLSX.utils.json_to_sheet(sampleData);
+      
+      // Convert URL columns to hyperlinks
+      const urlColumns = ['이미지url(1)', '이미지url(2)', '이미지url(3)', '이미지url(4)', '이미지url(5)', '선상신문url'];
+      const colIndexMap: { [key: string]: number } = {};
+      
+      // Get column indices from the header row
+      Object.keys(sampleData[0]).forEach((col, idx) => {
+        colIndexMap[col] = idx;
+      });
+      
+      // Apply hyperlinks to URL columns
+      sampleData.forEach((row, rowIdx) => {
+        urlColumns.forEach(colName => {
+          if (colIndexMap[colName] !== undefined && row[colName as keyof typeof row]) {
+            const cellAddress = XLSX.utils.encode_cell({ r: rowIdx + 1, c: colIndexMap[colName] });
+            const url = row[colName as keyof typeof row];
+            if (worksheet[cellAddress]) {
+              worksheet[cellAddress].l = { Target: url };
+            }
+          }
+        });
+      });
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'CruiseLines');
       
@@ -889,6 +911,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const worksheet = XLSX.utils.json_to_sheet(exportData);
+      
+      // Convert URL columns to hyperlinks
+      const urlColumns = ['이미지url(1)', '이미지url(2)', '이미지url(3)', '이미지url(4)', '이미지url(5)', '선상신문url'];
+      const colIndexMap: { [key: string]: number } = {};
+      
+      // Get column indices from the header row
+      Object.keys(exportData[0]).forEach((col, idx) => {
+        colIndexMap[col] = idx;
+      });
+      
+      // Apply hyperlinks to URL columns
+      exportData.forEach((row, rowIdx) => {
+        urlColumns.forEach(colName => {
+          if (colIndexMap[colName] !== undefined && row[colName as keyof typeof row]) {
+            const cellAddress = XLSX.utils.encode_cell({ r: rowIdx + 1, c: colIndexMap[colName] });
+            const url = row[colName as keyof typeof row];
+            if (worksheet[cellAddress]) {
+              worksheet[cellAddress].l = { Target: url };
+            }
+          }
+        });
+      });
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'CruiseLines');
       
