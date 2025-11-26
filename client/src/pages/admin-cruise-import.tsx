@@ -291,7 +291,16 @@ export default function AdminCruiseImport() {
                     }
                   });
                   
-                  (pres as any).write('cruise_sample_template.pptx');
+                  // Generate blob and download
+                  const blob = await (pres as any).write({ outputType: 'blob' });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.download = 'cruise_sample_template.pptx';
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                  URL.revokeObjectURL(url);
                 } catch (error) {
                   console.error("Download error:", error);
                 }
@@ -377,7 +386,16 @@ export default function AdminCruiseImport() {
                     slide.addTable(cruiseInfo, { x: 0.5, y: 1.2, w: 9, h: 2.8, border: { pt: 1, color: '1F4E78' }, rowH: 0.4 });
                   });
                   
-                  (pres as any).write('cruises_export.pptx');
+                  // Generate blob and download
+                  const blob = await (pres as any).write({ outputType: 'blob' });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.download = 'cruises_export.pptx';
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                  URL.revokeObjectURL(url);
                 } catch (error) {
                   console.error("Download error:", error);
                 }
