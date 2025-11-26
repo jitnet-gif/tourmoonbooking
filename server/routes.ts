@@ -18,6 +18,7 @@ import { db } from "./db";
 import { cruiseSailings, cruiseItineraries, shipNewspapers } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import * as XLSX from 'xlsx';
+import PptxGenJS from 'pptxgenjs';
 
 // Extend session interface to include admin auth
 declare module 'express-session' {
@@ -653,6 +654,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Export cruises to PowerPoint
+  app.get('/api/admin/cruise/export/ppt', isAdmin, async (req, res) => {
+    try {
+      const cruises = await storage.searchCruises({ limit: 100 });
+      
+      if (cruises.length === 0) {
+        return res.status(404).json({ message: "No cruise data to export" });
+      }
+      
+      const pres = new PptxGenJS();
+      
+      // Title slide
+      let slide = pres.addSlide();
+      slide.background = { color: '1F4E78' };
+      slide.addText('크루즈 상품 목록', { x: 0.5, y: 2, w: 9, h: 1, fontSize: 54, bold: true, color: 'FFFFFF' });
+      slide.addText(`총 ${cruises.length}개 상품`, { x: 0.5, y: 3.2, w: 9, h: 0.5, fontSize: 24, color: 'E0E0E0' });
+      
+      // Add slides for each cruise (max 10 per PPT)
+      cruises.slice(0, 10).forEach((cruise, idx) => {
+        slide = pres.addSlide();
+        slide.background = { color: 'FFFFFF' };
+        slide.addText(`${idx + 1}. ${cruise.name}`, { x: 0.5, y: 0.4, w: 9, h: 0.6, fontSize: 28, bold: true, color: '1F4E78' });
+        
+        const cruiseInfo = [
+          ['항목', '내용'],
+          ['선사', cruise.cruiseLine || '-'],
+          ['선박명', cruise.shipName || '-'],
+          ['지역', cruise.region || '-'],
+          ['박수', `${cruise.duration} nights`],
+          ['출발일', cruise.departureDate || '-'],
+          ['귀항일', cruise.returnDate || '-'],
+          ['기본가', `${cruise.currency} ${cruise.basePrice}`],
+        ];
+        slide.addTable(cruiseInfo, { x: 0.5, y: 1.2, w: 9, h: 2.8, border: { pt: 1, color: '1F4E78' }, rowH: 0.4 });
+      });
+      
+      const buffer = await pres.toBuffer();
+      
+      res.set({
+        'Content-Disposition': 'attachment; filename=cruises_export.pptx',
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+      });
+      res.send(buffer);
+    } catch (error) {
+      console.error("Error exporting to PPT:", error);
+      res.status(500).json({ 
+        message: "Failed to export cruises",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Export cruises to Excel
   app.get('/api/admin/cruise/export/excel', isAdmin, async (req, res) => {
     try {
@@ -699,6 +752,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error exporting to Excel:", error);
       res.status(500).json({ 
         message: "Failed to export cruises",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Download PowerPoint sample template
+  app.get('/api/admin/cruise/sample/ppt', isAdmin, async (req, res) => {
+    try {
+      const pres = new PptxGenJS();
+      pres.defineLayout({ name: 'LAYOUT1', master: 'MASTER1' });
+      
+      // Title slide
+      let slide = pres.addSlide();
+      slide.background = { color: '1F4E78' };
+      slide.addText('크루즈 상품 정보', { x: 0.5, y: 2, w: 9, h: 1, fontSize: 54, bold: true, color: 'FFFFFF' });
+      slide.addText('AI 자동 등록용 템플릿', { x: 0.5, y: 3.2, w: 9, h: 0.5, fontSize: 24, color: 'E0E0E0' });
+      
+      // Basic information slide
+      slide = pres.addSlide();
+      slide.background = { color: 'FFFFFF' };
+      slide.addText('기본 정보', { x: 0.5, y: 0.5, w: 9, h: 0.5, fontSize: 32, bold: true, color: '1F4E78' });
+      const basicInfo = [
+        ['항목', '내용'],
+        ['크루즈명', '예: 카리브해 7박 클래식 크루즈'],
+        ['선사명', '예: Royal Caribbean'],
+        ['선박 이름', '예: Symphony of the Seas'],
+        ['크루즈 타입', 'Ocean 또는 River'],
+        ['운항 지역', '예: Caribbean, Alaska'],
+      ];
+      slide.addTable(basicInfo, { x: 0.5, y: 1.2, w: 9, h: 2.5, border: { pt: 1, color: '1F4E78' }, rowH: 0.4 });
+      
+      // Itinerary slide
+      slide = pres.addSlide();
+      slide.background = { color: 'FFFFFF' };
+      slide.addText('항로 및 기항지', { x: 0.5, y: 0.5, w: 9, h: 0.5, fontSize: 32, bold: true, color: '1F4E78' });
+      const itinerary = [
+        ['일차', '항구명', '도착시간', '출항시간'],
+        ['Day 1', 'Miami', '17:00', '18:00'],
+        ['Day 2', 'Nassau', '08:00', '16:00'],
+        ['Day 3', 'Cozumel', '09:00', '17:00'],
+        ['Day 4', 'Jamaica', '08:00', '18:00'],
+        ['Day 5-7', '해상일', '-', '-'],
+        ['Day 8', 'Miami', '07:00', '-'],
+      ];
+      slide.addTable(itinerary, { x: 0.5, y: 1.2, w: 9, h: 2.8, border: { pt: 1, color: '1F4E78' }, rowH: 0.35 });
+      
+      // Pricing slide
+      slide = pres.addSlide();
+      slide.background = { color: 'FFFFFF' };
+      slide.addText('가격 정보', { x: 0.5, y: 0.5, w: 9, h: 0.5, fontSize: 32, bold: true, color: '1F4E78' });
+      const pricing = [
+        ['항목', '금액'],
+        ['박수', '7 nights'],
+        ['출발일', '2024-07-15'],
+        ['귀항일', '2024-07-22'],
+        ['기본가', '$1,299.99'],
+        ['통화', 'USD'],
+        ['할인율', '15%'],
+      ];
+      slide.addTable(pricing, { x: 0.5, y: 1.2, w: 9, h: 2.3, border: { pt: 1, color: '1F4E78' }, rowH: 0.4 });
+      
+      // Description slide
+      slide = pres.addSlide();
+      slide.background = { color: 'FFFFFF' };
+      slide.addText('상품 설명 (선택)', { x: 0.5, y: 0.5, w: 9, h: 0.5, fontSize: 32, bold: true, color: '1F4E78' });
+      slide.addText('이 슬라이드에 크루즈 상품에 대한 상세 설명, 특징, 포함사항 등을 입력하세요.', 
+        { x: 0.5, y: 1.2, w: 9, h: 1.5, fontSize: 14, color: '333333' });
+      
+      // Set slide size
+      pres.defineLayout({ name: 'LAYOUT1' });
+      
+      const buffer = await pres.toBuffer();
+      
+      res.set({
+        'Content-Disposition': 'attachment; filename=cruise_sample_template.pptx',
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+      });
+      res.send(buffer);
+    } catch (error) {
+      console.error("Error creating PPT sample:", error);
+      res.status(500).json({ 
+        message: "Failed to create PPT sample",
         error: error instanceof Error ? error.message : "Unknown error"
       });
     }

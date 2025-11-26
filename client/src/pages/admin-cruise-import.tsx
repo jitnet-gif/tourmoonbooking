@@ -262,6 +262,32 @@ export default function AdminCruiseImport() {
               <Download className="w-4 h-4 mr-2" />
               Excel 샘플
             </Button>
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={async () => {
+                try {
+                  const response = await fetch("/api/admin/cruise/sample/ppt");
+                  if (!response.ok) throw new Error("Download failed");
+                  
+                  const blob = await response.blob();
+                  const url = window.URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'cruise_sample_template.pptx';
+                  document.body.appendChild(a);
+                  a.click();
+                  window.URL.revokeObjectURL(url);
+                  document.body.removeChild(a);
+                } catch (error) {
+                  console.error("Download error:", error);
+                }
+              }}
+              data-testid="button-download-ppt-sample"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              PowerPoint 샘플
+            </Button>
           </div>
         </div>
 
