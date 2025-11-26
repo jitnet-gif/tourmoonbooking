@@ -693,9 +693,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         slide.addTable(cruiseInfo, { x: 0.5, y: 1.2, w: 9, h: 2.8, border: { pt: 1, color: '1F4E78' }, rowH: 0.4 });
       });
       
-      // Create temp file and read
+      // Use stream method to write PPT
       tempFile = path.join('/tmp', `cruise_export_${Date.now()}.pptx`);
-      await (pres as any).write(tempFile);
+      const writeStream = fs.createWriteStream(tempFile);
+      
+      await new Promise<void>((resolve, reject) => {
+        const stream = (pres as any).stream();
+        stream.pipe(writeStream);
+        stream.on('error', reject);
+        writeStream.on('finish', resolve);
+        writeStream.on('error', reject);
+      });
+      
       const buffer = fs.readFileSync(tempFile);
       
       res.set({
@@ -831,9 +840,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       slide.addText('이 슬라이드에 크루즈 상품에 대한 상세 설명, 특징, 포함사항 등을 입력하세요.', 
         { x: 0.5, y: 1.2, w: 9, h: 1.5, fontSize: 14, color: '333333' });
       
-      // Create temp file and read
+      // Use stream method to write PPT
       tempFile = path.join('/tmp', `cruise_sample_${Date.now()}.pptx`);
-      await (pres as any).write(tempFile);
+      const writeStream = fs.createWriteStream(tempFile);
+      
+      await new Promise<void>((resolve, reject) => {
+        const stream = (pres as any).stream();
+        stream.pipe(writeStream);
+        stream.on('error', reject);
+        writeStream.on('finish', resolve);
+        writeStream.on('error', reject);
+      });
+      
       const buffer = fs.readFileSync(tempFile);
       
       res.set({
