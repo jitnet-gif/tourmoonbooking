@@ -33,6 +33,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import PptxGenJS from "pptxgenjs";
 
 interface ExtractedPort {
   day: number;
@@ -270,15 +271,27 @@ export default function AdminCruiseImport() {
                   const response = await fetch("/api/admin/cruise/sample/ppt");
                   if (!response.ok) throw new Error("Download failed");
                   
-                  const blob = await response.blob();
-                  const url = window.URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = 'cruise_sample_template.pptx';
-                  document.body.appendChild(a);
-                  a.click();
-                  window.URL.revokeObjectURL(url);
-                  document.body.removeChild(a);
+                  const data = await response.json();
+                  const pres = new PptxGenJS();
+                  
+                  // Title slide
+                  const slide1 = pres.addSlide();
+                  slide1.background = { color: '1F4E78' };
+                  slide1.addText(data.template.title, { x: 0.5, y: 2, w: 9, h: 1, fontSize: 54, bold: true, color: 'FFFFFF' });
+                  slide1.addText(data.template.subtitle, { x: 0.5, y: 3.2, w: 9, h: 0.5, fontSize: 24, color: 'E0E0E0' });
+                  
+                  // Template slides
+                  data.template.slides.forEach((slideData: any) => {
+                    const slide = pres.addSlide();
+                    slide.background = { color: 'FFFFFF' };
+                    slide.addText(slideData.title, { x: 0.5, y: 0.5, w: 9, h: 0.5, fontSize: 32, bold: true, color: '1F4E78' });
+                    
+                    if (slideData.type === 'table' && slideData.data) {
+                      slide.addTable(slideData.data, { x: 0.5, y: 1.2, w: 9, h: 2.8, border: { pt: 1, color: '1F4E78' }, rowH: 0.35 });
+                    }
+                  });
+                  
+                  (pres as any).write('cruise_sample_template.pptx');
                 } catch (error) {
                   console.error("Download error:", error);
                 }
@@ -336,15 +349,35 @@ export default function AdminCruiseImport() {
                   const response = await fetch("/api/admin/cruise/export/ppt");
                   if (!response.ok) throw new Error("Download failed");
                   
-                  const blob = await response.blob();
-                  const url = window.URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = 'cruises_export.pptx';
-                  document.body.appendChild(a);
-                  a.click();
-                  window.URL.revokeObjectURL(url);
-                  document.body.removeChild(a);
+                  const data = await response.json();
+                  const pres = new PptxGenJS();
+                  
+                  // Title slide
+                  const slide1 = pres.addSlide();
+                  slide1.background = { color: '1F4E78' };
+                  slide1.addText('크루즈 상품 목록', { x: 0.5, y: 2, w: 9, h: 1, fontSize: 54, bold: true, color: 'FFFFFF' });
+                  slide1.addText(`총 ${data.totalCount}개 상품`, { x: 0.5, y: 3.2, w: 9, h: 0.5, fontSize: 24, color: 'E0E0E0' });
+                  
+                  // Cruise slides
+                  data.cruises.forEach((cruise: any, idx: number) => {
+                    const slide = pres.addSlide();
+                    slide.background = { color: 'FFFFFF' };
+                    slide.addText(`${idx + 1}. ${cruise.name}`, { x: 0.5, y: 0.4, w: 9, h: 0.6, fontSize: 28, bold: true, color: '1F4E78' });
+                    
+                    const cruiseInfo = [
+                      ['항목', '내용'],
+                      ['선사', cruise.cruiseLine || '-'],
+                      ['선박명', cruise.shipName || '-'],
+                      ['지역', cruise.region || '-'],
+                      ['박수', `${cruise.duration} nights`],
+                      ['출발일', cruise.departureDate || '-'],
+                      ['귀항일', cruise.returnDate || '-'],
+                      ['기본가', `${cruise.currency} ${cruise.basePrice}`],
+                    ];
+                    slide.addTable(cruiseInfo, { x: 0.5, y: 1.2, w: 9, h: 2.8, border: { pt: 1, color: '1F4E78' }, rowH: 0.4 });
+                  });
+                  
+                  (pres as any).write('cruises_export.pptx');
                 } catch (error) {
                   console.error("Download error:", error);
                 }
